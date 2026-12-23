@@ -55,15 +55,15 @@
 <main id="main">
   <h1>アンケート・投票</h1>
 <p class="muted">架空の植物園のアンケートです。集計結果はサンプルで、回答は送信されません。</p>
-<section class="demo" aria-labelledby="v1"><header class="label"><h2 id="v1">1問の投票</h2></header><form class="panel poll" id="poll"><fieldset><legend>次に植えてほしい花を選んでください</legend><label><input type="radio" name="flower" value="0"><span>藤</span><b></b></label><label><input type="radio" name="flower" value="1"><span>朝顔</span><b></b></label><label><input type="radio" name="flower" value="2"><span>ひまわり</span><b></b></label></fieldset><button class="button primary">投票する</button><p id="poll-status" role="status"></p></form></section>
+<section class="demo" aria-labelledby="v1"><header class="label"><h2 id="v1">1問の投票</h2></header><form class="panel poll" id="poll"><fieldset><legend>次に植えてほしい花を選んでください</legend><label><input type="radio" name="flower" value="0"><span>藤</span><b></b></label><label><input type="radio" name="flower" value="1"><span>朝顔</span><b></b></label><label><input type="radio" name="flower" value="2"><span>ひまわり</span><b></b></label></fieldset><button class="button primary">投票</button><p id="poll-status" role="status"></p></form></section>
 <section class="demo" aria-labelledby="v2"><header class="label"><h2 id="v2">写真で選ぶ二者択一</h2></header><h3>園の新しい案内役にふさわしいのは？</h3><div class="versus" id="versus"><button type="button" aria-pressed="false"><img class="photo" src="img/cat.svg" alt=""><span>猫のきなこ</span></button><button type="button" aria-pressed="false"><img class="photo" src="img/dog.svg" alt=""><span>犬のくるみ</span></button></div><p id="versus-status" role="status"></p></section>
 <section class="demo" aria-labelledby="v3"><header class="label"><h2 id="v3">締め切り・結果発表</h2></header><div class="panel deadline"><img class="photo" src="img/wisteria.svg" alt=""><div><h3>藤の写真コンテスト</h3><p>5月20日（水）18時締め切り。1人3枚まで選べます。</p><div class="clock" role="img" aria-label="締め切りまで8日5時間"><span><b>8</b>日</span><span><b>5</b>時間</span></div><p style="margin:1rem 0 0">結果は5月25日（月）に、このページで発表します。</p></div></div></section>
-<section class="demo" aria-labelledby="v4"><header class="label"><h2 id="v4">推奨度（0〜10）</h2></header><fieldset><legend>この植物園を、親しい方にどの程度すすめたいですか</legend><div class="scale" id="scale"></div><div class="ends small" aria-hidden="true"><span>0 まったくすすめない</span><span>10 ぜひすすめたい</span></div></fieldset><p id="scale-status" role="status"></p></section>
-<section class="demo" aria-labelledby="v5"><header class="label"><h2 id="v5">5段階評価・自由記述</h2></header><form class="panel" id="rate"><fieldset><legend>本日のご案内はいかがでしたか</legend><div class="faces" id="faces"></div></fieldset><div id="why" hidden><label for="reason" id="why-label"></label><textarea id="reason" rows="3" style="max-width:36rem"></textarea></div><button class="button primary" style="margin-top:1rem">送る</button><p id="rate-status" role="status"></p></form></section>
+<section class="demo" aria-labelledby="v4"><header class="label"><h2 id="v4">推奨度（0〜10）</h2></header><fieldset><legend>この植物園を、親しい方にどの程度すすめたいですか？</legend><div class="scale" id="scale"></div><div class="ends small" aria-hidden="true"><span>0 まったくすすめない</span><span>10 ぜひすすめたい</span></div></fieldset><p id="scale-status" role="status"></p></section>
+<section class="demo" aria-labelledby="v5"><header class="label"><h2 id="v5">5段階評価・自由記述</h2></header><form class="panel" id="rate"><fieldset><legend>本日のご案内はいかがでしたか？</legend><div class="faces" id="faces"></div></fieldset><div id="why" hidden><label for="reason" id="why-label"></label><textarea id="reason" rows="3" style="max-width:36rem"></textarea></div><button class="button primary" style="margin-top:1rem">送る</button><p id="rate-status" role="status"></p></form></section>
 <section class="demo" aria-labelledby="v6"><header class="label"><h2 id="v6">開始画面・進捗表示</h2></header><div class="panel start"><img class="photo" src="img/leaflet.svg" alt=""><div id="quiz"><h3 tabindex="-1">庭園のご利用についてお聞かせください</h3><p>全3問・約1分。お名前は伺いません。回答は、ベンチと水飲み場の設置場所を検討するために使用します。</p><button type="button" class="button primary" id="begin">回答を始める</button></div></div></section>
 <section class="demo" aria-labelledby="v7"><header class="label"><h2 id="v7">集計結果の公開</h2></header><div class="panel result"><div class="donut"><b>54%</b><span>が午前に来園</span></div><div><h3>来園する時間帯</h3><ul class="plain key"><li><i style="background:#2f8f83"></i>午前<b>54%・227人</b></li><li><i style="background:#edb84d"></i>午後<b>31%・130人</b></li><li><i style="background:#d9654d"></i>決まっていない<b>15%・63人</b></li></ul><p class="small muted">4月1日から30日に、園の出口で420人が回答。</p></div></div></section>
 <section class="demo" aria-labelledby="v8"><header class="label"><h2 id="v8">回答のお礼・特典</h2></header><div class="panel gift"><div><h3>ご協力ありがとうございました</h3><p>回答の内容にかかわらず、園内のカフェで使えるクーポンを差し上げます。</p><p class="small" style="margin:0">有効期限 6月30日・お一人様1回限り</p></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16v4H4zM6 13v8h12v-8M12 9v12M12 9c-6 0-5-6-2-5 2 .5 2 5 2 5zM12 9c6 0 5-6 2-5-2 .5-2 5-2 5z"/></svg><strong>100円引き</strong></div></div></section>
-<section class="demo" aria-labelledby="v9"><header class="label"><h2 id="v9">アンケートのポップアップ</h2></header><div class="invite"><div class="panel" id="invite" role="region" aria-label="アンケートのお願い"><div class="row" style="flex-wrap:nowrap"><img class="avatar" src="img/person-5.svg" alt="" style="--size:3rem"><strong>お買い物はしやすかったですか</strong></div><p class="small">1問だけ、10秒ほどで終わります。</p><div class="row"><button type="button" class="button primary" id="accept">回答する</button><button type="button" class="button text" id="decline">今回は回答しない</button></div></div></div><p id="invite-status" role="status"></p></section>
+<section class="demo" aria-labelledby="v9"><header class="label"><h2 id="v9">アンケートのポップアップ</h2></header><div class="invite"><div class="panel" id="invite" role="region" aria-label="アンケートのお願い"><div class="row" style="flex-wrap:nowrap"><img class="avatar" src="img/person-5.svg" alt="" style="--size:3rem"><strong>お買い物はしやすかったですか？</strong></div><p class="small">1問だけ、10秒ほどで終わります。</p><div class="row"><button type="button" class="button primary" id="accept">回答</button><button type="button" class="button text" id="decline">回答しない</button></div></div></div><p id="invite-status" role="status"></p></section>
 </main>
 <script>
   const by = (id) => document.getElementById(id);
@@ -82,7 +82,7 @@
   });
 
   const pair = [...by('versus').children];
-  pair.forEach((button, index) => button.addEventListener('click', () => { pair.forEach((other) => other.setAttribute('aria-pressed', String(other === button))); by('versus-status').textContent = `${button.textContent.trim()}に投票しました。現在${index ? '48%' : '52%'}です（サンプル）。`; }));
+  pair.forEach((button, index) => button.addEventListener('click', () => { pair.forEach((other) => other.setAttribute('aria-pressed', String(other === button))); by('versus-status').textContent = `${button.textContent.trim()}に投票しました。現在${index ? '48%' : '52%'}です。`; }));
 
   by('scale').innerHTML = Array.from({ length: 11 }, (_, n) => `<label style="--n:${n}"><input type="radio" name="scale" value="${n}">${n}</label>`).join('');
   by('scale').addEventListener('change', (event) => { by('scale-status').textContent = `${event.target.value}点を選択しました。よろしければ、理由をお聞かせください。`; });
@@ -90,9 +90,9 @@
   const faces = [['とても不満', '#e58a78', 'M20 47q12-13 24 0'], ['不満', '#eeb07a', 'M22 45q10-7 20 0'], ['ふつう', '#efd17c', 'M22 43h20'], ['満足', '#b5d88f', 'M21 40q11 10 22 0'], ['とても満足', '#7fc9a4', 'M18 38q14 20 28 0z']];
   by('faces').innerHTML = faces.map(([name, color, mouth], index) => `<label><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="${color}"/><g fill="#2a2320"><circle cx="22" cy="26" r="3.5"/><circle cx="42" cy="26" r="3.5"/></g><path d="${mouth}" fill="${index === 4 ? '#8d2f35' : 'none'}" stroke="#2a2320" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="radio" name="face" value="${index}">${name}</label>`).join('');
   by('faces').addEventListener('change', (event) => { by('why').hidden = false; by('why-label').textContent = Number(event.target.value) < 3 ? '改善してほしい点（任意）' : '良かった点（任意）'; });
-  by('rate').addEventListener('submit', (event) => { event.preventDefault(); by('rate-status').textContent = by('faces').querySelector(':checked') ? 'ご回答ありがとうございました（サンプル）' : '評価を1つ選択してください。'; });
+  by('rate').addEventListener('submit', (event) => { event.preventDefault(); by('rate-status').textContent = by('faces').querySelector(':checked') ? 'ご回答ありがとうございました' : '評価を1つ選択してください。'; });
 
-  const asks = [['何名で来園されましたか', ['1人', '2人', '3人以上']], ['休憩場所は十分でしたか', ['十分だった', '不足していた']], ['次に来園したい季節はいつですか', ['春', '夏', '秋', '冬']]];
+  const asks = [['何名で来園されましたか？', ['1人', '2人', '3人以上']], ['休憩場所は十分でしたか？', ['十分だった', '不足していた']], ['次に来園したい季節はいつですか？', ['春', '夏', '秋', '冬']]];
   let answers = [];
   function ask() {
     const at = answers.length;
@@ -105,7 +105,7 @@
   by('quiz').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; if ('back' in button.dataset) answers.pop(); else if (button.id !== 'begin') answers.push(button.textContent); ask(); });
 
   const closeInvite = (text) => { by('invite').hidden = true; by('invite-status').textContent = text; };
-  by('accept').addEventListener('click', () => closeInvite('回答画面へ進みます（サンプル）'));
+  by('accept').addEventListener('click', () => closeInvite('回答画面に進みます'));
   by('decline').addEventListener('click', () => closeInvite('閉じました。今後30日間は表示しません。'));
 </script>
 </body>

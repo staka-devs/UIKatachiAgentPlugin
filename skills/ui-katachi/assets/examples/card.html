@@ -35,7 +35,7 @@
 <body>
 <main id="main">
   <h1>カード</h1>
-  <p class="muted">店舗、人物、物件、料金はすべて架空です。</p>
+  <p class="muted">店舗、人物、物件、料金はすべて架空です。操作しても、実際の送信や保存は行われません。</p>
   <section class="demo" aria-labelledby="c1"><header class="label"><h2 id="c1">記事</h2></header>
     <ul class="plain grid">
       <li class="card cover"><img class="photo" src="img/planter.svg" alt=""><p class="small muted">育て方・<time datetime="2026-04-08">2026年4月8日</time></p><h3><a href="#main">ベランダの土を、春に入れ替える</a></h3></li>
@@ -85,7 +85,7 @@
     button.textContent = on ? '♥' : '♡';
   }));
   document.querySelector('[data-cart]').addEventListener('click', (event) => {
-    document.getElementById('status').textContent = `${event.currentTarget.dataset.cart}をカートに入れました（サンプル）`;
+    document.getElementById('status').textContent = `${event.currentTarget.dataset.cart}をカートに入れました`;
   });
 </script>
 </body>

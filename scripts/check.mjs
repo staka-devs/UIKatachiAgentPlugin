@@ -28,11 +28,12 @@ for (const name of guides) {
   expect(main.includes(`(references/patterns/${name}.md)`) && main.includes(`(assets/examples/${name}.html)`), `${name}がSKILL.mdの索引にありません`);
 }
 
-const documents = [join(root, 'README.md'), join(skill, 'SKILL.md'), join(skill, 'references/standards.md'), join(skill, 'references/design-process.md'), join(skill, 'references/business-systems.md'), ...guides.map((name) => join(skill, 'references/patterns', `${name}.md`))];
+const documents = [join(root, 'README.md'), join(skill, 'SKILL.md'), join(skill, 'references/principles.md'), join(skill, 'references/guidelines.md'), join(skill, 'references/standards.md'), join(skill, 'references/design-process.md'), join(skill, 'references/business-systems.md'), join(skill, 'references/ui-text.md'), ...guides.map((name) => join(skill, 'references/patterns', `${name}.md`))];
 const external = new Set();
 for (const path of documents) {
   for (const [, link] of read(path).matchAll(/\]\(([^)\s]+)\)/g)) {
     if (link.startsWith('http')) external.add(link);
+    else if (link.startsWith('#')) expect([...read(path).matchAll(/^#+ (.+?)\r?$/gm)].some(([, title]) => title.toLowerCase().replace(/[^\p{L}\p{N}\- ]/gu, '').replaceAll(' ', '-') === link.slice(1)), `${path}: 見出しがありません ${link}`);
     else expect(existsSync(resolve(dirname(path), link)), `${path}: リンク先がありません ${link}`);
   }
 }
@@ -40,6 +41,11 @@ const screens = names('assets/screens', '.html');
 for (const name of screens) expect(main.includes(`(assets/screens/${name}.html)`), `画面サンプル${name}がSKILL.mdにありません`);
 for (const [dir, name] of [...samples.map((name) => ['assets/examples', name]), ...screens.map((name) => ['assets/screens', name])]) {
   const html = read(join(skill, dir, `${name}.html`));
+  expect(!/(?:ました|ます|ません)。?（サンプル/.test(html), `${name}.html: 通知に「（サンプル）」が付いています`);
+  expect(!/(?<![次前先])へ戻[るり]/.test(html), `${name}.html: 「へ戻る」は「に戻る」にします`);
+  for (const [, label] of html.matchAll(/<button[^>]*>(?:<svg[\s\S]*?<\/svg>)?((?:保存|登録|削除|変更|送信|確認|検索|編集|[^<]*を(?:保存|登録|削除|変更|送信|確認|確定))する)<\/button>/g)) expect(false, `${name}.html: ボタン「${label}」の「する」は省きます`);
+  expect(!/<a [^>]*>[^<]*こちら[^<]*<\/a>/.test(html), `${name}.html: リンクの「こちら」は、行き先が分かる言葉にします`);
+  expect(!/メールアドレスを確認してください|正しい形式で|よろしいですか/.test(html), `${name}.html: 直し方が分からない文言があります`);
   const ids = [...html.matchAll(/\sid="([^"$]+)"/g)].map((match) => match[1]);
   expect(new Set(ids).size === ids.length, `${name}.html: idが重複しています`);
   for (const [, image] of html.matchAll(/\ssrc="((?:\.\.\/examples\/)?img\/[^"$]+)"/g)) expect(existsSync(join(skill, dir, image)), `${name}.html: 画像がありません ${image}`);

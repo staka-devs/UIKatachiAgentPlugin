@@ -26,13 +26,13 @@
 <body>
 <main>
   <h1>ボタン</h1>
-  <p class="muted">優先度、処理中、無効の理由、オン・オフの切り替えを確認できます。</p>
+  <p class="muted">優先度、処理中、無効の理由、オン・オフの切り替えを確認できます。操作しても、実際の送信や保存は行われません。</p>
 
   <section class="demo" aria-labelledby="priority"><header class="label"><h2 id="priority">優先度の3段階</h2><p class="muted">主要なボタンは1画面に1つ。アイコンだけのボタンには読み上げ用の名前を付けます。</p></header>
     <div class="row">
-      <button type="button" class="button primary">予約を確定する</button>
-      <button type="button" class="button">日時を変更する</button>
-      <button type="button" class="button text">入力を中止する</button>
+      <button type="button" class="button primary">予約を確定</button>
+      <button type="button" class="button">日時を変更</button>
+      <button type="button" class="button text">入力を中止</button>
       <button type="button" class="button icon" aria-label="予約を検索" title="予約を検索">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
       </button>
@@ -41,12 +41,12 @@
 
   <section class="demo" aria-labelledby="loading"><header class="label"><h2 id="loading">処理中</h2><p class="muted">処理が終わるまでは、続けて押しても1回しか実行されません。</p></header>
     <div class="row">
-      <button type="button" class="button primary" id="save">変更を保存する</button>
+      <button type="button" class="button primary" id="save">変更を保存</button>
       <span id="save-status" role="status"></span>
     </div>
   </section>
 
-  <section class="demo" aria-labelledby="disabled"><header class="label"><h2 id="disabled">無効の理由を表示</h2><p class="muted">無効のままフォーカスを受け取れるため、キーボードや読み上げでも理由が伝わります。</p></header>
+  <section class="demo" aria-labelledby="disabled"><header class="label"><h2 id="disabled">無効の理由を表示</h2><p class="muted">押せない理由を添えています。キーボードや読み上げでも確認できます。</p></header>
     <label class="check"><input type="checkbox" id="agree"> 利用規約に同意します</label>
     <div class="row">
       <button type="button" class="button primary" id="apply" aria-disabled="true" aria-describedby="apply-reason">申し込みへ進む</button>
@@ -54,14 +54,14 @@
     </div>
   </section>
 
-  <section class="demo" aria-labelledby="toggle"><header class="label"><h2 id="toggle">オン・オフの切り替え</h2><p class="muted">文言は変えず、塗りつぶしと <code>aria-pressed</code> で状態を伝えます。</p></header>
+  <section class="demo" aria-labelledby="toggle"><header class="label"><h2 id="toggle">オン・オフの切り替え</h2><p class="muted">オンのときは塗りつぶしに変わります。読み上げでも、オンとオフが伝わります。</p></header>
     <button type="button" class="button" id="favorite" aria-pressed="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>
       お気に入り
     </button>
   </section>
   <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">アイコンつき・アイコンのみ・取り消せない操作</h2></header><div class="row"><button type="button" class="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>明細をダウンロード</button><button type="button" class="button icon" aria-label="印刷する"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4V9h16v9h-3M7 14h10v7H7z"/></svg></button><button type="button" class="button danger">明細を完全に削除</button></div></section>
-  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">スプリットボタン</h2><p class="muted">よく使う操作は左側、関連する操作は右側のメニューから選べます。</p></header><div class="x-split"><button type="button" class="button primary" data-x>公開する</button><button type="button" class="button primary icon" id="x-more" aria-label="その他の公開方法" aria-haspopup="menu" aria-expanded="false" aria-controls="x-menu">▾</button><div class="x-menu" id="x-menu" role="menu" aria-labelledby="x-more" hidden><button type="button" role="menuitem" tabindex="-1" data-x>日時を指定して公開</button><button type="button" role="menuitem" tabindex="-1" data-x>社内限定で公開</button></div></div><p id="x-status" role="status"></p></section>
+  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">スプリットボタン</h2><p class="muted">よく使う操作は左側、関連する操作は右側のメニューから選べます。</p></header><div class="x-split"><button type="button" class="button primary" data-x>公開</button><button type="button" class="button primary icon" id="x-more" aria-label="その他の公開方法" aria-haspopup="menu" aria-expanded="false" aria-controls="x-menu">▾</button><div class="x-menu" id="x-menu" role="menu" aria-labelledby="x-more" hidden><button type="button" role="menuitem" tabindex="-1" data-x>日時を指定して公開</button><button type="button" role="menuitem" tabindex="-1" data-x>社内限定で公開</button></div></div><p id="x-status" role="status"></p></section>
   <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">フローティングボタン（FAB）</h2></header><div class="panel x-phone"><h3>今日のメモ</h3><p>牛乳と電球を買う</p><button type="button" class="button primary x-fab"><span aria-hidden="true">＋</span>メモを追加</button></div></section>
 </main>
 <script>
@@ -74,7 +74,7 @@
     byId('save-status').textContent = '保存中です';
     await new Promise((resolve) => setTimeout(resolve, 1500)); // 実際の通信に置き換え、失敗時の表示も加える
     button.removeAttribute('aria-disabled');
-    button.textContent = '変更を保存する';
+    button.textContent = '変更を保存';
     byId('save-status').textContent = '変更を保存しました';
   });
 
@@ -84,7 +84,7 @@
   });
   byId('apply').addEventListener('click', ({ currentTarget }) => {
     if (currentTarget.getAttribute('aria-disabled') === 'true') return byId('agree').focus();
-    byId('apply-reason').textContent = '次の画面に進みます（サンプル）';
+    byId('apply-reason').textContent = '次の画面に進みます';
   });
 
   byId('favorite').addEventListener('click', ({ currentTarget }) => {
@@ -102,7 +102,7 @@
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); items[(items.indexOf(document.activeElement) + 1) % items.length].focus(); }
     });
     document.addEventListener('click', (event) => { if (!menu.parentElement.contains(event.target)) set(false); });
-    menu.parentElement.addEventListener('click', (event) => { const button = event.target.closest('[data-x]'); if (!button) return; document.getElementById('x-status').textContent = `「${button.textContent}」を選びました（サンプル）`; if (!menu.hidden) { set(false); more.focus(); } });
+    menu.parentElement.addEventListener('click', (event) => { const button = event.target.closest('[data-x]'); if (!button) return; document.getElementById('x-status').textContent = `「${button.textContent}」を選びました`; if (!menu.hidden) { set(false); more.focus(); } });
   }
 </script>
 </body>

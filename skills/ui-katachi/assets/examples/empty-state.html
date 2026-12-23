@@ -20,7 +20,7 @@
 <body>
 <main id="main">
   <h1>空の状態</h1>
-  <p class="muted">同じ「0件」でも、理由に応じて案内を変えています。</p>
+  <p class="muted">同じ「0件」でも、理由に応じて案内を変えています。操作しても、実際の送信や保存は行われません。</p>
   <section class="demo" aria-labelledby="e1"><header class="label"><h2 id="e1">初回の空状態</h2></header><div class="panel empty"><img class="art" src="img/empty-calendar.svg" alt=""><h3>予約はまだ入っていません</h3><p>お客様が予約すると、日時の近い順に表示されます。</p><a class="button" href="#main">予約ページをプレビュー</a></div></section>
   <section class="demo" aria-labelledby="e2"><header class="label"><h2 id="e2">すべて完了</h2></header><div class="panel" id="tasks"><div class="task"><span>見積もりを確認する</span><button type="button" class="button">完了にする</button></div></div></section>
   <section class="demo" aria-labelledby="e3"><header class="label"><h2 id="e3">カートが空</h2></header><div class="panel empty"><img class="art" src="img/empty-cart.svg" alt=""><h3>カートに商品がありません</h3><p>前回追加した「青い湯のみ」は、在庫切れのためカートから削除しました。</p><a class="button primary" href="#main">商品を探す</a></div></section>
@@ -50,7 +50,7 @@
     document.getElementById('result').textContent = `${found.length}件`;
     if (next) next.focus(); else { list.tabIndex = -1; list.focus(); }
   });
-  document.getElementById('retry').addEventListener('click', () => { document.getElementById('retry-status').textContent = '接続できませんでした。通信環境をご確認ください（サンプル）'; });
+  document.getElementById('retry').addEventListener('click', () => { document.getElementById('retry-status').textContent = '接続できませんでした。通信環境をご確認ください'; });
 </script>
 </body>
 </html>

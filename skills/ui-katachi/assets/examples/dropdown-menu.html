@@ -26,7 +26,7 @@
 <body>
 <main id="main">
   <h1>ドロップダウンメニュー</h1>
-  <p class="muted">リンクの一覧と操作の一覧では、実装方法が異なります。</p>
+  <p class="muted">リンクの一覧と操作の一覧では、実装方法が異なります。操作しても、実際の送信や保存は行われません。</p>
   <section class="demo" aria-labelledby="account-title"><header class="label"><h2 id="account-title">アカウント（リンクの一覧）</h2><p class="muted">中身は通常のリンクなので、Tabキーで移動できます。</p></header>
     <div class="anchor">
       <button type="button" class="button" id="account" aria-expanded="false" aria-controls="account-list">佐藤さんのアカウント ▾</button>
@@ -93,7 +93,7 @@
     if (!item) return;
     setActions(false);
     actions.focus();
-    document.getElementById('result').textContent = `「${item.textContent}」を選びました（サンプル）`;
+    document.getElementById('result').textContent = `「${item.textContent}」を選びました`;
   });
   {
     ['x-m1', 'x-m2', 'x-m3'].forEach((id) => {

@@ -26,7 +26,7 @@
 <body>
 <main id="main">
   <h1>ホーム画面のウィジェット</h1>
-<p class="muted">架空のガーデニングアプリです。実際のウィジェットは、OS標準の部品で作ります。</p>
+<p class="muted">架空のガーデニングアプリです。実際のウィジェットは、OS標準の部品で作ります。操作しても、実際の送信や保存は行われません。</p>
 <p id="status" role="status" class="visually-hidden"></p>
 <div class="phones">
 <section class="demo" aria-labelledby="h1"><header class="label"><h2 id="h1">サイズ別（小・中・大）</h2></header><div class="device" style="--tall:40rem"><div class="wall" tabindex="0" role="region" aria-label="ホーム画面"><div class="grid4"><div class="w s2"><strong>水やり</strong><div><span class="num">2</span> 鉢<br><span class="small">本日</span></div></div><div class="app"><i style="--h:205"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></i>メッセージ</div><div class="app"><i style="--h:30"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h5l2-3h4l2 3h5v13H3zM12 17a4 4 0 100-8 4 4 0 000 8z"/></svg></i>写真</div><div class="w m4"><img class="photo" src="img/olive.svg" alt=""><div><strong>オリーブ</strong><span class="small">次の水やりは明日<br>開花まで約12日</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s7 7 7 11a7 7 0 01-14 0c0-4 7-11 7-11z"/></svg> 週に1度</span></div></div><div class="w l4"><strong>今週の水やり</strong><ul class="plain rows"><li><img class="photo" src="img/olive.svg" alt="">オリーブ<span class="small">今日</span></li><li><img class="photo" src="img/vegetables.svg" alt="">ミニトマト<span class="small">今日</span></li><li><img class="photo" src="img/wisteria.svg" alt="">藤<span class="small">金曜</span></li></ul><span class="small">日曜は雨の予報です</span></div></div></div></div></section>
@@ -47,8 +47,8 @@
   by('stop').addEventListener('click', () => { if (by('stop').textContent === '停止') { clearInterval(timer); by('stop').textContent = '再開'; say('停止しました'); } else if (by('stop').textContent === '再開') { by('stop').textContent = '停止'; run(); } else by('live').remove(); });
   draw();
   run();
-  by('put').addEventListener('click', () => say('端末の確認画面が表示されます（サンプル）'));
-  by('no').addEventListener('click', () => say('今後は表示しません。設定からいつでも確認できます（サンプル）'));
+  by('put').addEventListener('click', () => say('端末の確認画面が表示されます'));
+  by('no').addEventListener('click', () => say('今後は表示しません。設定からいつでも確認できます'));
 </script>
 </body>
 </html>

@@ -42,15 +42,15 @@
 <main id="main">
   <section class="view message" aria-labelledby="message-title">
     <h1 id="message-title">台所の生ごみが、畑の土になる</h1>
-    <p class="lead">週に1度、専用容器ごと回収します。においの対策と分別のコツは、初回の回収日にご説明します。</p>
-    <div class="row"><a class="button primary" href="#finder-title">回収エリアを確認する</a><a class="button text" href="#split-title">回収の流れを見る</a></div>
+    <p class="lead">週に1度、専用容器ごと回収します。においの対策と分別のコツは、初回の回収日にご説明します。操作しても、実際の送信や保存は行われません。</p>
+    <div class="row"><a class="button primary" href="#finder-title">回収エリアを確認</a><a class="button text" href="#split-title">回収の流れを見る</a></div>
     <p class="small muted" style="margin: 1rem 0 0">1文で伝える型（サービスは架空です）</p>
   </section>
   <section class="view split" aria-labelledby="split-title">
     <div>
       <h2 id="split-title">玄関先に出すだけで、回収完了</h2>
       <p class="lead">朝8時までに出しておけば、空の容器と交換します。立ち会いは必要ありません。</p>
-      <a class="button" href="#finder-title">回収日を確認する</a>
+      <a class="button" href="#finder-title">回収日を確認</a>
       <p class="small muted" style="margin: 1rem 0 0">テキストと画像の左右分割</p>
     </div>
     <svg viewBox="0 0 480 360" width="480" height="360" role="img" aria-label="玄関先に置かれた、ふたつきの回収容器">
@@ -58,7 +58,7 @@
     </svg>
   </section>
   <section class="view" aria-labelledby="finder-title">
-    <h2 id="finder-title">回収エリアを確認する</h2>
+    <h2 id="finder-title">回収エリアを確認</h2>
     <form class="finder">
       <div><label for="area">地域</label><select id="area" required><option value="">選択してください</option><option value="火曜">北町</option><option value="金曜">南町</option><option value="none">西町</option></select></div>
       <div><label for="people">世帯人数</label><select id="people"><option>1〜2人</option><option>3人以上</option></select></div>
@@ -90,7 +90,7 @@
     const show = () => { document.getElementById('x-slide').src = `img/${slides[current][1]}.svg`; document.getElementById('x-caption').textContent = `${current + 1} / ${slides.length}　${slides[current][0]}`; };
     document.getElementById('x-next').addEventListener('click', () => { current = (current + 1) % slides.length; show(); });
     show();
-    document.getElementById('x-signup').addEventListener('submit', (event) => { event.preventDefault(); event.target.reset(); document.getElementById('x-sent').textContent = '登録しました（サンプルのため、実際には送信していません）'; });
+    document.getElementById('x-signup').addEventListener('submit', (event) => { event.preventDefault(); event.target.reset(); document.getElementById('x-sent').textContent = '登録しました'; });
   }
 </script>
 </body>

@@ -60,7 +60,7 @@
 <section class="demo" aria-labelledby="k3"><header class="label"><h2 id="k3">カート追加後の確認</h2></header><div class="browser shop" style="background-image:url(img/market.svg)"><div class="added" role="status"><strong>カートに追加しました</strong><div class="one"><img class="photo" src="img/apron.svg" alt=""><span>帆布のエプロン<br><span class="small">青緑・M・1点</span><br><strong>6,800円</strong></span></div><p class="small">あと1,200円のお買い上げで、送料無料になります。</p><div class="row"><a class="button primary" href="#k1">カートを見る</a><button type="button" class="button">買い物を続ける</button></div></div></div></section>
 </div>
 <section class="demo" aria-labelledby="k4"><header class="label"><h2 id="k4">段階式の購入手続き・支払い方法の選択</h2></header><div class="cart"><form class="panel" id="flow" novalidate><ol class="plain steps" id="steps"><li>お届け先</li><li>お届け方法</li><li>お支払い方法</li><li>ご注文内容の確認</li></ol><div id="page"></div><p class="error" id="flow-error" role="alert"></p><div class="row" style="justify-content:space-between;margin-top:1.25rem"><button type="button" class="button" id="back">戻る</button><button class="button primary" id="next">次へ</button></div></form><div class="panel"><strong>ご注文商品</strong><ul class="plain rows"><li style="grid-template-columns:4rem 1fr"><img class="photo" src="img/teapot.svg" alt=""><span>急須<br><span class="small">1点・5,400円</span></span></li></ul><dl class="sum"><dt>送料</dt><dd id="ship">660円</dd><dt class="all">合計</dt><dd class="all" id="flow-sum">6,060円</dd></dl></div></div></section>
-<section class="demo" aria-labelledby="k5"><header class="label"><h2 id="k5">注文完了</h2></header><div class="panel finish"><img class="photo" src="img/parcel.svg" alt="送り状を貼った段ボール箱"><div><h3 style="font-size:1.375rem">ご注文ありがとうございます</h3><p style="margin:.375rem 0">注文番号 <span class="no">M-20418</span></p><p><strong>5月14日（木）</strong>にお届け予定です。確認メールを name@example.com 宛てに送信しました。10分以上たっても届かない場合は、迷惑メールフォルダーをご確認ください。</p><div class="row"><a class="button primary" href="#k5">配送状況を見る</a><button type="button" class="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg>領収書を発行する</button></div><p class="small" style="margin:.75rem 0 0">本日18時までは、注文履歴からキャンセルできます。</p></div></div></section>
+<section class="demo" aria-labelledby="k5"><header class="label"><h2 id="k5">注文完了</h2></header><div class="panel finish"><img class="photo" src="img/parcel.svg" alt="送り状を貼った段ボール箱"><div><h3 style="font-size:1.375rem">ご注文ありがとうございます</h3><p style="margin:.375rem 0">注文番号 <span class="no">M-20418</span></p><p><strong>5月14日（木）</strong>にお届け予定です。確認メールを name@example.com 宛てに送信しました。10分以上たっても届かない場合は、迷惑メールフォルダーをご確認ください。</p><div class="row"><a class="button primary" href="#k5">配送状況を見る</a><button type="button" class="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg>領収書を発行</button></div><p class="small" style="margin:.75rem 0 0">本日18時までは、注文履歴からキャンセルできます。</p></div></div></section>
 </main>
 <script>
   const by = (id) => document.getElementById(id);
@@ -86,7 +86,7 @@
   });
   by('undo-go').addEventListener('click', () => { rows.splice(removed[0], 0, removed[1]); by('undo').hidden = true; draw(); by('rows').querySelector('button').focus(); });
   by('area').addEventListener('change', draw);
-  by('use').addEventListener('click', () => { const code = by('code').value.trim().toUpperCase(); off = code === 'MIDORI' ? .1 : 0; by('code-text').textContent = off ? '商品合計から10%割引しました' : code === 'HARU' ? 'このクーポンは4月30日で有効期限が切れています' : 'クーポンコードが見つかりません。入力内容をご確認ください'; draw(); });
+  by('use').addEventListener('click', () => { const code = by('code').value.trim().toUpperCase(); off = code === 'MIDORI' ? .1 : 0; by('code-text').textContent = off ? '10%割引を適用しました' : code === 'HARU' ? 'このクーポンは4月30日で有効期限が切れています' : 'クーポンコードが見つかりません。入力内容をご確認ください'; draw(); });
   draw();
   by('go').addEventListener('click', () => { by('k4').scrollIntoView(); by('page').querySelector('input').focus(); });
 
@@ -123,7 +123,7 @@
     const missing = !step && ['name', 'zip', 'address'].find((key) => !data[key].trim());
     by('flow-error').textContent = missing ? `${{ name: 'お名前', zip: '郵便番号', address: '住所' }[missing]}を入力してください` : '';
     if (missing) { by(missing).focus(); return; }
-    if (step === 3) { by('status').textContent = 'ご注文を受け付けました（サンプル）'; step = 0; flow(); by('k5').scrollIntoView(); return; }
+    if (step === 3) { by('status').textContent = 'ご注文を受け付けました'; step = 0; flow(); by('k5').scrollIntoView(); return; }
     step += 1;
     flow(true);
   });

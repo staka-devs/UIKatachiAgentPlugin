@@ -51,7 +51,7 @@
 <body>
 <main id="main">
   <h1>読み込み中</h1>
-<p class="muted">待ち時間はサンプルです。ボタンを押すと、もう一度再生できます。</p>
+<p class="muted">待ち時間はサンプルです。ボタンを押すと、もう一度再生できます。操作しても、実際の送信や保存は行われません。</p>
 <p id="status" role="status" class="visually-hidden"></p>
 <section class="demo" aria-labelledby="d1"><header class="label"><h2 id="d1">スケルトン表示</h2></header><div class="row head"><strong>新着の食器</strong><button type="button" class="button" id="bones-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg>読み込む</button></div><ul class="plain grid goods" id="bones" aria-busy="true"></ul></section>
 <section class="demo" aria-labelledby="d2"><header class="label"><h2 id="d2">一部だけの読み込み</h2></header><div class="panel item"><img class="photo" src="img/mug.svg" alt="赤土の湯のみ"><div><h3>赤土の湯のみ</h3><span class="stars" style="--score:4.6" aria-hidden="true"></span> 4.6<dl id="parts" aria-busy="true"><dt>価格</dt><dd>1,800円</dd><dt>在庫</dt><dd id="stock"></dd><dt>お届け日</dt><dd id="arrive"></dd></dl><button type="button" class="button" id="parts-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg>在庫を確認</button></div></div></section>
@@ -62,7 +62,7 @@
 <section class="demo" aria-labelledby="d5"><header class="label"><h2 id="d5">画面上端のバー</h2></header><div class="browser site"><div class="thin" id="thin" style="--w:65%"></div><nav aria-label="メニューのサンプル" id="menu"><a href="#d5" data-to="lake|湖の歩き方|全長7kmのコースを、約2時間で歩きます。" aria-current="page">散策</a><a href="#d5" data-to="dinner|湖畔の夕食|川魚と、畑の野菜をご用意します。">食事</a><a href="#d5" data-to="washitsu|和室|湖を望む7室をご用意しています。">宿泊</a></nav><div class="in" id="site"><img class="photo" src="img/lake.svg" alt=""><div><h3>湖の歩き方</h3><p>全長7kmのコースを、約2時間で歩きます。</p></div></div></div></section>
 <div class="pair">
 <section class="demo" aria-labelledby="d6"><header class="label"><h2 id="d6">全画面表示</h2></header><div class="device whole" style="--tall:27rem"><div class="fill" id="pay" inert><h3>お支払いの確認</h3><img class="photo" src="img/plate.svg" alt=""><p style="margin-top:.75rem">藍色の大皿<br><strong>4,860円</strong>（送料込み）</p><button type="button" class="button primary" id="pay-go" style="width:100%">支払う</button><p id="pay-status" role="status" class="small" style="margin-top:.75rem"></p></div><div class="cover" id="paying"><img src="img/plate.svg" alt=""><span class="spin big"></span><strong>お支払いを処理しています</strong><span class="small">10秒ほどかかります。画面を閉じても、結果はメールでお知らせします。</span><button type="button" class="button text" id="pay-back">サンプルを最初に戻す</button></div></div></section>
-<section class="demo" aria-labelledby="d7"><header class="label"><h2 id="d7">段階の表示</h2></header><div class="panel"><strong>見積もりを作成しています</strong><ol class="plain stages" id="stages"><li><span class="mark"></span>部屋の寸法を読み取り</li><li><span class="mark"></span>材料費を調査</li><li><span class="mark"></span>工期を算出</li><li><span class="mark"></span>書類を作成</li></ol><p id="stages-text" class="small" style="margin:.5rem 0"></p><button type="button" class="button" id="stages-go">次の段階へ進める</button></div></section>
+<section class="demo" aria-labelledby="d7"><header class="label"><h2 id="d7">段階の表示</h2></header><div class="panel"><strong>見積もりを作成しています</strong><ol class="plain stages" id="stages"><li><span class="mark"></span>部屋の寸法を読み取り</li><li><span class="mark"></span>材料費を調査</li><li><span class="mark"></span>工期を算出</li><li><span class="mark"></span>書類を作成</li></ol><p id="stages-text" class="small" style="margin:.5rem 0"></p><button type="button" class="button" id="stages-go">次の状態を表示</button></div></section>
 </div>
 </main>
 <script>
@@ -159,14 +159,14 @@
 
   const paying = (on) => { by('paying').hidden = !on; by('pay').inert = on; };
   by('pay-back').addEventListener('click', () => { paying(false); by('pay-status').textContent = ''; by('pay-go').focus(); });
-  by('pay-go').addEventListener('click', async () => { paying(true); by('pay-back').hidden = true; say('お支払いを処理しています'); await wait(1600); paying(false); by('pay-back').hidden = false; by('pay-status').textContent = 'お支払いが完了しました（サンプル）'; by('pay-go').focus(); });
+  by('pay-go').addEventListener('click', async () => { paying(true); by('pay-back').hidden = true; say('お支払いを処理しています'); await wait(1600); paying(false); by('pay-back').hidden = false; by('pay-status').textContent = 'お支払いが完了しました'; by('pay-go').focus(); });
 
   let stage = 1;
   function stages() {
     const items = [...by('stages').children];
     items.forEach((item, index) => { item.className = index < stage ? 'ok' : index === stage ? 'now' : ''; item.firstElementChild.textContent = index < stage ? '✓' : index === stage ? '' : index + 1; item.toggleAttribute('aria-current', index === stage); if (index === stage) item.setAttribute('aria-current', 'step'); });
     by('stages-text').textContent = stage < items.length ? `4段階中${stage + 1}段階目。全体で約1分かかります` : '見積もりが完成しました。合計 184,000円';
-    by('stages-go').textContent = stage < items.length ? '次の段階へ進める' : '最初から見る';
+    by('stages-go').textContent = stage < items.length ? '次の状態を表示' : '最初から見る';
   }
   by('stages-go').addEventListener('click', () => { stage = stage < 4 ? stage + 1 : 0; stages(); say(by('stages-text').textContent); });
   stages();

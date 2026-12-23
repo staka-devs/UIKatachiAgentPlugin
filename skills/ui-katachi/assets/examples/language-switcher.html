@@ -18,7 +18,7 @@
 <body>
 <main id="main">
   <h1>言語切り替え</h1>
-  <p class="muted">言語名は国旗を使わず、その言語の表記で示します。</p>
+  <p class="muted">言語名は国旗を使わず、その言語の表記で示します。操作しても、実際の送信や保存は行われません。</p>
   <section class="demo" aria-labelledby="links-title"><header class="label"><h2 id="links-title">リンクの一覧</h2></header>
     <nav aria-label="言語 / Language">
       <ul class="languages">
@@ -58,7 +58,7 @@
     const set = (open) => { list.hidden = !open; button.setAttribute('aria-expanded', String(open)); };
     button.addEventListener('click', () => set(list.hidden));
     button.parentElement.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !list.hidden) { set(false); button.focus(); } });
-    document.getElementById('x-stay').addEventListener('click', () => { document.getElementById('x-suggest').hidden = true; document.getElementById('x-status').textContent = '次回以降、この提案は表示されません（サンプル）'; });
+    document.getElementById('x-stay').addEventListener('click', () => { document.getElementById('x-suggest').hidden = true; document.getElementById('x-status').textContent = '次回以降、この提案は表示されません'; });
   }
 </script>
 </body>

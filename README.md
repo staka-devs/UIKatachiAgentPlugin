@@ -47,7 +47,7 @@ claude plugin install example-skills@anthropic-agent-skills
 
 ## ガイドライン
 
-準拠・参照する基準とガイドラインは [standards.md](skills/ui-katachi/references/standards.md) にまとめています。
+各国のガイドラインに共通する考え方を [設計の原則](skills/ui-katachi/references/principles.md) と [UIの文言](skills/ui-katachi/references/ui-text.md) に整理し、スキルの判断基準にしています。資料ごとの違いは [ガイドラインごとの考え方](skills/ui-katachi/references/guidelines.md) で確認できます。準拠・参照する基準は [standards.md](skills/ui-katachi/references/standards.md) にまとめています。
 
 ## 開発
 

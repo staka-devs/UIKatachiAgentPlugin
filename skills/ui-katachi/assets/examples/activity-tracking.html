@@ -28,7 +28,7 @@
 <body>
 <main id="main">
   <h1>記録・目標管理</h1>
-<p class="muted">記録はすべて架空です。</p>
+<p class="muted">記録はすべて架空です。操作しても、実際の送信や保存は行われません。</p>
 <p id="status" role="status" class="visually-hidden"></p>
 <div class="phones">
 <section class="demo" aria-labelledby="g1"><header class="label"><h2 id="g1">進捗リング・ワンタップ記録</h2></header><div class="device" style="--tall:37rem"><div class="page"><h3>今日・5月14日</h3><svg class="rings" id="rings" viewBox="0 0 120 120" role="img"></svg><ul class="plain key" id="key"></ul><button type="button" class="button text" id="undo" disabled>元に戻す</button></div></div></section>
@@ -36,7 +36,7 @@
 <section class="demo" aria-labelledby="g3"><header class="label"><h2 id="g3">計測中の画面</h2></header><div class="device" style="--tall:37rem"><div class="run"><div style="display:grid;align-content:center;gap:1.5rem"><div>時間<div class="big" id="clock">0:00</div></div><dl><div><dt>距離</dt><dd id="far">0.00km</dd></div><div><dt>心拍数</dt><dd>92</dd></div></dl></div><div style="padding:1.5rem;display:grid;justify-items:center;gap:.75rem"><button type="button" class="hold" id="hold"><span>開始</span></button><span id="hold-text" role="status">ボタンを押すと計測を始めます</span></div></div></div></section>
 <section class="demo" aria-labelledby="g4"><header class="label"><h2 id="g4">週間グラフ・記録の追加</h2></header><div class="device" style="--tall:37rem"><div class="page"><h3 id="chart-title">歩いた距離（km）</h3><p class="small" id="chart-text" role="status">点線はふだんの平均（3.1km）です</p><div><div class="chart" id="chart" role="group" aria-labelledby="chart-title"></div><div class="week" id="week" aria-hidden="true"></div></div><details><summary>表で見る</summary><table class="small-table"><thead><tr><th scope="col">日付</th><th scope="col">距離</th></tr></thead><tbody id="rows"></tbody></table></details><form id="add" style="display:grid;grid-template-columns:1fr 1fr auto;gap:.5rem;align-items:end"><label>日付<select id="add-day"></select></label><label>km<input type="number" id="add-far" min="0.1" max="50" step="0.1" value="2"></label><button class="button">追加</button></form></div></div></section>
 <section class="demo" aria-labelledby="g5"><header class="label"><h2 id="g5">目標の設定</h2></header><div class="device" style="--tall:37rem"><form class="page" id="goal"><h3>1日の目標距離を選んでください</h3><p class="small">先週の平均は1日3.1kmでした。</p><div class="goal"><label><input type="radio" name="goal" value="2">2km<span class="small">忙しい日も続けやすい距離</span></label><label><input type="radio" name="goal" value="3.5" checked>3.5km<span class="small">先週より少し長め・おすすめ</span></label><label><input type="radio" name="goal" value="6">6km<span class="small">約1時間半</span></label></div><button class="button primary">この目標にする</button><p class="small">目標はいつでも変更できます。</p></form></div></section>
-<section class="demo" aria-labelledby="g6"><header class="label"><h2 id="g6">達成のお祝い</h2></header><div class="device" style="--tall:37rem"><div class="page"><div class="party" id="party"><img class="photo" src="img/sunset.svg" alt="夕焼けの湖"><h3>累計100km達成</h3><p>3月2日から38回のウォーキングで達成しました。</p></div><button type="button" class="button" id="again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg>もう一度見る</button><button type="button" class="button text" id="tell">友だちに共有する</button></div></div></section>
+<section class="demo" aria-labelledby="g6"><header class="label"><h2 id="g6">達成のお祝い</h2></header><div class="device" style="--tall:37rem"><div class="page"><div class="party" id="party"><img class="photo" src="img/sunset.svg" alt="夕焼けの湖"><h3>累計100km達成</h3><p>3月2日から38回のウォーキングで達成しました。</p></div><button type="button" class="button" id="again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg>もう一度見る</button><button type="button" class="button text" id="tell">友だちに共有</button></div></div></section>
 </div>
 </main>
 <script>
@@ -86,7 +86,7 @@
   by('goal').addEventListener('submit', (event) => { event.preventDefault(); const value = by('goal').querySelector(':checked').value; goals[0].goal = +value; rings(); by('goal').querySelector('.primary').textContent = `✓ ${value}kmに設定しました`; say(`目標を${value}kmに設定しました`); });
   const party = () => { by('party').querySelectorAll('i').forEach((bit) => bit.remove()); by('party').insertAdjacentHTML('beforeend', Array.from({ length: 24 }, (_, i) => `<i aria-hidden="true" style="--x:${(i * 37) % 100}%;--d:${(i % 8) * .09}s;--c:var(--s${i % 3 + 1})"></i>`).join('')); };
   by('again').addEventListener('click', party);
-  by('tell').addEventListener('click', () => say('共有する相手を選びます。歩いた場所は含まれません（サンプル）'));
+  by('tell').addEventListener('click', () => say('共有する相手を選びます。歩いた場所は含まれません'));
 </script>
 </body>
 </html>

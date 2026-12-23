@@ -52,13 +52,13 @@
       <p class="partner" id="partner-info"></p>
     </div>
     <div class="lines"><table class="entry"><caption class="visually-hidden">伝票の明細</caption><thead><tr><th scope="col">行</th><th scope="col">商品</th><th scope="col" class="n">数量</th><th scope="col" class="n">単価（税抜）</th><th scope="col" class="n">税率</th><th scope="col" class="n">金額（税抜）</th><th scope="col"><span class="visually-hidden">操作</span></th></tr></thead><tbody id="rows"></tbody></table></div>
-    <button type="button" class="button" id="add" style="margin-top:.75rem">行を追加する</button>
+    <button type="button" class="button" id="add" style="margin-top:.75rem">行を追加</button>
     <div class="under">
-      <div class="panel"><h2>キーボード操作</h2><dl class="keys"><dt><kbd>Enter</kbd></dt><dd>次の欄へ進む（最後の欄では行を追加）</dd><dt><kbd>Shift</kbd> + <kbd>Enter</kbd></dt><dd>前の欄へ戻る</dd><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>上下の行へ移る（候補の表示中は候補を選ぶ）</dd><dt><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dt><dd>伝票を登録する</dd></dl></div>
+      <div class="panel"><h2>キーボード操作</h2><dl class="keys"><dt><kbd>Enter</kbd></dt><dd>次の欄へ進む（最後の欄では行を追加）</dd><dt><kbd>Shift</kbd> + <kbd>Enter</kbd></dt><dd>前の欄に戻る</dd><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>上下の行へ移る（候補の表示中は候補を選ぶ）</dd><dt><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dt><dd>伝票を登録</dd></dl></div>
       <div class="panel"><h2>税率ごとの合計</h2><table class="sum"><thead><tr><th scope="col">税率</th><th scope="col" class="n">税抜金額</th><th scope="col" class="n">消費税</th></tr></thead><tbody id="sum"></tbody></table></div>
     </div>
     <p class="error" id="error" role="alert"></p>
-    <div class="save"><span>合計（税込） <strong id="total">0円</strong></span><span class="row"><button type="button" class="button" id="reset">入力内容を消す</button><button class="button primary">伝票を登録する</button></span></div>
+    <div class="save"><span>合計（税込） <strong id="total">0円</strong></span><span class="row"><button type="button" class="button" id="reset">入力内容を消す</button><button class="button primary">伝票を登録</button></span></div>
   </form>
   <section class="panel" style="margin-top:1.25rem" aria-labelledby="done-title"><h2 id="done-title">今日登録した伝票</h2><ul class="plain done" id="done"><li class="muted">まだありません</li></ul></section>
   <p class="note">サンプル用の架空のデータです。今日の日付は2026年5月14日、4月分は締め済みとしています。伝票は実際には保存されません。</p>
@@ -172,7 +172,7 @@
     }
     number++; const id = `S-${String(number).padStart(6, '0')}`; const all = by('total').textContent; if (number === 482) by('done').innerHTML = '';
     by('done').insertAdjacentHTML('afterbegin', `<li><span><strong>${id}</strong>　${partner.name}</span><span class="n">${all}</span></li>`);
-    // 続けて入力できるように、売上日と担当者は残して最初の欄へ戻る
+    // 続けて入力できるように、売上日と担当者は残して最初の欄に戻る
     clear(); by('partner').focus(); shut(); by('say').textContent = `伝票${id}を${all}で登録しました。続けて次の伝票を入力できます`;
   }
   form.addEventListener('submit', (event) => { event.preventDefault(); register(); });

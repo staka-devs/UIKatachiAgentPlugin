@@ -49,7 +49,7 @@
   const room = () => { by('room').style.setProperty('--v', `${used / 5}%`); by('room-text').textContent = `使用容量 ${used}MB・空き容量 ${500 - used}MB`; };
   by('store').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; const size = +button.dataset.size; const row = button.closest('li'); const note = row.querySelector('.small'); const finish = () => { used += size; button.dataset.size = -size; button.textContent = size > 0 ? '削除' : 'ダウンロード'; button.disabled = false; note.textContent = size > 0 ? `✓ ダウンロード済み・${size}MB・30日後まで` : `${-size}MB`; room(); }; if (size < 0) { finish(); return; } button.disabled = true; const bar = document.createElement('progress'); bar.max = 100; bar.value = 0; bar.setAttribute('aria-label', 'ダウンロード中の地図'); row.append(bar); const work = setInterval(() => { bar.value += 20; note.textContent = `ダウンロード中 ${bar.value}%`; if (bar.value >= 100) { clearInterval(work); bar.remove(); finish(); } }, 200); });
   room();
-  by('clash').addEventListener('submit', (event) => { event.preventDefault(); say(`${by('clash').querySelector(':checked').value}の内容で保存しました（サンプル）`); by('clash').querySelector('.primary').textContent = '✓ 保存しました'; });
+  by('clash').addEventListener('submit', (event) => { event.preventDefault(); say(`${by('clash').querySelector(':checked').value}の内容で保存しました`); by('clash').querySelector('.primary').textContent = '✓ 保存しました'; });
 </script>
 </body>
 </html>

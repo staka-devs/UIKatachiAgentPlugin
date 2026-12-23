@@ -103,7 +103,7 @@
   <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">2つの条件の早見表</h2></header><div class="x-scroll" tabindex="0" role="region" aria-label="配送料の早見表"><table class="x-table"><caption>箱のサイズとお届け先別の配送料（税込）</caption><thead><tr><th scope="col">サイズ</th><th scope="col">同一県内</th><th scope="col">隣接県</th><th scope="col">その他</th></tr></thead><tbody><tr><th scope="row">小（60サイズまで）</th><td>700円</td><td>850円</td><td>1,100円</td></tr><tr><th scope="row">中（100サイズまで）</th><td>1,100円</td><td>1,300円</td><td>1,700円</td></tr></tbody></table></div></section>
   <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">基本料金・追加オプション・初期費用</h2></header><form class="panel" id="x-options"><p>基本料金 月3,000円（税込）</p><fieldset class="x-checks"><legend>追加オプション</legend><label><input type="checkbox" value="800"> 自動バックアップ <span>月800円</span></label><label><input type="checkbox" value="1500"> 電話サポート <span>月1,500円</span></label></fieldset><p id="x-sum" role="status" style="margin:1rem 0 0"></p></form></section>
   <section class="demo" aria-labelledby="x4"><header class="label"><h2 id="x4">区分別料金・期間限定価格</h2></header><div class="grid"><div class="panel"><h3>植物園の入園料</h3><ul style="margin-bottom:0"><li>一般 600円</li><li>高校生以下 200円</li><li>65歳以上 300円（年齢を確認できるものをご提示ください）</li></ul></div><div class="panel"><h3>秋の年間パスポート</h3><p class="x-price">1,800円</p><p style="margin:0">通常2,200円。2026年10月1日から31日までの販売です。2年目以降は通常価格となります。</p></div></div></section>
-  <section class="demo" aria-labelledby="x5"><header class="label"><h2 id="x5">プラン診断</h2></header><form class="panel x-form" id="x-find"><div><label for="x-count">利用人数</label><input id="x-count" type="number" min="1" max="999" value="3" required></div><div><label for="x-audit">操作履歴の記録は必要ですか</label><select id="x-audit"><option value="">いいえ</option><option value="yes">はい</option></select></div><div><button class="button primary">おすすめのプランを見る</button></div><p id="x-plan" role="status" style="margin:0"></p></form></section>
+  <section class="demo" aria-labelledby="x5"><header class="label"><h2 id="x5">プラン診断</h2></header><form class="panel x-form" id="x-find"><div><label for="x-count">利用人数</label><input id="x-count" type="number" min="1" max="999" value="3" required></div><div><label for="x-audit">操作履歴の記録は必要ですか？</label><select id="x-audit"><option value="">いいえ</option><option value="yes">はい</option></select></div><div><button class="button primary">おすすめのプランを見る</button></div><p id="x-plan" role="status" style="margin:0"></p></form></section>
 </main>
 <script>
   // 金額はここだけで管理する
@@ -131,7 +131,7 @@
     messages.setAttribute('aria-invalid', String(!valid));
     document.getElementById('estimate').textContent = valid
       ? `${yen(Math.max(0, messages.valueAsNumber - sms.free) * sms.unit)} / 月（税込）`
-      : '通知数を確認してください';
+      : '0〜10,000の整数で入力してください';
   }
   messages.addEventListener('input', showEstimate);
 

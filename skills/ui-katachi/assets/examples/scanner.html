@@ -27,7 +27,7 @@
 <body>
 <main id="main">
   <h1>コード・書類の読み取り</h1>
-<p class="muted">実際のカメラは使用しません。イラスト内のコードも架空のものです。</p>
+<p class="muted">実際のカメラは使用しません。イラスト内のコードも架空のものです。操作しても、実際の送信や保存は行われません。</p>
 <p id="status" role="status" class="visually-hidden"></p>
 <div class="phones">
 <section class="demo" aria-labelledby="r1"><header class="label"><h2 id="r1">枠に合わせた読み取り・内容の確認・読み取れない場合</h2></header><div class="device" style="--tall:38rem"><div class="cam" id="scan"><strong class="head">コードを枠内に合わせてください</strong><img class="photo" src="img/code-poster.svg" alt="二次元コードの付いた朝市のポスター"><div class="hole" id="hole"></div><div class="over"><button type="button" class="use" id="read"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h5l2-3h4l2 3h5v13H3zM12 17a4 4 0 100-8 4 4 0 000 8z"/></svg> 読み取りを試す</button><div class="two"><button type="button" id="light" aria-pressed="false">ライトをつける</button><button type="button" id="hand">番号を入力</button></div></div><div class="sheet" id="result" hidden style="color:var(--text)"></div></div></div></section>
@@ -40,11 +40,11 @@
   const say = (text) => { by('status').textContent = text; };
   const open = (html) => { by('result').innerHTML = html; by('result').hidden = false; by('result').querySelector('input, h3').focus(); };
   const shut = () => { by('result').hidden = true; by('hole').classList.remove('ok'); by('read').focus(); };
-  by('read').addEventListener('click', () => { by('hole').classList.add('ok'); navigator.vibrate?.(60); setTimeout(() => open('<h3 tabindex="-1" style="font-size:1.25rem">このサイトを開きますか</h3><p class="go"><strong>shop.example.com</strong>/asaichi<br><span class="small">初めてアクセスするサイトです</span></p><div class="row"><button type="button" class="button primary" data-do="open">開く</button><button type="button" class="button" data-do="close">キャンセル</button></div>'), 500); });
+  by('read').addEventListener('click', () => { by('hole').classList.add('ok'); navigator.vibrate?.(60); setTimeout(() => open('<h3 tabindex="-1" style="font-size:1.25rem">このサイトを開きますか？</h3><p class="go"><strong>shop.example.com</strong>/asaichi<br><span class="small">初めてアクセスするサイトです</span></p><div class="row"><button type="button" class="button primary" data-do="open">開く</button><button type="button" class="button" data-do="close">キャンセル</button></div>'), 500); });
   by('light').addEventListener('click', () => { const on = by('light').getAttribute('aria-pressed') !== 'true'; by('light').setAttribute('aria-pressed', String(on)); by('light').textContent = on ? 'ライトを消す' : 'ライトをつける'; by('scan').style.setProperty('--light', on ? 1.2 : 1); });
   by('hand').addEventListener('click', () => open('<form novalidate><label for="number"><strong>コードの下にある8桁の番号</strong></label><input id="number" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="1234 5678" style="margin-block:.5rem"><p class="error" role="alert"></p><div class="row"><button class="button primary">次へ</button><button type="button" class="button" data-do="close">カメラに戻る</button></div></form>'));
-  by('result').addEventListener('click', (event) => { const how = event.target.closest('button')?.dataset.do; if (how === 'close') shut(); if (how === 'open') { shut(); say('開きます（サンプル）'); } });
-  by('result').addEventListener('submit', (event) => { event.preventDefault(); const good = /^\d{8}$/.test(by('number').value.replace(/\s/g, '')); by('result').querySelector('.error').textContent = good ? '' : '8桁の数字を入力してください'; if (good) { shut(); say('番号で照会しました（サンプル）'); } else by('number').focus(); });
+  by('result').addEventListener('click', (event) => { const how = event.target.closest('button')?.dataset.do; if (how === 'close') shut(); if (how === 'open') { shut(); say('開きます'); } });
+  by('result').addEventListener('submit', (event) => { event.preventDefault(); const good = /^\d{8}$/.test(by('number').value.replace(/\s/g, '')); by('result').querySelector('.error').textContent = good ? '' : '8桁の数字を入力してください'; if (good) { shut(); say('番号で照会しました'); } else by('number').focus(); });
   by('result').addEventListener('keydown', (event) => { if (event.key === 'Escape') shut(); });
 
   const goods = [['mug', '赤土の湯のみ', 1800], ['teapot', '急須', 5200], ['plate', '木皿', 2400], ['tote', '布の手提げ', 3100]];

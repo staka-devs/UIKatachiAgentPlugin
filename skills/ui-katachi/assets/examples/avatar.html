@@ -43,7 +43,7 @@
 <body>
 <main id="main">
   <h1>アバター</h1>
-<p class="muted">人物はすべて架空です。</p>
+<p class="muted">人物はすべて架空です。操作しても、実際の送信や保存は行われません。</p>
 <p id="status" role="status" class="visually-hidden"></p>
 <div class="pair">
 <section class="demo" aria-labelledby="a1"><header class="label"><h2 id="a1">写真とイニシャル</h2></header><ul class="plain panel people"><li><img class="avatar" src="img/person-5.svg" alt="" style="--size:4rem">里見</li><li><span class="letter" style="--h:210;--size:4rem" aria-hidden="true">中</span>中村</li><li><img class="avatar" src="img/person-4.svg" alt="" style="--size:4rem">岡田</li><li><span class="letter" style="--h:330;--size:4rem" aria-hidden="true">AK</span>Aki</li><li><span class="letter" style="--h:25;--size:4rem" aria-hidden="true">木</span>木場</li></ul></section>
@@ -58,7 +58,7 @@
   const by = (id) => document.getElementById(id);
   const say = (text) => { by('status').textContent = text; };
   by('more').addEventListener('click', () => { by('names').hidden = !by('names').hidden; by('more').setAttribute('aria-expanded', String(!by('names').hidden)); });
-  by('mine').addEventListener('change', () => say(`ほかの人には「${by('mine').value === '非表示' ? '勤務時間外' : by('mine').value}」と表示されます（サンプル）`));
+  by('mine').addEventListener('change', () => say(`ほかの人には「${by('mine').value === '非表示' ? '勤務時間外' : by('mine').value}」と表示されます`));
   const hairs = { 短い: ['', 'M48 92Q42 32 100 30T152 92Q142 62 118 60 84 72 60 66 52 76 48 92Z'], 長い: ['M42 88Q42 26 100 26T158 88V160H42Z', 'M48 92Q50 34 100 34T152 92Q136 60 100 58T48 92Z'], お団子: ['M76 24a24 24 0 1048 0a24 24 0 10-48 0Z', 'M48 90Q46 36 100 36T152 90Q130 58 100 58T48 90Z'], 'くせ毛': ['', 'M44 90a18 18 0 016-34 20 20 0 0124-22 22 22 0 0144-4 20 20 0 0130 20 18 18 0 018 40Q146 66 100 62T44 90Z'], なし: ['', ''] };
   const colors = { tint: { 黒: '#2f2622', 茶: '#7a4a2c', 灰: '#a3a8ab', 赤: '#b0502c', 青: '#35618a' }, skin: { 明るい: '#f8d9c0', 中くらい: '#e3ae86', 小麦: '#bd7f55', 濃い: '#7a4a33' }, wear: { 緑: '#0b5c56', 紺: '#2b466b', れんが: '#b5523b', 山吹: '#d99a1f' }, back: { 水: '#cfe6ee', 若草: '#dcebc8', 桃: '#f6d9d9', 砂: '#efe3cc', 藤: '#e2dbf0' } };
   by('hair').innerHTML = Object.keys(hairs).map((name, i) => `<label><input type="radio" name="hair" value="${name}" ${i ? '' : 'checked'}>${name}</label>`).join('');
@@ -69,7 +69,7 @@
     by('face').innerHTML = `<rect width="200" height="200" fill="${back}"/><path d="${behind}" fill="${tint}"/><path d="M30 200Q34 148 82 142H118Q166 148 170 200Z" fill="${wear}"/><path d="M84 118H116V146Q100 160 84 146Z" fill="${skin}"/><path d="M84 128Q100 142 116 128V136Q100 150 84 136Z" fill="#00000018"/><circle cx="50" cy="96" r="9" fill="${skin}"/><circle cx="150" cy="96" r="9" fill="${skin}"/><path d="M52 84Q52 42 100 42T148 84V98Q146 136 100 138T52 98Z" fill="${skin}"/><path d="${front}" fill="${tint}"/><circle cx="82" cy="94" r="5" fill="#231d1b"/><circle cx="118" cy="94" r="5" fill="#231d1b"/><path d="M86 114Q100 126 114 114" fill="none" stroke="#7a3226" stroke-width="4" stroke-linecap="round"/>${by('glass').checked ? '<g fill="none" stroke="#231d1b" stroke-width="3.5"><circle cx="80" cy="94" r="15"/><circle cx="120" cy="94" r="15"/><path d="M95 92h10"/></g>' : ''}`;
   }
   by('make').addEventListener('change', face);
-  by('make').addEventListener('submit', (event) => { event.preventDefault(); say('アバターを設定しました。いつでも変更できます（サンプル）'); });
+  by('make').addEventListener('submit', (event) => { event.preventDefault(); say('アバターを設定しました。いつでも変更できます'); });
   by('dice').addEventListener('click', () => { for (const key of ['hair', ...Object.keys(colors)]) { const list = by(key).querySelectorAll('input'); list[Math.floor(Math.random() * list.length)].checked = true; } by('glass').checked = Math.random() < .4; face(); say('アバターを作り直しました'); });
   face();
 </script>

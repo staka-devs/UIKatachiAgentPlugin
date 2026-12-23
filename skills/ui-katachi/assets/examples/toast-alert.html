@@ -43,12 +43,12 @@
 <body>
 <main id="main">
   <h1>トースト・アラート</h1>
-<p class="muted">架空の生活道具店と宿の画面です。</p>
+<p class="muted">架空の生活道具店と宿の画面です。操作しても、実際の送信や保存は行われません。</p>
 <div class="pair">
 <section class="demo" aria-labelledby="t1"><header class="label"><h2 id="t1">自動で消えるトースト・元に戻す操作</h2></header><div class="browser"><div class="shelf"><ul class="plain" id="shelf"><li><img class="photo" src="img/plate.svg" alt=""><span><strong>藍色の大皿</strong><br><span class="small">4,200円</span></span><button type="button" class="button" aria-label="藍色の大皿を削除">削除</button></li><li><img class="photo" src="img/mug.svg" alt=""><span><strong>赤土の湯のみ</strong><br><span class="small">1,800円</span></span><button type="button" class="button" aria-label="赤土の湯のみを削除">削除</button></li></ul><button type="button" class="button primary" id="save" style="margin-top:1rem">この一覧を保存</button><div role="status" id="toasts"><div class="toast"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg></span><span>一覧を保存しました</span><button type="button" data-shut aria-label="閉じる">×</button></div></div></div></div></section>
-<section class="demo" aria-labelledby="t2"><header class="label"><h2 id="t2">入力エラーの一覧</h2></header><div class="panel"><div class="sum" id="sum" tabindex="-1" role="alert"><strong>2件の入力内容をご確認ください</strong><ul><li><a href="#mail">メールアドレスに「@」を含めてください</a></li><li><a href="#day">チェックイン日を選択してください</a></li></ul></div><form class="form" id="form" novalidate><div><label for="mail">メールアドレス</label><input id="mail" type="email" value="morikawa.example.com" autocomplete="email" aria-invalid="true" aria-describedby="mail-error"><p class="error" id="mail-error">「@」が含まれていません。例: name@example.com</p></div><div><label for="day">チェックイン日</label><input id="day" type="date" aria-invalid="true" aria-describedby="day-error"><p class="error" id="day-error">日付を選択してください</p></div><button class="button primary">予約する</button><p id="sent" role="status" style="margin:0"></p></form></div></section>
+<section class="demo" aria-labelledby="t2"><header class="label"><h2 id="t2">入力エラーの一覧</h2></header><div class="panel"><div class="sum" id="sum" tabindex="-1" role="alert"><strong>2件の入力内容をご確認ください</strong><ul><li><a href="#mail">メールアドレスに「@」を入れてください</a></li><li><a href="#day">チェックイン日を選択してください</a></li></ul></div><form class="form" id="form" novalidate><div><label for="mail">メールアドレス</label><input id="mail" type="email" value="morikawa.example.com" autocomplete="email" aria-invalid="true" aria-describedby="mail-error"><p class="error" id="mail-error">「@」が含まれていません。例: name@example.com</p></div><div><label for="day">チェックイン日</label><input id="day" type="date" aria-invalid="true" aria-describedby="day-error"><p class="error" id="day-error">日付を選択してください</p></div><button class="button primary">予約</button><p id="sent" role="status" style="margin:0"></p></form></div></section>
 </div>
-<section class="demo" aria-labelledby="t3"><header class="label"><h2 id="t3">完了メッセージの常時表示</h2></header><div class="panel"><div class="band" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg><p><strong>ご予約を変更しました</strong><br><span class="small">5月23日（土）から5月30日（土）に変更しました。確認メールもお送りしています。</span></p></div><div class="trip"><img class="photo" src="img/washitsu.svg" alt=""><div><h3>湖側の和室</h3><p style="margin:.25rem 0">5月30日（土）15時チェックイン・2名</p><a href="#t3">再度変更する</a></div></div></div></section>
+<section class="demo" aria-labelledby="t3"><header class="label"><h2 id="t3">完了メッセージの常時表示</h2></header><div class="panel"><div class="band" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg><p><strong>ご予約を変更しました</strong><br><span class="small">5月23日（土）から5月30日（土）に変更しました。確認メールもお送りしています。</span></p></div><div class="trip"><img class="photo" src="img/washitsu.svg" alt=""><div><h3>湖側の和室</h3><p style="margin:.25rem 0">5月30日（土）15時チェックイン・2名</p><a href="#t3">もう一度変更</a></div></div></div></section>
 <section class="demo" aria-labelledby="t4"><header class="label"><h2 id="t4">本文中の注意書き</h2></header><div class="notes"><div class="note tone" style="--h:205"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v6M12 7.5v.5"/></svg><p><strong>お知らせ</strong><br>6月から、朝食の開始時刻が7時に変わります。</p></div><div class="note tone" style="--h:40"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><p><strong>注意</strong><br>湖畔の道には、日没後の照明がありません。17時までにお戻りください。</p></div><div class="note tone" style="--h:145"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg><p><strong>完了</strong><br>宿泊料金のお支払いはお済みです。</p></div><div class="note tone" style="--h:5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><p><strong>要確認</strong><br>カードの有効期限が切れています。5月20日までに変更されない場合、予約は取り消されます。</p></div></div></section>
 <div class="pair">
 <section class="demo" aria-labelledby="t5"><header class="label"><h2 id="t5">一部の読み込み失敗・再試行</h2></header><div class="parts"><div><svg class="big" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="#f0a72c"/><path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3 3M29 29l3 3M8 32l3-3M29 11l3-3" stroke="#f0a72c" stroke-width="3"/></svg><strong>21度</strong><span class="small">湖の天気</span></div><div class="bad" id="water"><svg class="big" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 28q5-5 10 0t10 0 10 0M20 6l12 18H8z"/></svg><span class="small" role="status">水温を読み込めませんでした</span><button type="button" class="button" id="retry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg>再試行</button></div></div></section>
@@ -85,13 +85,13 @@
   });
 
   const rules = { mail: () => (by('mail').value.includes('@') ? '' : '「@」が含まれていません。例: name@example.com'), day: () => (by('day').value ? '' : '日付を選択してください') };
-  const links = { mail: 'メールアドレスに「@」を含めてください', day: 'チェックイン日を選択してください' };
+  const links = { mail: 'メールアドレスに「@」を入れてください', day: 'チェックイン日を選択してください' };
   by('form').addEventListener('submit', (event) => {
     event.preventDefault();
     const wrong = Object.keys(rules).filter((id) => { const text = rules[id](); by(`${id}-error`).textContent = text; by(id).setAttribute('aria-invalid', String(Boolean(text))); return text; });
     by('sum').hidden = !wrong.length;
     by('sum').innerHTML = `<strong>入力エラーが${wrong.length}件あります</strong><ul>${wrong.map((id) => `<li><a href="#${id}">${links[id]}</a></li>`).join('')}</ul>`;
-    by('sent').textContent = wrong.length ? '' : '予約を受け付けました（サンプル）';
+    by('sent').textContent = wrong.length ? '' : '予約を受け付けました';
     if (wrong.length) by('sum').focus();
   });
   by('sum').addEventListener('click', (event) => { const link = event.target.closest('a'); if (link) { event.preventDefault(); by(link.hash.slice(1)).focus(); } });
@@ -106,13 +106,13 @@
   });
   let online = false;
   let waiting = false;
-  by('post').addEventListener('click', () => { waiting = !online; by('posted').textContent = online ? '日記を送信しました（サンプル）' : 'オンラインになると、自動で送信します'; });
+  by('post').addEventListener('click', () => { waiting = !online; by('posted').textContent = online ? '日記を送信しました' : 'オンラインになると、自動で送信します'; });
   by('wire').addEventListener('click', () => {
     online = !online;
     by('net').classList.toggle('ok', online);
     by('net').querySelector('span').textContent = online ? '接続が回復しました' : 'オフラインです。入力した内容は、この端末に保存されています';
     by('wire').textContent = online ? 'オフラインにする（サンプル）' : 'オンラインにする（サンプル）';
-    if (online && waiting) { waiting = false; by('posted').textContent = '送信待ちの日記を送信しました（サンプル）'; }
+    if (online && waiting) { waiting = false; by('posted').textContent = '送信待ちの日記を送信しました'; }
   });
 </script>
 </body>

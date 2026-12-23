@@ -70,10 +70,10 @@
   by('page').addEventListener('click', (event) => {
     const data = event.target.closest('button')?.dataset;
     if (!data) return;
-    if ('sample' in data) say('ファイルをダウンロードしました（サンプル）');
+    if ('sample' in data) say('ファイルをダウンロードしました');
     if ('next' in data) step += 1;
     if ('back' in data) step -= 1;
-    if ('undo' in data) { step = 0; say('インポートを取り消しました（サンプル）'); }
+    if ('undo' in data) { step = 0; say('インポートを取り消しました'); }
     if ('map' in data) { const list = Object.values(map).map(([to]) => to); const twice = list.find((to, i) => to && to !== 'インポートしない' && list.indexOf(to) !== i); const text = list.includes('') ? '「希望日」の対応先を選択してください' : twice ? `「${twice}」が重複しています。どちらかを変更してください` : !list.includes('氏名') || !list.includes('メールアドレス') ? '「氏名」と「メールアドレス」は必須です' : ''; if (text) { by('map-error').textContent = text; return; } step += 1; }
     if (['next', 'back', 'undo', 'map'].some((key) => key in data)) draw(true);
   });
@@ -81,7 +81,7 @@
   draw();
   function out() { const columns = by('cols').querySelectorAll(':checked').length; by('private').hidden = !by('cols').querySelector('[data-private]:checked'); by('out-text').textContent = columns ? `${by('out').querySelector('[name=range]:checked').value}人・${columns}列をエクスポート` : '列を1つ以上選択してください'; by('out').querySelector('.primary').disabled = !columns; }
   by('out').addEventListener('change', out);
-  by('out').addEventListener('submit', (event) => { event.preventDefault(); say(`${by('out-text').textContent}（サンプル）`); });
+  by('out').addEventListener('submit', (event) => { event.preventDefault(); say(`${by('out-text').textContent}`); });
   out();
   function mail() { const on = by('weekly').checked; by('weekly-box').hidden = !on; by('mail-text').textContent = on ? `毎週${by('day').value}の${by('time').value}に、前週の売上データを keiri@example.com へ送信します。` : '定期送信は停止中です。'; }
   by('mail').addEventListener('change', mail);

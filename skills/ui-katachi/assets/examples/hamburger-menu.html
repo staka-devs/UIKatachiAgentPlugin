@@ -92,7 +92,7 @@
     const draw = (group, focus) => {
       const make = (tag, text, onClick) => { const node = Object.assign(document.createElement(tag), tag === 'a' ? { href: '#x1' } : { type: 'button' }); node.textContent = text; if (onClick) node.addEventListener('click', onClick); return node; };
       step.replaceChildren(...(group
-        ? [make('button', `← カテゴリー一覧へ戻る`, () => draw(null, true)), ...tree.服[group].map((name) => make('a', name))]
+        ? [make('button', `← カテゴリー一覧に戻る`, () => draw(null, true)), ...tree.服[group].map((name) => make('a', name))]
         : Object.keys(tree.服).map((name) => make('button', `${name} →`, () => draw(name, true)))));
       if (focus) step.firstElementChild.focus();
     };

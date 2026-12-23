@@ -31,7 +31,7 @@
 <body>
 <main id="main">
   <h1>サイト内検索</h1>
-  <p class="muted">「予約」「カード」や、該当のない言葉で試せます。候補は上下の矢印キーでも選べます。</p>
+  <p class="muted">「予約」「カード」や、該当のない言葉で試せます。候補は上下の矢印キーでも選べます。操作しても、実際の送信や保存は行われません。</p>
   <form role="search">
     <label for="query">サイト内を検索</label>
     <div class="field">
@@ -39,7 +39,7 @@
         <input id="query" name="q" type="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="options">
         <ul id="options" role="listbox" aria-label="検索候補" hidden></ul>
       </div>
-      <button class="button primary">検索する</button>
+      <button class="button primary">検索</button>
     </div>
   </form>
   <section class="demo" id="output" aria-labelledby="count" hidden><header class="label"><h2 id="count" role="status"></h2></header>
@@ -49,7 +49,7 @@
       <div class="row"><a href="#main">利用案内を見る</a><a href="#main">窓口にお問い合わせ</a></div>
     </div>
   </section>
-  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">検索対象の選択</h2></header><form class="x-field" id="x-scope"><div><label for="x-where">検索対象</label><select id="x-where"><option>すべて</option><option>本</option><option>イベント</option></select></div><div><label for="x-word">キーワード</label><input id="x-word" type="search" required></div><button class="button">検索する</button></form><p id="x-result" role="status"></p></section>
+  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">検索対象の選択</h2></header><form class="x-field" id="x-scope"><div><label for="x-where">検索対象</label><select id="x-where"><option>すべて</option><option>本</option><option>イベント</option></select></div><div><label for="x-word">キーワード</label><input id="x-word" type="search" required></div><button class="button">検索</button></form><p id="x-result" role="status"></p></section>
   <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">全画面検索・検索履歴</h2></header><button type="button" class="button icon" id="x-open" aria-label="検索を開く" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg></button></section>
   <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">コマンドパレット</h2><p class="muted">日常的に使う業務画面向けです。Ctrl + K（Macはcommand + K）でも開きます。</p></header><button type="button" class="button" id="x-command-open" aria-haspopup="dialog">コマンドを検索 <kbd>Ctrl K</kbd></button><p id="x-done" role="status"></p></section>
 </main>
@@ -137,7 +137,7 @@
   document.querySelector('form').addEventListener('submit', (event) => { event.preventDefault(); search(); });
   {
     const by = (id) => document.getElementById(id);
-    by('x-scope').addEventListener('submit', (event) => { event.preventDefault(); by('x-result').textContent = `「${by('x-where').value}」から「${by('x-word').value}」を検索します（サンプル）`; });
+    by('x-scope').addEventListener('submit', (event) => { event.preventDefault(); by('x-result').textContent = `「${by('x-where').value}」から「${by('x-word').value}」を検索します`; });
 
     const full = by('x-full');
     by('x-open').addEventListener('click', () => { full.showModal(); by('x-full-q').focus(); });
@@ -154,7 +154,7 @@
     const input = by('x-command-q');
     const names = ['予約を新規作成', '本日の予約を印刷', '顧客を登録', '休館日を設定'];
     let selected = 0;
-    const run = (name) => { command.close(); by('x-done').textContent = `「${name}」を選択しました（サンプル）`; };
+    const run = (name) => { command.close(); by('x-done').textContent = `「${name}」を選択しました`; };
     const draw = () => {
       const found = names.filter((name) => name.includes(input.value.trim()));
       selected = Math.min(selected, Math.max(found.length - 1, 0));

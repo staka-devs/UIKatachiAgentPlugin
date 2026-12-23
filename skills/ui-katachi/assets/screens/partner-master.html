@@ -33,7 +33,7 @@
   <nav aria-label="メインメニュー"><a href="order-management.html">受注</a><a href="slip-entry.html">売上伝票</a><a href="#" aria-current="page">取引先</a></nav>
   <span class="row" style="gap:.5rem"><img class="avatar" src="../examples/img/person-1.svg" alt="">里見（営業部）</span></header>
 <main>
-  <div class="head"><h1 id="title" tabindex="-1">取引先の登録</h1><button type="button" class="button" id="fill">サンプルの内容を入力する</button></div>
+  <div class="head"><h1 id="title" tabindex="-1">取引先の登録</h1><button type="button" class="button" id="fill">サンプルの内容を入力</button></div>
   <div class="two" id="work"><form id="form" novalidate>
     <div class="sum" id="sum" role="alert" tabindex="-1" hidden></div>
     <section class="panel" aria-labelledby="t1"><h2 id="t1">基本情報</h2>
@@ -57,7 +57,7 @@
       <div class="f"><label for="round">消費税の端数</label><div><select id="round" class="s"><option>切り捨て</option><option>四捨五入</option><option>切り上げ</option></select><p class="hint">請求書1枚につき、税率ごとに1回だけ処理します</p></div></div>
       <div class="f"><label for="bank">振込元の口座名義</label><div><input id="bank" class="l" autocomplete="off" aria-describedby="bank-note"><p class="hint" id="bank-note">フリガナから半角カナで自動入力します。入金の照合に使うため、通帳の表記と違う場合は直してください</p></div></div>
     </section>
-    <div class="save"><span class="row"><a class="button" href="order-management.html">キャンセル</a><button class="button primary">取引先を登録する</button></span></div>
+    <div class="save"><span class="row"><a class="button" href="order-management.html">キャンセル</a><button class="button primary">取引先を登録</button></span></div>
   </form>
   <aside aria-label="入力内容の確認">
     <section class="panel" aria-labelledby="p1"><h2 id="p1" style="margin-bottom:.75rem">請求書の宛名</h2><div class="letter" id="letter"></div></section>
@@ -128,7 +128,7 @@
     if (same && !apart) bad.push(['apart', `「${same.name}」と一致しています。別の取引先の場合は、チェックを入れてください`]);
     by('sum').hidden = !bad.length; if (bad.length) { by('sum').innerHTML = `<strong>${bad.length}件の入力を確認してください</strong><ul>${bad.map(([id, text]) => `<li><a href="#${id}" data-to="${id}">${safe(text)}</a></li>`).join('')}</ul>`; by('sum').focus(); return; }
     sent = true; by('work').hidden = true; by('fill').hidden = true; by('title').textContent = '取引先を登録しました'; by('done').hidden = false;
-    by('done').innerHTML = `<p style="font-size:1.25rem"><strong>${safe(el('name'))}</strong><br>取引先コード <strong>000126</strong></p><div class="row"><a class="button primary" href="slip-entry.html">売上伝票を入力する</a><button type="button" class="button" onclick="location.reload()">続けて登録する</button></div>`; by('title').focus(); });
+    by('done').innerHTML = `<p style="font-size:1.25rem"><strong>${safe(el('name'))}</strong><br>取引先コード <strong>000126</strong></p><div class="row"><a class="button primary" href="slip-entry.html">売上伝票を入力</a><button type="button" class="button" onclick="location.reload()">続けて登録</button></div>`; by('title').focus(); });
   by('sum').addEventListener('click', (event) => { const id = event.target.dataset.to; if (id) { event.preventDefault(); by(id).focus(); } });
   let sent = false; const start = new Map([...form.elements].map((one) => [one, one.value]));
   addEventListener('beforeunload', (event) => { if (!sent && [...start].some(([one, value]) => one.value !== value)) event.preventDefault(); });

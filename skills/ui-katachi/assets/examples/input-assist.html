@@ -45,7 +45,7 @@
 <body>
 <main id="main">
   <h1>入力支援</h1>
-<p class="muted">架空の修理店の入力画面です。カメラは使わず、サンプル画像を読み取ります。</p>
+<p class="muted">架空の修理店の入力画面です。カメラは使わず、サンプル画像を読み取ります。操作しても、実際の送信や保存は行われません。</p>
 <p id="status" role="status" class="visually-hidden"></p>
 <div class="pair">
 <section class="demo" aria-labelledby="u1"><header class="label"><h2 id="u1">検索つき選択（コンボボックス）</h2></header><div class="panel"><label for="item">品名（名前・読み・番号で検索）</label><div class="combo flow"><input id="item" autocomplete="off"></div></div></section>
@@ -96,7 +96,7 @@
   let item = '';
   const openItem = combo(by('item'), (input) => { const word = input.value === item ? '' : input.value.trim(); return items.filter((one) => one.some((text) => text.includes(word))).map(([image, name, , code]) => ({ name, now: name === item, html: `<img class="photo" src="img/${image}.svg" alt=""><span>${lit(name, word)}</span><span class="small">${lit(code, word)}</span>` })); }, (one, input) => { item = one.name; input.value = one.name; say(`${one.name}を選択しました`); }, { label: '品名' });
   const kinds = ['家具', '食器', '乗り物', '刃物', '革製品'];
-  const openKind = combo(by('kind'), (input) => { const word = input.value.trim(); const list = kinds.filter((name) => name.includes(word)).map((name) => ({ name, html: `<span></span><span>${lit(name, word)}</span>` })); if (word && !kinds.includes(word)) list.push({ name: word, add: true, html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>「${esc(word)}」を新規追加</span>` }); return list; }, (one, input) => { if (one.add) kinds.push(one.name); input.value = one.name; say(one.add ? `「${one.name}」を追加し、選択しました（サンプル）` : `${one.name}を選択しました`); }, { label: 'カテゴリー' });
+  const openKind = combo(by('kind'), (input) => { const word = input.value.trim(); const list = kinds.filter((name) => name.includes(word)).map((name) => ({ name, html: `<span></span><span>${lit(name, word)}</span>` })); if (word && !kinds.includes(word)) list.push({ name: word, add: true, html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>「${esc(word)}」を新規追加</span>` }); return list; }, (one, input) => { if (one.add) kinds.push(one.name); input.value = one.name; say(one.add ? `「${one.name}」を追加し、選択しました` : `${one.name}を選択しました`); }, { label: 'カテゴリー' });
 
   let tags = ['急ぎ'];
   function chips(focus) { by('chips').querySelectorAll('span').forEach((chip) => chip.remove()); tags.forEach((tag, i) => { const chip = document.createElement('span'); chip.append(tag); const button = document.createElement('button'); button.type = 'button'; button.textContent = '×'; button.setAttribute('aria-label', `${tag}を削除`); button.addEventListener('click', () => { tags.splice(i, 1); chips(true); say(`${tag}を削除しました`); }); chip.append(button); by('tag').before(chip); }); if (focus) by('tag').focus(); }

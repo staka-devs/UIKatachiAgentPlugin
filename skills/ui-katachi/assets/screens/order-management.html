@@ -73,12 +73,12 @@
       <details id="more"><summary>詳細条件</summary><div class="more">
         <div><label for="staff">担当者</label><select id="staff" name="staff"><option value="">すべて</option></select></div>
         <label class="row"><input type="checkbox" name="late" value="1">納期を過ぎた受注のみ</label></div></details>
-      <div class="row"><button class="button primary">検索する</button><button type="button" class="button text" id="clear">条件をクリア</button></div>
+      <div class="row"><button class="button primary">検索</button><button type="button" class="button text" id="clear">条件をクリア</button></div>
     </form>
     <div class="applied"><strong id="count" role="status"></strong><span id="chips" class="row" style="gap:.375rem"></span></div>
     <div id="results">
       <div class="bar" id="bar">
-        <div class="row" id="bulk" hidden><strong id="picked"></strong><button type="button" class="button text" id="all"></button><button type="button" class="button primary" id="ship">出荷を指示する</button><button type="button" class="button" id="none">選択を解除</button></div>
+        <div class="row" id="bulk" hidden><strong id="picked"></strong><button type="button" class="button text" id="all"></button><button type="button" class="button primary" id="ship">出荷を指示</button><button type="button" class="button" id="none">選択を解除</button></div>
         <div class="row" id="view"><fieldset class="row"><legend class="visually-hidden">行の高さ</legend><label class="row"><input type="radio" name="dense" value="" checked>標準</label><label class="row"><input type="radio" name="dense" value="1">詰めて表示</label></fieldset>
         <label class="row">表示件数<select id="size"><option>20</option><option>50</option><option>100</option></select></label></div>
       </div>
@@ -173,7 +173,7 @@
   by('csv').addEventListener('click', () => { const hits = find(); const cell = (v) => `"${/^[=+\-@]/.test(v) ? `'${v}` : v}"`; const text = [['受注番号', '受注日', '取引先コード', '取引先', 'ステータス', '納期', '金額', '担当者'], ...hits.map((o) => [o.id, o.date, partners[o.partner][0], partners[o.partner][1], o.state, o.due, total(o).all, o.staff])].map((row) => row.map(cell).join(',')).join('\r\n'); const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob(['\ufeff', text], { type: 'text/csv' })), download: '受注_20260514.csv' }); a.click(); URL.revokeObjectURL(a.href); toast(`検索結果の${hits.length}件をCSVでダウンロードしました`); });
   function toast(text) { document.querySelector('.toast')?.remove(); const box = Object.assign(document.createElement('p'), { className: 'toast panel', textContent: text }); by('main').querySelector('section:not([hidden]) .head').after(box); say(text); }
 
-  // 詳細。普段は閲覧用に表示し、「編集する」を押したときだけ入力欄に変える
+  // 詳細。普段は閲覧用に表示し、「編集」を押したときだけ入力欄に変える
   let draft = null, opened = null, clash = null;
   const dirty = () => draft ? Object.keys(draft).filter((key) => JSON.stringify(draft[key]) !== JSON.stringify(opened[key])) : [];
   const names = { due: '納期', staff: '担当者', memo: '備考', lines: '数量' };
@@ -186,9 +186,9 @@
     const hits = find(); const at = hits.indexOf(o); const now = draft ?? o; const sum = total(now); const mod = dirty(); const edit = !!draft; const mark = (key) => mod.includes(key) ? 'changed' : '';
     const step = flow.indexOf(o.state); const partner = partners[o.partner];
     box.innerHTML = `<p style="margin:0 0 .5rem"><a href="#${listUrl}" id="to-list">受注一覧に戻る</a></p>
-    <div class="head"><div class="row">${title(`受注 ${o.id}`)}${badge(o.state)}</div><div class="row">${edit ? '' : `${at >= 0 ? `<span class="small muted">検索結果 ${at + 1} / ${hits.length}件</span><button type="button" class="button" data-go="${hits[at - 1]?.id ?? ''}" ${at ? '' : 'disabled'}>前の受注</button><button type="button" class="button" data-go="${hits[at + 1]?.id ?? ''}" ${at < hits.length - 1 ? '' : 'disabled'}>次の受注</button>` : ''}<button type="button" class="button primary" id="edit" ${['受付', '引当済み'].includes(o.state) ? '' : 'disabled aria-describedby="why"'}>編集する</button>`}</div></div>
+    <div class="head"><div class="row">${title(`受注 ${o.id}`)}${badge(o.state)}</div><div class="row">${edit ? '' : `${at >= 0 ? `<span class="small muted">検索結果 ${at + 1} / ${hits.length}件</span><button type="button" class="button" data-go="${hits[at - 1]?.id ?? ''}" ${at ? '' : 'disabled'}>前の受注</button><button type="button" class="button" data-go="${hits[at + 1]?.id ?? ''}" ${at < hits.length - 1 ? '' : 'disabled'}>次の受注</button>` : ''}<button type="button" class="button primary" id="edit" ${['受付', '引当済み'].includes(o.state) ? '' : 'disabled aria-describedby="why"'}>編集</button>`}</div></div>
     ${['受付', '引当済み'].includes(o.state) ? '' : `<p id="why" class="small muted">${o.state === '取消' ? '取り消した受注は編集できません。' : '出荷済みの受注は編集できません。変更が必要な場合は、売上伝票で訂正してください。'}</p>`}
-    ${clash ? `<div class="panel clash" role="alert"><strong>編集中に、森さんがこの受注を更新しました（14:32）</strong><p style="margin:.25rem 0 0">重なった項目だけ、残す内容を選んでください。ほかの項目は自動でまとめます。</p>${clash.map(([key, theirs]) => `<fieldset><legend>${names[key]}</legend><div class="pills"><label><input type="radio" name="clash-${key}" value="mine" checked>自分の変更: ${show(key, draft[key])}</label><label><input type="radio" name="clash-${key}" value="theirs">森さんの変更: ${show(key, theirs)}</label></div></fieldset>`).join('')}<button type="button" class="button primary" id="merge" style="margin-top:.75rem">選んだ内容で保存する</button></div>` : ''}
+    ${clash ? `<div class="panel clash" role="alert"><strong>編集中に、森さんがこの受注を更新しました（14:32）</strong><p style="margin:.25rem 0 0">重なった項目だけ、残す内容を選んでください。ほかの項目は自動でまとめます。</p>${clash.map(([key, theirs]) => `<fieldset><legend>${names[key]}</legend><div class="pills"><label><input type="radio" name="clash-${key}" value="mine" checked>自分の変更: ${show(key, draft[key])}</label><label><input type="radio" name="clash-${key}" value="theirs">森さんの変更: ${show(key, theirs)}</label></div></fieldset>`).join('')}<button type="button" class="button primary" id="merge" style="margin-top:.75rem">選んだ内容で保存</button></div>` : ''}
     ${o.state === '取消' ? '' : `<ol class="steps" aria-label="処理の進み具合">${flow.map((name, i) => `<li class="${i <= step ? 'done' : ''}" ${i === step ? 'aria-current="step"' : ''}>${name}</li>`).join('')}</ol>`}
     <div class="two"><div>
       <section class="panel" aria-labelledby="base"><h2 id="base">受注内容</h2><dl class="facts">
@@ -202,7 +202,7 @@
       <section class="panel" aria-labelledby="who-title"><img class="photo" src="../examples/img/${partner[2]}.svg" alt="" style="aspect-ratio:16/9;margin-bottom:.75rem"><h2 id="who-title">${partner[1]}</h2><p class="small" style="margin:0">架空県湖口市並木町2-8<br><a href="tel:0000000000">000-000-0000</a><br>20日締め・翌月末払い</p></section>
       <section class="panel" aria-labelledby="log"><h2 id="log">変更履歴</h2><ul class="plain log">${o.log.map(([when, who, what]) => `<li><span class="small muted">${when} ${who}</span><br>${what}</li>`).join('')}</ul></section>
     </div></div>
-    ${edit ? `<p class="note" style="margin-top:1.25rem">サンプル用の操作: <button type="button" class="button" id="other">森さんが同時に更新した状態にする</button></p><div class="save"><strong id="save-text" role="status"></strong><span class="row"><button type="button" class="button" id="cancel">キャンセル</button>${clash ? '' : '<button type="button" class="button primary" id="save">保存する</button>'}</span></div>` : ''}`;
+    ${edit ? `<p class="note" style="margin-top:1.25rem">サンプル用の操作: <button type="button" class="button" id="other">森さんが同時に更新した状態にする</button></p><div class="save"><strong id="save-text" role="status"></strong><span class="row"><button type="button" class="button" id="cancel">キャンセル</button>${clash ? '' : '<button type="button" class="button primary" id="save">保存</button>'}</span></div>` : ''}`;
     if (edit) saveText();
     if (focus) (box.querySelector(focus) ?? by('detail-title')).focus();
   }

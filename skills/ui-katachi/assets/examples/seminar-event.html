@@ -44,7 +44,7 @@
 <body>
 <main id="main">
   <h1>セミナー・イベント</h1>
-<p class="muted">架空の「ものづくりワークショップ」を題材にしています。</p>
+<p class="muted">架空の「ものづくりワークショップ」を題材にしています。操作しても、実際の送信や保存は行われません。</p>
 <section class="demo" aria-labelledby="e1"><header class="label"><h2 id="e1">開催予定とアーカイブの切り替え・イベントカード</h2></header><div class="pills" role="group" aria-label="開催時期" id="kind" style="margin-bottom:1rem"><button type="button" class="button" aria-pressed="true">開催予定</button><button type="button" class="button" aria-pressed="false">アーカイブ配信</button></div><ul class="plain grid" id="cards" aria-live="polite"></ul></section>
 <section class="demo" aria-labelledby="e2"><header class="label"><h2 id="e2">日付別の一覧・受付状況</h2></header><div class="day"><h3><span class="small">6月</span><b>6</b>土</h3><ul class="plain"><li><span>10:00</span><span><strong>手漉き和紙体験</strong><br><span class="small">湖口工房・2,000円</span></span><span class="tag tone" style="--h:150">空きあり</span></li><li><span>14:00</span><span><strong>和綴じ手帳づくり</strong><br><span class="small">湖口工房・2,800円</span></span><span class="tag tone" style="--h:45">残り2席</span></li></ul></div><div class="day"><h3><span class="small">6月</span><b>7</b>日</h3><ul class="plain"><li><span>10:00</span><span><strong>藍染め手ぬぐいづくり</strong><br><span class="small">川辺の染色場・3,500円</span></span><span class="tag tone" style="--h:25">キャンセル待ち</span></li><li><span>13:00</span><span><strong>椅子の座面編み講座</strong><br><span class="small">オンライン・無料</span></span><span class="tag">受付終了</span></li></ul></div></section>
 <section class="demo" aria-labelledby="e3"><header class="label"><h2 id="e3">概要・追従する申し込み欄</h2></header><div class="detail"><div><img class="photo" src="img/paper-making.svg" alt="紙漉きの道具"><h3>手漉き和紙体験</h3><p>湖の水で、葉書サイズの和紙を1枚漉きます。押し花を漉き込むこともできます。作品は乾燥させ、1週間後に発送します。</p><table><caption class="visually-hidden">開催概要</caption><tbody><tr><th scope="row">対象</th><td>小学生以上。10歳未満は保護者同伴</td></tr><tr><th scope="row">持ち物</th><td>濡れてもよい服装、手ぬぐい</td></tr><tr><th scope="row">会場</th><td>湖口工房（入口に段差はありません）</td></tr><tr><th scope="row">サポート</th><td>手話通訳をご希望の方は、5月23日までにお申し込みください</td></tr></tbody></table></div><aside class="panel state" aria-label="手漉き和紙体験のお申し込み"><strong>6月6日（土）10:00〜12:00</strong><p class="long">2,000円（材料費・送料込み）</p><progress max="12" value="8" aria-label="予約状況"></progress><p class="small long">定員12名中8名が予約済み</p><button type="button" class="button primary" id="join">申し込む</button><p id="joined" role="status"></p></aside></div></section>
@@ -62,7 +62,7 @@
   }
   by('kind').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) kind([...by('kind').children].indexOf(button)); });
   kind(0);
-  by('join').addEventListener('click', () => { by('joined').textContent = '申し込み画面へ進みます（サンプル）'; });
+  by('join').addEventListener('click', () => { by('joined').textContent = '申し込み画面に進みます'; });
 
   const talks = [[['10:00', 0, '40年使い続けた道具の話', 4, '木内 誠'], ['10:00', 1, '手漉き和紙体験', 5, '小島 栞'], ['13:00', 0, '同じ青を、二度つくる', 3, '早川 澪'], ['14:00', 1, '和綴じ手帳づくり', 2, '森 ゆき']], [['10:00', 0, '修理しやすい椅子のかたち', 6, '佐伯 航'], ['13:00', 1, '座面編み', 1, '三上 蓮']]];
   let date = 0;

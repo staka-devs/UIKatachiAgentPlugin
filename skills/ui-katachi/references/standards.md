@@ -13,13 +13,15 @@
 
 見た目の一貫性は3を先に見てよい。ただし、1の必須項目は下げない。
 
+資料に書かれていない場面では、どの資料にも共通する [設計の原則](principles.md) で判断する。資料ごとの考え方と、意見が分かれるところは [guidelines.md](guidelines.md) にまとめた。
+
 ## 国際基準と国内規格
 
 | 基準 | 使う場面 |
 |---|---|
 | [WCAG 2.2](https://www.w3.org/TR/WCAG22/)（[日本語訳](https://waic.jp/translations/WCAG22/)） | すべての画面。特に指定がなければレベルAAを目標にする |
 | [WAI-ARIA APG](https://www.w3.org/WAI/ARIA/apg/) | タブやメニューなど、HTMLの標準部品にない操作を作るとき |
-| JIS X 8341-3 | 日本の公的機関や、JIS対応を求められる案件。求められている版と試験方法を確認する |
+| JIS X 8341-3 | 日本の公的機関や、JIS対応を求められる案件。改正の作業が進んでいるため、求められている版と試験方法を確認する |
 | ISO 9241-110 | 対話の設計原則。作業への適合、分かりやすさ、期待との一致、学びやすさ、操作の主導権、誤操作への強さ、使いたくなる工夫の観点で見直す |
 | ISO 9241-210 | 利用者の状況の把握、要件定義、設計、評価を繰り返す進め方を決めるとき |
 
@@ -69,7 +71,7 @@ iOSとAndroidの見た目を無理にそろえない。情報の順序と用語�
 |---|---|
 | [デジタル庁 標準ガイドライン群](https://www.digital.go.jp/resources/standard_guidelines)（DS-670.1 ユーザビリティガイドライン） | 行政機関のシステム、利用者の調査と評価の進め方を決めるとき |
 | [デジタル庁デザインシステム: テーブル](https://design.digital.go.jp/dads/components/table/usage/) | 一覧表の配置、選択、並べ替え、行の高さを決めるとき |
-| [SmartHR Design System](https://smarthr.design/products/design-patterns/) | 一覧、一括操作、権限、画面の配置、文言を日本語の業務サービスに合わせるとき |
+| [SmartHR Design System](https://smarthr.design/products/design-patterns/) | 一覧、一括操作、権限、画面の配置を日本語の業務サービスに合わせるとき。文言は [ui-text.md](ui-text.md) を参照 |
 | [intra-mart 画面遷移](https://document.intra-mart.jp/library/iap/public/im_ui/im_design_guideline_pc/texts/screen_transition/index.html) | 登録・更新・削除の画面のつなぎ方と、検索条件の保持を決めるとき |
 | [SAP Fiori](https://www.sap.com/design-system/fiori-design-web/) | SAPの画面、役割ごとに分かれた大規模な業務システム |
 | [Carbon](https://carbondesignsystem.com/components/data-table/usage/) | 行の高さが選べる一覧表、一括操作のツールバーを設計するとき |

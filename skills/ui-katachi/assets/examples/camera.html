@@ -36,7 +36,7 @@
 <body>
 <main id="main">
   <h1>カメラ</h1>
-<p class="muted">実際のカメラは使いません。サンプル画像を撮影します。</p>
+<p class="muted">実際のカメラは使いません。サンプル画像を撮影します。操作しても、実際の送信や保存は行われません。</p>
 <p id="status" role="status" class="visually-hidden"></p>
 <div class="phones">
 <section class="demo" aria-labelledby="c1"><header class="label"><h2 id="c1">基本画面・モード切り替え・フラッシュ・ズーム</h2></header><div class="device" style="--tall:38rem"><div class="cam"><div class="tools"><button type="button" id="flash" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg>フラッシュ</button><button type="button" id="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l4 2M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg><span id="timer-text">タイマーなし</span></button><button type="button" id="lines" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>グリッド</button></div><div class="see" id="see"><img class="photo" id="scene" src="img/teapot.svg" alt="被写体: 急須"><div class="lines" id="grid"></div><div class="big" id="big" hidden></div><div class="rec" id="rec" hidden></div><div class="zoom" id="zoom" role="group" aria-label="倍率"><button type="button" value="1" aria-pressed="true">1×</button><button type="button" value="1.5" aria-pressed="false">1.5×</button><button type="button" value="2.2" aria-pressed="false">2×</button></div></div><div class="low"><div class="modes" id="modes" role="group" aria-label="撮影モード"><button type="button" value="photo" aria-pressed="true">写真</button><button type="button" value="video" aria-pressed="false">動画</button></div><div class="shoot"><button type="button" class="roll" id="roll"><span class="visually-hidden">撮影した写真を見る</span><img class="photo" src="img/mug.svg" alt=""><b id="roll-n">4</b></button><button type="button" class="shutter" id="shutter" aria-label="撮影"></button><button type="button" class="turn" id="turn" aria-label="被写体を切り替える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg></button></div></div></div></div></section>
@@ -72,7 +72,7 @@
     by('big').textContent = rest; by('big').hidden = false; say(`${wait}秒後に撮影します。もう一度押すとキャンセルできます`);
     down = setInterval(() => { rest -= 1; by('big').textContent = rest; if (!rest) { clearInterval(down); down = null; by('big').hidden = true; take(); } }, 1000);
   });
-  by('roll').addEventListener('click', () => say(`撮影した${count}枚を開きます（サンプル）`));
+  by('roll').addEventListener('click', () => say(`撮影した${count}枚を開きます`));
 
   const hints = [['少し離してください', '#ffd36b', 1.25], ['もう少し明るい場所で撮影してください', '#ffd36b', .84], ['そのまま動かさないでください', '#7ee0a1', .84]];
   let hint = 0;
@@ -85,9 +85,9 @@
     const data = event.target.closest('button')?.dataset;
     if (!data) return;
     if ('next' in data) { hint = (hint + 1) % 3; card('[data-next]'); }
-    if ('take' in data) { by('card').innerHTML = `<div class="tools" style="justify-content:center"><strong tabindex="-1">文字は読み取れますか</strong></div><div class="see" style="--zoom:.95;--light:${hint === 1 ? .55 : 1}"><img class="photo" src="img/name-card.svg" alt="撮影した名刺"></div><div class="two"><button type="button" data-again>撮り直す</button><button type="button" class="use" data-use>この写真を使う</button></div>`; by('card').querySelector('strong').focus(); }
+    if ('take' in data) { by('card').innerHTML = `<div class="tools" style="justify-content:center"><strong tabindex="-1">文字は読み取れますか？</strong></div><div class="see" style="--zoom:.95;--light:${hint === 1 ? .55 : 1}"><img class="photo" src="img/name-card.svg" alt="撮影した名刺"></div><div class="two"><button type="button" data-again>撮り直す</button><button type="button" class="use" data-use>この写真を使う</button></div>`; by('card').querySelector('strong').focus(); }
     if ('again' in data) card('[data-take]');
-    if ('use' in data) { event.target.closest('button').textContent = '✓ 決定しました'; say('この写真を使用します（サンプル）'); }
+    if ('use' in data) { event.target.closest('button').textContent = '✓ 決定しました'; say('この写真を使用します'); }
   });
   card();
 
@@ -97,7 +97,7 @@
   by('set-go').addEventListener('click', () => { done += 1; set(); });
   set();
   by('pick').addEventListener('change', () => { by('pick-text').textContent = by('pick').files.length ? `${by('pick').files[0].name} を選びました` : ''; });
-  by('open').addEventListener('click', () => say('端末の設定を開きます（サンプル）'));
+  by('open').addEventListener('click', () => say('端末の設定を開きます'));
 </script>
 </body>
 </html>

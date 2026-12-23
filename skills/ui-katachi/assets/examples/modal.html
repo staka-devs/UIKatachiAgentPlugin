@@ -28,9 +28,9 @@
 <body>
 <main>
   <h1>モーダル</h1>
-  <p class="muted">HTML標準の <code>dialog</code> を使っています。Escキーでも閉じられます。</p>
+  <p class="muted">HTML標準の <code>dialog</code> を使っています。Escキーでも閉じられます。操作しても、実際の送信や保存は行われません。</p>
 
-  <section class="demo" aria-labelledby="confirm-demo"><header class="label"><h2 id="confirm-demo" tabindex="-1">確認ダイアログ</h2><p class="muted">最初のフォーカスは、安全な選択肢である「予約を維持」に置きます。</p></header>
+  <section class="demo" aria-labelledby="confirm-demo"><header class="label"><h2 id="confirm-demo" tabindex="-1">確認ダイアログ</h2><p class="muted">最初のフォーカスは、安全な選択肢である「戻る」に置きます。</p></header>
     <div class="panel booking" id="booking">
       <p><strong>会議室A</strong><br>4月10日（金）10:00〜11:00</p>
       <button type="button" class="button" data-open="cancel-dialog">予約を取り消す</button>
@@ -40,30 +40,30 @@
 
   <section class="demo" aria-labelledby="form-demo"><header class="label"><h2 id="form-demo">短い入力フォーム</h2><p class="muted">項目が1つだけなので、元の画面を離れずに編集できます。</p></header>
     <p>予約名: <strong id="current-name">定例会議</strong></p>
-    <button type="button" class="button" data-open="name-dialog">予約名を変更する</button>
+    <button type="button" class="button" data-open="name-dialog">予約名を変更</button>
   </section>
 
   <section class="demo" aria-labelledby="sheet-demo"><header class="label"><h2 id="sheet-demo">ボトムシート</h2><p class="muted">狭い画面では下端から、広い画面では中央に表示します。</p></header>
     <button type="button" class="button" data-open="filter-dialog">設備で絞り込む</button>
     <p id="filter-status" role="status"></p>
   </section>
-  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">画像の拡大・補足情報</h2></header><div class="row"><button type="button" class="button" data-x-open="x-image">間取り図を拡大する</button><button type="button" class="button" data-x-open="x-note">連泊割引の条件を見る</button></div></section>
+  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">画像の拡大・補足情報</h2></header><div class="row"><button type="button" class="button" data-x-open="x-image">間取り図を拡大</button><button type="button" class="button" data-x-open="x-note">連泊割引の条件を見る</button></div></section>
   <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">サイドパネル</h2></header><button type="button" class="button" data-x-open="x-side">4月18日の予約を開く</button></section>
-  <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">タイムアウトの警告</h2><p class="muted">このサンプルでは、20秒後に自動で画面を閉じます。</p></header><button type="button" class="button" id="x-start">警告を表示する</button><p id="x-status" role="status"></p></section>
+  <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">タイムアウトの警告</h2><p class="muted">このサンプルでは、20秒後に自動で画面を閉じます。</p></header><button type="button" class="button" id="x-start">警告を表示</button><p id="x-status" role="status"></p></section>
   <section class="demo" aria-labelledby="x4"><header class="label"><h2 id="x4">年齢確認</h2></header><button type="button" class="button" data-x-open="x-age">酒類売り場へ進む</button></section>
 </main>
 <dialog id="x-image" aria-label="間取り図"><img class="photo" src="img/floorplan.svg" alt="入口の右に客室、左に浴場がある間取り図"><button type="button" class="button" data-x-close style="margin-top:1rem">閉じる</button></dialog>
 <dialog id="x-note" aria-labelledby="x-note-title"><h2 id="x-note-title">連泊割引の条件</h2><p>同じ客室に3泊以上ご宿泊の場合、3泊目から10%割引します。ほかの割引との併用はできません。</p><button type="button" class="button" data-x-close>閉じる</button></dialog>
 <dialog id="x-side" aria-labelledby="x-side-title"><h2 id="x-side-title">4月18日の予約</h2><dl><dt>お客様</dt><dd>山本様・2名</dd><dt>客室</dt><dd>湖側の和室</dd><dt>お食事</dt><dd>夕食・朝食（えびアレルギー対応）</dd></dl><button type="button" class="button" data-x-close>一覧に戻る</button></dialog>
 <dialog id="x-time" role="alertdialog" aria-labelledby="x-time-title" aria-describedby="x-time-text"><h2 id="x-time-title">まもなくログアウトします</h2><p id="x-time-text">操作がないため、20秒後にログアウトします。入力内容は保存されています。</p><p aria-hidden="true">残り <strong id="x-left">20</strong>秒</p><button type="button" class="button primary" id="x-keep">ログインを続ける</button></dialog>
-<dialog id="x-age" aria-labelledby="x-age-title"><h2 id="x-age-title">20歳以上ですか</h2><p>20歳未満の方への酒類の販売はいたしません。ご購入時にも年齢を確認します。</p><div class="row"><button type="button" class="button primary" data-x-close>20歳以上です</button><button type="button" class="button" data-x-close>20歳未満です</button></div></dialog>
+<dialog id="x-age" aria-labelledby="x-age-title"><h2 id="x-age-title">20歳以上ですか？</h2><p>20歳未満の方への酒類の販売はいたしません。ご購入時にも年齢を確認します。</p><div class="row"><button type="button" class="button primary" data-x-close>20歳以上です</button><button type="button" class="button" data-x-close>20歳未満です</button></div></dialog>
 
 <dialog id="cancel-dialog" role="alertdialog" aria-labelledby="cancel-title" aria-describedby="cancel-text">
   <form method="dialog">
-    <h2 id="cancel-title">この予約を取り消しますか</h2>
+    <h2 id="cancel-title">この予約を取り消しますか？</h2>
     <p id="cancel-text">会議室A・4月10日 10:00〜11:00の予約を取り消します。この操作は元に戻せません。</p>
     <div class="actions">
-      <button class="button" value="keep" autofocus>予約を維持</button>
+      <button class="button" value="keep" autofocus>戻る</button>
       <button class="button danger" value="cancel">予約を取り消す</button>
     </div>
   </form>
@@ -71,12 +71,12 @@
 
 <dialog id="name-dialog" aria-labelledby="name-title">
   <form method="dialog">
-    <h2 id="name-title">予約名を変更する</h2>
+    <h2 id="name-title">予約名を変更</h2>
     <label for="booking-name">予約名</label>
     <input id="booking-name" required maxlength="30" autocomplete="off" autofocus>
     <div class="actions">
       <button class="button" value="close" formnovalidate>変更せずに閉じる</button>
-      <button class="button primary" value="save">予約名を保存する</button>
+      <button class="button primary" value="save">予約名を保存</button>
     </div>
   </form>
 </dialog>
@@ -144,7 +144,7 @@
       timer = setInterval(() => {
         const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
         by('x-left').textContent = left;
-        if (left === 0) { time.close(); by('x-status').textContent = 'タイムアウトしました。入力内容は保存されています（サンプル）'; }
+        if (left === 0) { time.close(); by('x-status').textContent = 'タイムアウトしました。入力内容は保存されています'; }
       }, 250);
     });
     by('x-keep').addEventListener('click', () => { time.close(); by('x-status').textContent = '引き続きご利用いただけます'; });

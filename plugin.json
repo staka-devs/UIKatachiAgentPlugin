@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "ui-katachi",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "displayName": "UI Katachi",
   "description": "目的に合うUIの型を選び、使いやすく実装するためのスキル。Web・アプリの画面を国際基準と各プラットフォームの指針に沿って作る",
   "license": "MIT",

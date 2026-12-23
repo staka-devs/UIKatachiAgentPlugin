@@ -72,16 +72,16 @@
   </form>
   <p id="status" role="status"></p>
   <div class="row links small">
-    <button type="button" class="button text" id="restore">購入を復元する</button>
+    <button type="button" class="button text" id="restore">購入を復元</button>
     <a href="#terms">利用規約</a>
     <a href="#terms">プライバシーポリシー</a>
   </div>
-  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">有料機能の選択時</h2></header><button type="button" class="button" id="x-try">録音から「予算」を検索する</button></section>
-  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">利用上限への到達</h2></header><div class="panel"><h3>今月の文字起こしは、残り6分です</h3><progress class="x-meter" max="60" value="54" aria-label="今月の利用時間">54分</progress><p class="small">60分中54分を使用。5月1日にリセットされます。作成済みの文字起こしは、引き続きご覧いただけます。</p><a class="button" href="#buy">利用時間を追加する</a></div></section>
+  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">有料機能の選択時</h2></header><button type="button" class="button" id="x-try">録音から「予算」を検索</button></section>
+  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">利用上限への到達</h2></header><div class="panel"><h3>今月の文字起こしは、残り6分です</h3><progress class="x-meter" max="60" value="54" aria-label="今月の利用時間">54分</progress><p class="small">60分中54分を使用。5月1日にリセットされます。作成済みの文字起こしは、引き続きご覧いただけます。</p><a class="button" href="#buy">利用時間を追加</a></div></section>
   <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">一部公開・続きは有料</h2></header><p class="x-fade">0:00　来年度の予算から始めます。前回の会議で、機材の費用を先に決めることになりました。0:18　見積もりは3社から届いています。</p><p class="small">残りは約42分です。この録音だけであれば、無料枠の60分以内で文字起こしできます。</p><div class="row"><a class="button primary" href="#buy">続きを読む方法を選ぶ</a><button type="button" class="button text" id="x-free">無料枠を使う</button></div><p id="x-status" role="status"></p></section>
   <section class="demo" aria-labelledby="x4"><header class="label"><h2 id="x4">無料版と有料版の比較</h2></header><table class="x-table"><thead><tr><th scope="col">機能</th><th scope="col">無料</th><th scope="col">有料</th></tr></thead><tbody><tr><th scope="row">録音</th><td>制限なし</td><td>制限なし</td></tr><tr><th scope="row">文字起こし</th><td>月60分</td><td>月30時間</td></tr><tr><th scope="row">キーワード検索</th><td>なし</td><td>あり</td></tr></tbody></table></section>
 </main>
-<dialog id="x-feature" aria-labelledby="x-feature-title"><h2 id="x-feature-title">録音内のキーワードを検索できます</h2><p>検索は有料機能です。録音の再生と、作成済みの文字起こしの閲覧は、引き続き無料でご利用いただけます。</p><div class="row"><a class="button primary" href="#buy">料金を見る</a><button type="button" class="button text">今はしない</button></div></dialog>
+<dialog id="x-feature" aria-labelledby="x-feature-title"><h2 id="x-feature-title">録音内のキーワードを検索できます</h2><p>検索は有料機能です。録音の再生と、作成済みの文字起こしの閲覧は、引き続き無料でご利用いただけます。</p><div class="row"><a class="button primary" href="#buy">料金を見る</a><button type="button" class="button text">あとで</button></div></dialog>
 <script>
   const byId = (id) => document.getElementById(id);
   // 実際のアプリでは、価格・通貨・体験の対象かどうかをストアから取得する
@@ -122,13 +122,13 @@
     run(byId('buy'), '購入手続き中です', 'サンプルのため、購入は行われていません');
   });
   byId('restore').addEventListener('click', ({ currentTarget }) => run(currentTarget, '購入履歴を確認しています', '復元できる購入はありません。ストアのアカウントを確認してください'));
-  byId('close').addEventListener('click', () => { byId('status').textContent = '無料版の画面に戻ります（サンプル）'; });
+  byId('close').addEventListener('click', () => { byId('status').textContent = '無料版の画面に戻ります'; });
   render();
   {
     const feature = document.getElementById('x-feature');
     document.getElementById('x-try').addEventListener('click', () => feature.showModal());
     feature.addEventListener('click', (event) => { if (event.target.closest('a, button')) feature.close(); });
-    document.getElementById('x-free').addEventListener('click', () => { document.getElementById('x-status').textContent = '無料枠から42分を使用します（サンプル）'; });
+    document.getElementById('x-free').addEventListener('click', () => { document.getElementById('x-status').textContent = '無料枠から42分を使用します'; });
   }
 </script>
 </body>

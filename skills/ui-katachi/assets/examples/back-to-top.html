@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ページトップへ戻るのサンプル</title>
+<title>ページトップに戻るのサンプル</title>
 <link rel="stylesheet" href="base.css">
 <style>
   .stage { display: grid; grid-template-columns: minmax(0, 22rem) 1fr; gap: 2rem; align-items: center; }
@@ -31,7 +31,7 @@
 </head>
 <body>
 <main id="main">
-  <h1>ページトップへ戻る</h1>
+  <h1>ページトップに戻る</h1>
 <p class="muted">枠内をスクロールすると、ボタンが表示されます。</p>
 <section class="demo" aria-labelledby="u1"><header class="label"><h2 id="u1">フローティングボタン3種</h2></header><div class="stage"><div class="device"><div class="fill" id="scroller" tabindex="0" role="region" aria-label="湖の散歩道の記事"><h3 id="head" tabindex="-1">湖を一周する散歩道</h3><p class="small muted">3分で読めます</p><img class="photo" src="img/lake.svg" alt=""><p>湖の周囲は約7km。ゆっくり歩いて2時間ほどです。朝は風が穏やかで、水面に山が映ります。</p><h3>最初の30分</h3><p>駅から公園へ向かいます。道は平坦で、車椅子でも通れます。</p><img class="photo" src="img/street.svg" alt=""><p>途中のパン屋は8時に開店します。昼食もここで買っておくと安心です。</p><h3>林間の道</h3><img class="photo" src="img/forest.svg" alt=""><p>木陰が続き、夏の散歩に向いています。雨の翌日はぬかるむため、滑りにくい靴を選んでください。</p><h3>最後の丘</h3><img class="photo" src="img/sunset.svg" alt=""><p>丘の上のベンチが終点です。夕方5時ごろには、湖が赤く染まります。</p><p>帰りは、丘のふもとから30分間隔でバスが出ています。</p></div><div class="float icon-only" id="float"><a class="main" href="#u1" aria-label="電話をかける"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h4l2 5-3 2a12 12 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 014 5a2 2 0 012-2z"/></svg></a><a class="main" href="#u1" aria-label="チャットで相談する"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></a><a class="up" id="up" href="#head" aria-label="ページトップへ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg><span>トップへ</span></a></div></div><div><fieldset><legend>デザインを選択</legend><div class="pills" id="kind" style="margin-top:.5rem"><label><input type="radio" name="kind" value="icon-only" checked>矢印のみ</label><label><input type="radio" name="kind" value="words">文字つき</label><label><input type="radio" name="kind" value="group">ほかのボタンと併置</label></div></fieldset><p id="note" style="margin-top:1rem"></p></div></div></section>
 <section class="demo" aria-labelledby="u2"><header class="label"><h2 id="u2">フッターに配置</h2></header><div class="browser"><div class="page" id="page" tabindex="0" role="region" aria-label="短い記事"><h3 id="head2" tabindex="-1">持ち物リスト</h3><ul><li>飲み物</li><li>帽子</li><li>雨具</li><li>小銭</li><li>地図</li><li>手ぬぐい</li><li>薄手の上着</li><li>絆創膏</li></ul></div><div class="end"><a href="#head2" id="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg>ページトップへ</a></div><div class="foot">みどり湖の散歩ガイド</div></div></section>
@@ -50,7 +50,7 @@
   by('up').addEventListener('click', goTop(scroller, by('head')));
   by('end').addEventListener('click', goTop(by('page'), by('head2')));
 
-  const notes = { 'icon-only': '矢印を囲む輪が、読み進めた割合を表します。読み上げ用の名前も付けています。', words: '矢印の意味を文字でも伝えます。', group: '電話、チャットのボタンと縦にそろえます。トップへ戻るボタンだけを白くし、主要な操作と区別します。' };
+  const notes = { 'icon-only': '矢印を囲む輪が、読み進めた割合を表します。読み上げ用の名前も付けています。', words: '矢印の意味を文字でも伝えます。', group: '電話、チャットのボタンと縦にそろえます。トップに戻るボタンだけを白くし、主要な操作と区別します。' };
   by('kind').addEventListener('change', (event) => { by('float').className = `float ${event.target.value}`; by('note').textContent = notes[event.target.value]; });
   by('note').textContent = notes['icon-only'];
 </script>

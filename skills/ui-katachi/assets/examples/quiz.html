@@ -43,7 +43,7 @@
   <h1>診断・クイズ</h1>
 <p class="muted">架空の園芸店の診断です。結果は楽しむためのもので、回答は送信されません。</p>
 <section class="demo" aria-labelledby="q1"><header class="label"><h2 id="q1">1問ずつ答える診断</h2><p class="muted">イラスト選択、スライダー、複数選択の3種類の質問が続きます。</p></header><div class="panel quiz" id="quiz"></div></section>
-<section class="demo" aria-labelledby="q2"><header class="label"><h2 id="q2">一覧形式のクイズ・採点</h2></header><div class="panel"><form id="test"><ol class="list"><li><fieldset><legend>1. 鉢植えの水やりに適したタイミングはどちらですか</legend><div class="pills"><label><input type="radio" name="t0" value="0">毎日決まった量</label><label><input type="radio" name="t0" value="1">土の表面が乾いたとき</label></div><p data-note></p></fieldset></li><li><fieldset><legend>2. 葉が黄色くなる主な原因はどちらですか</legend><div class="pills"><label><input type="radio" name="t1" value="1">水の与えすぎ</label><label><input type="radio" name="t1" value="0">話しかけ不足</label></div><p data-note></p></fieldset></li><li><fieldset><legend>3. 植え替えに適した季節はどちらですか</legend><div class="pills"><label><input type="radio" name="t2" value="1">春</label><label><input type="radio" name="t2" value="0">真夏</label></div><p data-note></p></fieldset></li></ol><button class="button primary">答え合わせ</button><p id="test-status" role="status"></p></form><div id="score" hidden><div class="gauge"><svg viewBox="0 0 240 140" role="img" aria-labelledby="score-title"><g fill="none" stroke-width="26"><path d="M30 120A90 90 0 0175 42" stroke="#e58a78"/><path d="M75 42A90 90 0 01165 42" stroke="#efd17c"/><path d="M165 42A90 90 0 01210 120" stroke="#7fc9a4"/></g><path id="needle" d="M116 120l4-72 4 72z" fill="currentColor"/><circle cx="120" cy="120" r="9" fill="currentColor"/></svg><h3 id="score-title" tabindex="-1"></h3><p id="score-text"></p></div></div></div></section>
+<section class="demo" aria-labelledby="q2"><header class="label"><h2 id="q2">一覧形式のクイズ・採点</h2></header><div class="panel"><form id="test"><ol class="list"><li><fieldset><legend>1. 鉢植えの水やりに適したタイミングはどちらですか？</legend><div class="pills"><label><input type="radio" name="t0" value="0">毎日決まった量</label><label><input type="radio" name="t0" value="1">土の表面が乾いたとき</label></div><p data-note></p></fieldset></li><li><fieldset><legend>2. 葉が黄色くなる主な原因はどちらですか？</legend><div class="pills"><label><input type="radio" name="t1" value="1">水の与えすぎ</label><label><input type="radio" name="t1" value="0">話しかけ不足</label></div><p data-note></p></fieldset></li><li><fieldset><legend>3. 植え替えに適した季節はどちらですか？</legend><div class="pills"><label><input type="radio" name="t2" value="1">春</label><label><input type="radio" name="t2" value="0">真夏</label></div><p data-note></p></fieldset></li></ol><button class="button primary">答え合わせ</button><p id="test-status" role="status"></p></form><div id="score" hidden><div class="gauge"><svg viewBox="0 0 240 140" role="img" aria-labelledby="score-title"><g fill="none" stroke-width="26"><path d="M30 120A90 90 0 0175 42" stroke="#e58a78"/><path d="M75 42A90 90 0 01165 42" stroke="#efd17c"/><path d="M165 42A90 90 0 01210 120" stroke="#7fc9a4"/></g><path id="needle" d="M116 120l4-72 4 72z" fill="currentColor"/><circle cx="120" cy="120" r="9" fill="currentColor"/></svg><h3 id="score-title" tabindex="-1"></h3><p id="score-text"></p></div></div></div></section>
 <section class="demo" aria-labelledby="q3"><header class="label"><h2 id="q3">前回の結果との比較</h2></header><div class="panel"><ol class="past" id="past"><li><strong>1点</strong><i style="height:35px"></i>3月</li><li><strong>2点</strong><i style="height:70px"></i>4月</li></ol><button type="button" class="button text" id="erase">記録を削除</button><p id="erased" role="status"></p></div></section>
 </main>
 <script>
@@ -63,10 +63,10 @@
   ];
   function draw(focus = true) {
     if (step === 0) box.innerHTML = '<div class="cover"><img class="photo" src="img/garden.svg" alt=""><div><h3 tabindex="-1">あなたに合う植物はどれでしょう</h3><p>全4問・約30秒。置き場所と好みから、3つのタイプで診断します。</p><button type="button" class="button primary" data-next>診断を始める</button></div></div>';
-    if (step === 1) box.innerHTML = frame('どこに置きますか', images([['リビング', 'living'], ['ベランダ', 'planter'], ['玄関', 'entrance'], ['庭', 'garden']], answer.place) + nav());
-    if (step === 2) box.innerHTML = frame('日当たりはどのくらいですか', `<svg class="sun" id="sun" viewBox="0 0 100 100" aria-hidden="true"></svg><p style="text-align:center;margin-inline:auto"><output id="sun-text" for="range"></output></p><input id="range" type="range" min="1" max="5" value="${answer.light}" aria-label="日当たり"><div class="top" aria-hidden="true"><span>日陰</span><span>一日中</span></div>${nav(true)}`);
+    if (step === 1) box.innerHTML = frame('どこに置きますか？', images([['リビング', 'living'], ['ベランダ', 'planter'], ['玄関', 'entrance'], ['庭', 'garden']], answer.place) + nav());
+    if (step === 2) box.innerHTML = frame('日当たりはどのくらいですか？', `<svg class="sun" id="sun" viewBox="0 0 100 100" aria-hidden="true"></svg><p style="text-align:center;margin-inline:auto"><output id="sun-text" for="range"></output></p><input id="range" type="range" min="1" max="5" value="${answer.light}" aria-label="日当たり"><div class="top" aria-hidden="true"><span>日陰</span><span>一日中</span></div>${nav(true)}`);
     if (step === 3) box.innerHTML = frame('楽しみたいことを2つまで選んでください', `<div class="pills" id="likes">${['収穫', '花の観賞', '香り', 'くつろぎ', '特になし'].map((name) => `<label><input type="checkbox" value="${name}"${answer.likes.includes(name) ? ' checked' : ''}>${name}</label>`).join('')}</div><p id="limit" role="status"></p>${nav(true)}`);
-    if (step === 4) box.innerHTML = frame('お世話にかけられる頻度はどのくらいですか', images([['毎日', 'garden'], ['週に2〜3回', 'pot'], ['たまに', 'olive']], answer.water) + nav());
+    if (step === 4) box.innerHTML = frame('お世話にかけられる頻度はどのくらいですか？', images([['毎日', 'garden'], ['週に2〜3回', 'pot'], ['たまに', 'olive']], answer.water) + nav());
     if (step === 5) result();
     if (step === 2) sun();
     if (focus) box.querySelector('h3').focus();
@@ -78,7 +78,7 @@
     const best = points.indexOf(Math.max(...points));
     const [name, image, text, item, photo, price] = types[best];
     const max = Math.max(...points);
-    box.innerHTML = `<div class="result"><img class="photo" src="img/${image}.svg" alt=""><div><p class="small" style="margin:0">あなたのタイプは</p><h3 tabindex="-1" style="margin:.25rem 0 .5rem">${name}</h3><p>${text}</p><dl class="bars">${types.map(([type], index) => `<dt>${type}</dt><dd style="--v:${Math.round(points[index] / max * 100)}%"><span class="visually-hidden">${points[index]}点</span></dd>`).join('')}</dl><p class="small">「${suns[answer.light - 1]}」${answer.likes.length ? `「${answer.likes.join('、')}」` : ''}という回答に基づく結果です。</p></div></div><div class="pick"><img class="photo" src="img/${photo}.svg" alt=""><p><span class="tag">おすすめの商品</span><br><strong>${item}</strong> ${price.toLocaleString('ja-JP')}円</p></div><div class="row"><button type="button" class="button" data-save>結果を保存する</button><button type="button" class="button" data-share>リンクをコピー</button><button type="button" class="button text" data-again>もう一度診断する</button></div><details style="margin-top:1rem"><summary>結果をメールで受け取る（任意）</summary><form class="mail" id="mail"><div><label for="address">メールアドレス</label><input id="address" type="email" autocomplete="email" required></div><button class="button">送信</button></form><label class="row"><input type="checkbox"> 季節の手入れ情報も受け取る</label></details><p id="done" role="status"></p>`;
+    box.innerHTML = `<div class="result"><img class="photo" src="img/${image}.svg" alt=""><div><p class="small" style="margin:0">あなたのタイプは</p><h3 tabindex="-1" style="margin:.25rem 0 .5rem">${name}</h3><p>${text}</p><dl class="bars">${types.map(([type], index) => `<dt>${type}</dt><dd style="--v:${Math.round(points[index] / max * 100)}%"><span class="visually-hidden">${points[index]}点</span></dd>`).join('')}</dl><p class="small">「${suns[answer.light - 1]}」${answer.likes.length ? `「${answer.likes.join('、')}」` : ''}という回答に基づく結果です。</p></div></div><div class="pick"><img class="photo" src="img/${photo}.svg" alt=""><p><span class="tag">おすすめの商品</span><br><strong>${item}</strong> ${price.toLocaleString('ja-JP')}円</p></div><div class="row"><button type="button" class="button" data-save>結果を保存</button><button type="button" class="button" data-share>リンクをコピー</button><button type="button" class="button text" data-again>もう一度診断</button></div><details style="margin-top:1rem"><summary>結果をメールで受け取る（任意）</summary><form class="mail" id="mail"><div><label for="address">メールアドレス</label><input id="address" type="email" autocomplete="email" required></div><button class="button">送信</button></form><label class="row"><input type="checkbox"> 季節の手入れ情報も受け取る</label></details><p id="done" role="status"></p>`;
   }
   box.addEventListener('click', async (event) => {
     const button = event.target.closest('button');
@@ -88,7 +88,7 @@
     if ('next' in data) { step += 1; draw(); }
     if ('back' in data) { step -= 1; draw(); }
     if ('again' in data) { step = 0; draw(); }
-    if ('save' in data) by('done').textContent = 'この端末に保存しました（サンプル）';
+    if ('save' in data) by('done').textContent = 'この端末に保存しました';
     if ('share' in data) { try { await navigator.clipboard.writeText(location.href); by('done').textContent = 'リンクをコピーしました。回答内容は含まれません。'; } catch { by('done').textContent = 'コピーできませんでした。アドレスバーからコピーしてください。'; } }
   });
   box.addEventListener('input', (event) => { if (event.target.id === 'range') { answer.light = Number(event.target.value); sun(); } });
@@ -101,7 +101,7 @@
     by('limit').textContent = picked.length > 2 ? '選択できるのは2つまでです。先に1つ解除してください。' : '';
     answer.likes = [...by('likes').querySelectorAll(':checked')].map((input) => input.value);
   });
-  box.addEventListener('submit', (event) => { event.preventDefault(); by('done').textContent = '結果を送信しました（サンプル）'; });
+  box.addEventListener('submit', (event) => { event.preventDefault(); by('done').textContent = '結果を送信しました'; });
   draw(false);
 
   const notes = ['土が乾いてから、鉢底から流れ出るまでたっぷり与えます。', '根が呼吸できなくなり、葉が黄色くなります。', '根が伸び始める春が適しています。'];

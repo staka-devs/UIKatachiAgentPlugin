@@ -33,7 +33,7 @@
 <main>
   <div id="entry">
     <h1>お問い合わせ</h1>
-    <p>「任意」と記載のある項目以外は、すべて必須です。</p>
+    <p>「任意」と記載のある項目以外は、すべて必須です。操作しても、実際の送信や保存は行われません。</p>
 
     <div id="summary" class="panel" tabindex="-1" aria-labelledby="summary-title" role="group" hidden>
       <h2 id="summary-title"></h2>
@@ -70,7 +70,7 @@
         <label for="message">お問い合わせ内容</label>
         <textarea id="message" name="message" required data-empty="お問い合わせ内容を入力してください"></textarea>
       </div>
-      <div><button class="button primary" type="submit">送信する</button></div>
+      <div><button class="button primary" type="submit">送信</button></div>
     </form>
   </div>
 
@@ -182,7 +182,7 @@
       pages.forEach((item, index) => { item.hidden = index !== page; });
       marks.forEach((mark, index) => { if (index === page) mark.setAttribute('aria-current', 'step'); else mark.removeAttribute('aria-current'); });
       by('x-back').hidden = page === 0;
-      by('x-next').textContent = ['次へ', '内容を確認する', 'この内容で依頼する'][page];
+      by('x-next').textContent = ['次へ', '内容を確認', 'この内容で依頼'][page];
       by('x-step-title').textContent = ['修理をご希望の品', '連絡先', '内容の確認'][page];
       by('x-error').textContent = '';
       if (page === 2) by('x-confirm').replaceChildren(...[['種類', kind()], ...(kind() === '家電' ? [['型番', by('x-model-input').value]] : []), ['メールアドレス', by('x-mail').value]].flatMap(([name, value]) => [Object.assign(document.createElement('dt'), { textContent: name }), Object.assign(document.createElement('dd'), { textContent: value })]));
@@ -194,7 +194,7 @@
       const bad = page === 0 && kind() === '家電' && !by('x-model-input').value.trim() ? [by('x-model-input'), '型番を入力してください。分からない場合は「不明」と入力します']
         : page === 1 && !(by('x-mail').value && by('x-mail').validity.valid) ? [by('x-mail'), 'メールアドレスを「name@example.com」の形式で入力してください'] : null;
       [by('x-model-input'), by('x-mail')].forEach((input) => input.setAttribute('aria-invalid', String(bad?.[0] === input)));
-      if (bad) { by('x-error').textContent = bad[1]; bad[0].focus(); } else if (page < 2) go(page + 1); else { steps.hidden = true; by('x-sent').textContent = 'ご依頼を受け付けました（サンプルのため、実際には送信していません）'; }
+      if (bad) { by('x-error').textContent = bad[1]; bad[0].focus(); } else if (page < 2) go(page + 1); else { steps.hidden = true; by('x-sent').textContent = 'ご依頼を受け付けました'; }
     });
     by('x-back').addEventListener('click', () => go(page - 1));
 
@@ -222,12 +222,12 @@
     by('x-add').addEventListener('click', () => { if (list.children.length < 5) addPerson().querySelector('input').focus(); });
     addPerson();
 
-    const questions = [['修理したい箇所を教えてください', ['脚がぐらつく', '布が破れている']], ['ご希望の時期はいつですか', ['急いでいない', '今月中']]];
+    const questions = [['修理したい箇所を教えてください', ['脚がぐらつく', '布が破れている']], ['ご希望の時期はいつですか？', ['急いでいない', '今月中']]];
     const say = (text, mine) => by('x-chat').append(Object.assign(document.createElement('p'), { textContent: text, className: mine ? 'me' : '' }));
     const ask = (index) => by('x-answers').replaceChildren(...(questions[index]?.[1] ?? ['最初からやり直す']).map((text) => {
       const button = Object.assign(document.createElement('button'), { type: 'button', className: 'button', textContent: text });
       button.addEventListener('click', () => {
-        if (!questions[index]) { by('x-chat').replaceChildren(); say(questions[0][0]); ask(0); } else { say(text, true); say(questions[index + 1]?.[0] ?? 'ありがとうございます。写真をお送りいただくと、概算をお知らせします（サンプル）'); ask(index + 1); }
+        if (!questions[index]) { by('x-chat').replaceChildren(); say(questions[0][0]); ask(0); } else { say(text, true); say(questions[index + 1]?.[0] ?? 'ありがとうございます。写真をお送りいただくと、概算をお知らせします'); ask(index + 1); }
         by('x-answers').querySelector('button').focus();
       });
       return button;

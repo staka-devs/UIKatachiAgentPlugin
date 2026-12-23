@@ -26,19 +26,19 @@
 <body>
 <main id="main">
   <h1>CTA</h1>
-  <p class="muted">架空の片づけサービスを題材にしています。</p>
+  <p class="muted">架空の片づけサービスを題材にしています。操作しても、実際の送信や保存は行われません。</p>
   <section class="demo" aria-labelledby="main-title"><header class="label"><h2 id="main-title">主ボタンと副ボタン</h2></header>
     <div class="closing">
       <img class="photo" src="img/living.svg" alt="片づいたリビング">
       <h3>片づけたいお部屋を、一度見せてください</h3>
       <p>訪問見積もりは約30分。お見積もり後にお断りいただいても、費用はかかりません。</p>
-      <div class="row"><a class="button primary" href="#window-title">訪問見積もりを予約する</a><a class="button text" href="#carry-title">料金の目安を見る</a></div>
+      <div class="row"><a class="button primary" href="#window-title">訪問見積もりを予約</a><a class="button text" href="#carry-title">料金の目安を見る</a></div>
     </div>
   </section>
   <section class="demo" aria-labelledby="window-title"><header class="label"><h2 id="window-title">相談方法の選択</h2></header>
     <ul class="windows">
-      <li class="panel"><h3>電話</h3><dl><dt>おすすめの方</dt><dd>今週中に来てほしい方</dd><dt>受付時間</dt><dd>平日 9時〜18時</dd></dl><a class="button" href="tel:0000000000">電話で相談する</a></li>
-      <li class="panel"><h3>フォーム</h3><dl><dt>おすすめの方</dt><dd>写真を見せて相談したい方</dd><dt>返信の目安</dt><dd>翌営業日まで</dd></dl><a class="button" href="#main">フォームで相談する</a></li>
+      <li class="panel"><h3>電話</h3><dl><dt>おすすめの方</dt><dd>今週中に来てほしい方</dd><dt>受付時間</dt><dd>平日 9時〜18時</dd></dl><a class="button" href="tel:0000000000">電話で相談</a></li>
+      <li class="panel"><h3>フォーム</h3><dl><dt>おすすめの方</dt><dd>写真を見せて相談したい方</dd><dt>返信の目安</dt><dd>翌営業日まで</dd></dl><a class="button" href="#main">フォームで相談</a></li>
     </ul>
   </section>
   <section class="demo" aria-labelledby="carry-title"><header class="label"><h2 id="carry-title">選択した条件の引き継ぎ</h2></header>
@@ -46,15 +46,15 @@
       <div><label for="room">部屋の広さ</label><select id="room"><option value="20000">6畳まで</option><option value="32000">10畳まで</option></select></div>
       <div><label for="count">部屋の数</label><select id="count"><option>1</option><option>2</option><option>3</option></select></div>
       <p id="total" role="status"></p>
-      <div><button class="button primary">この条件で相談する</button></div>
+      <div><button class="button primary">この条件で相談</button></div>
     </form>
-    <div id="next" class="panel" style="margin-top: 1rem" hidden><h3 id="next-title" tabindex="-1">相談フォーム（サンプル）</h3><p id="carried"></p><button type="button" class="button" id="edit">条件を変更する</button></div>
+    <div id="next" class="panel" style="margin-top: 1rem" hidden><h3 id="next-title" tabindex="-1">相談フォーム</h3><p id="carried"></p><button type="button" class="button" id="edit">条件を変更</button></div>
   </section>
   <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">画面に固定</h2></header><div class="panel x-phone" tabindex="0" role="region" aria-label="追従ボタンのサンプル"><div><h3>お部屋1室の片づけ</h3><p>スタッフ2名で伺い、約3時間で完了します。箱と袋はこちらでご用意します。</p><p>当日は、残すものを選んでいただくだけです。仕分けは私たちが行います。</p><p>作業後に、収納場所の一覧をお渡しします。</p></div><div class="x-bar"><a class="button" href="tel:0000000000">電話</a><a class="button primary" href="#x1">日程を選ぶ</a></div></div></section>
-  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">本文中のCTA</h2></header><p>服は季節ごとではなく、「この1年で着たか」で分けると片づけが進みます。</p><p class="x-inline">迷う服が30着以上ある方は、<a href="#window-title">仕分けのコツを15分で相談する</a>こともできます。</p><p>残すと決めた服は、よく着るものから手前に掛けましょう。</p></section>
-  <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">離脱前の案内</h2><p class="muted">入力中の内容があるときだけ、閉じる操作の後に表示します。</p></header><button type="button" class="button" id="x-close">入力を中止する</button><p id="x-status" role="status"></p></section>
+  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">本文中のCTA</h2></header><p>服は季節ごとではなく、「この1年で着たか」で分けると片づけが進みます。</p><p class="x-inline">迷う服が30着以上ある方は、<a href="#window-title">仕分けのコツを15分で相談</a>こともできます。</p><p>残すと決めた服は、よく着るものから手前に掛けましょう。</p></section>
+  <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">離脱前の案内</h2><p class="muted">入力中の内容があるときだけ、閉じる操作の後に表示します。</p></header><button type="button" class="button" id="x-close">入力を中止</button><p id="x-status" role="status"></p></section>
 </main>
-<dialog id="x-leave" aria-labelledby="x-leave-title"><h2 id="x-leave-title">入力内容を保存しますか？</h2><p>この端末に7日間保存できます。</p><div class="row"><button type="button" class="button primary" data-x="入力を保存しました（サンプル）">保存して閉じる</button><button type="button" class="button" data-x="入力内容を破棄しました（サンプル）">保存せずに閉じる</button></div></dialog>
+<dialog id="x-leave" aria-labelledby="x-leave-title"><h2 id="x-leave-title">入力内容を保存しますか？</h2><p>この端末に7日間保存できます。</p><div class="row"><button type="button" class="button primary" data-x="入力を保存しました">保存して閉じる</button><button type="button" class="button" data-x="入力内容を破棄しました">保存せずに閉じる</button></div></dialog>
 <script>
   const room = document.getElementById('room');
   const count = document.getElementById('count');
