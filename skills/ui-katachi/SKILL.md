@@ -1,6 +1,6 @@
 ---
 name: ui-katachi
-description: Webサイト、LP、ECサイト、管理画面、業務システム、モバイルアプリの画面部品を、目的に合う型から選び、アクセシブルなHTML・CSSとして実装・見直しする。ヘッダー、ヒーロー、カード、FAQ、料金表、フォーム、モーダル、通知、カート、予約、ダッシュボード、グラフ、一覧表、権限、請求書、タブバー、オンボーディング、ウィジェットなど127部品の選び方とサンプルを収録。画面や部品を作る、改善する、レビューする、どの見せ方がよいか相談されたときに使う。Use when designing, building or reviewing UI: landing pages, navigation, cards, forms, dialogs, pricing, checkout, dashboards, charts, data tables or mobile app screens, against WCAG, Apple HIG, Material Design or Bootstrap.
+description: "Webサイト、LP、ECサイト、管理画面、業務システム、モバイルアプリの画面部品を、目的に合う型から選び、アクセシブルなHTML・CSSとして実装・見直しする。ヘッダー、ヒーロー、カード、FAQ、料金表、フォーム、モーダル、通知、カート、予約、ダッシュボード、グラフ、一覧表、権限、請求書、タブバー、オンボーディング、ウィジェットなど127部品の選び方とサンプルを収録。画面や部品を作る、改善する、レビューする、どの見せ方がよいか相談されたときに使う。Use when designing, building or reviewing UI: landing pages, navigation, cards, forms, dialogs, pricing, checkout, dashboards, charts, data tables or mobile app screens, against WCAG, Apple HIG, Material Design or Bootstrap."
 license: MIT
 ---
 

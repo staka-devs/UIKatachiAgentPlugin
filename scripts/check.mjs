@@ -16,6 +16,8 @@ for (const key of ['name', 'version', 'description', 'license']) expect(portable
 const main = read(join(skill, 'SKILL.md'));
 const description = main.match(/^description: (.+)$/m)?.[1] ?? '';
 expect(description.length > 0 && description.length <= 1024, `SKILL.mdのdescriptionが${description.length}文字です（1〜1024）`);
+// 引用符なしの「: 」はYAMLとして不正になり、説明が読まれずスキルが自動で起動しなくなる
+expect(/^"[^"]*"$/.test(description) || !/: | #/.test(description), 'SKILL.mdのdescriptionに「: 」か「 #」があります。引用符で囲んでください');
 expect(main.split('\n').length <= 500, 'SKILL.mdが500行を超えています');
 
 const names = (dir, extension) => readdirSync(join(skill, dir)).filter((file) => file.endsWith(extension)).map((file) => file.slice(0, -extension.length)).sort();
