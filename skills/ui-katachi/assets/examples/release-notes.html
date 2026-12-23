@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更新情報・リリースノートのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .stack { display: grid; gap: 1rem; }
+  .entry { display: grid; grid-template-columns: 8rem 1fr; gap: .25rem 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .entry p { margin: .25rem 0 0; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .dot { width: .625rem; height: .625rem; border-radius: 50%; background: var(--danger); }
+  .guide { margin-top: .75rem; border: 2px solid var(--accent); }
+  .notice { }
+  .board { --min: 13rem; }
+  .board ul { padding-left: 1.25rem; }
+  dialog { width: min(32rem, calc(100% - 2rem)); padding: 1.5rem; border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); }
+  dialog::backdrop { background: rgb(0 0 0 / .55); }
+  .toggle { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .toggle p { margin: 0; }
+  .switch { flex: none; display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .switch i { width: 3rem; height: 1.75rem; padding: .1875rem; border: 2px solid var(--control); border-radius: 2rem; }
+  .switch i::before { content: ""; display: block; width: 1.125rem; height: 1.125rem; border-radius: 50%; background: var(--control); transition: translate .15s; }
+  .switch[aria-checked="true"] i { background: var(--accent); border-color: var(--accent); }
+  .switch[aria-checked="true"] i::before { background: var(--on-accent); translate: 1.25rem; }
+  .phone { max-width: 20rem; border-radius: 1.5rem; padding: 2rem 1.5rem; }
+  @media (max-width: 40rem) { .entry { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>更新情報・リリースノート</h1>
+  <p class="muted">架空の予約管理サービスを例にしています。</p>
+  <section class="demo" aria-labelledby="r1"><header class="label"><h2 id="r1">更新履歴の一覧</h2></header><ul class="plain">
+    <li class="entry"><time datetime="2026-04-08">2026年4月8日</time><div><span class="tag">新機能</span> <a href="#v24">予約一覧から複数の方へ一斉に連絡できるようになりました</a><p>最大100人を選択し、同じ内容のメッセージを送信できます。</p></div></li>
+    <li class="entry"><time datetime="2026-04-01">2026年4月1日</time><div><span class="tag">不具合修正</span> <a href="#v24">月末の予約が翌月に表示される不具合を修正しました</a><p>表示のみの不具合で、登録された日時への影響はありません。</p></div></li></ul></section>
+  <section class="demo" aria-labelledby="v24"><header class="label"><h2 id="v24">バージョン別の詳細</h2></header><article class="panel"><h3>2.4.0</h3><p class="small muted"><time datetime="2026-04-08">2026年4月8日</time></p><h4>新機能</h4><ul><li>複数の予約者への一斉連絡</li></ul><h4>不具合の修正</h4><ul><li>月末の予約が別の月に表示される不具合</li></ul><h4>既知の問題</h4><ul><li>印刷画面に連絡履歴が表示されません。4月中に修正する予定です。</li></ul></article></section>
+  <section class="demo" aria-labelledby="r3"><header class="label"><h2 id="r3">未読バッジつきのお知らせパネル</h2></header><div class="panel"><div class="top"><strong>予約管理</strong><button type="button" class="button" id="whats" aria-expanded="false" aria-controls="panel">更新情報 <span class="dot" id="dot" aria-hidden="true"></span><span class="visually-hidden" id="unread">未読あり</span></button></div><div id="panel" hidden style="margin-top:1rem"><h3>一斉連絡ができるようになりました</h3><p>予約一覧で相手を選び、「連絡する」を押してください。</p><a href="#r1">過去の更新情報を見る</a></div></div></section>
+  <section class="demo" aria-labelledby="r4"><header class="label"><h2 id="r4">大型アップデートの紹介</h2></header><button type="button" class="button" id="open">更新直後の画面を表示する</button></section>
+  <section class="demo" aria-labelledby="r5"><header class="label"><h2 id="r5">変更箇所でのガイド</h2></header><div class="panel"><button type="button" class="button">連絡する</button><div class="panel guide" id="tip"><h3>複数の方へ一斉に送信できます</h3><p>先に、一覧の左にあるチェックボックスで相手を選択してください。</p><button type="button" class="button" id="tip-close">閉じる</button></div></div></section>
+  <section class="demo" aria-labelledby="r6"><header class="label"><h2 id="r6">仕様変更・終了の告知</h2></header><div class="panel notice"><h3>CSVの旧形式への対応は、2026年9月30日で終了します</h3><dl><dt>対象の方</dt><dd>毎月の予約データを旧形式でエクスポートしている方</dd><dt>必要な対応</dt><dd>設定で「新形式」を選択し、取り込み先で動作を確認してください</dd></dl><a href="#main">新旧形式の違いを見る</a></div></section>
+  <section class="demo" aria-labelledby="r7"><header class="label"><h2 id="r7">開発予定と公開済みの機能</h2><p class="muted">2026年4月8日更新。予定は変更される場合があります。</p></header><div class="grid board"><div class="panel"><h3>検討中</h3><ul><li>予約枠の自動提案</li></ul></div><div class="panel"><h3>開発中</h3><ul><li>スマートフォンでの受付</li><li>印刷画面への連絡履歴の表示</li></ul></div><div class="panel"><h3>公開済み</h3><ul><li>一斉連絡</li></ul></div></div></section>
+  <section class="demo" aria-labelledby="r8"><header class="label"><h2 id="r8">アプリのバージョン別の新機能</h2></header><div class="panel phone"><h3>バージョン 3.2 の新機能</h3><ul><li>受付票をホーム画面から開けるようになりました</li><li>オフラインでも当日の予約を確認できます</li></ul><button type="button" class="button primary" style="width:100%">予約を確認する</button></div></section>
+  <section class="demo" aria-labelledby="r9"><header class="label"><h2 id="r9">試験機能の有効化</h2></header><div class="toggle"><div><h3 id="beta">受付のシンプル表示</h3><p id="beta-note">受付担当者全員の画面に反映されます。いつでも元に戻せます。</p></div><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="beta" aria-describedby="beta-note"><i aria-hidden="true"></i><span aria-hidden="true">オフ</span></button></div><p id="status" role="status"></p></section>
+</main>
+<dialog id="intro" aria-labelledby="intro-title"><h2 id="intro-title">予約一覧が新しくなりました</h2><p>日付別の表示が初期設定になります。従来の一覧にも切り替えられます。</p><div class="row"><button type="button" class="button primary" data-close>新しい一覧を見る</button><button type="button" class="button text" data-close>後で確認する</button></div></dialog>
+<script>
+  const whats = document.getElementById('whats');
+  whats.addEventListener('click', () => {
+    const panel = document.getElementById('panel');
+    panel.hidden = !panel.hidden;
+    whats.setAttribute('aria-expanded', String(!panel.hidden));
+    document.getElementById('dot').hidden = true;
+    document.getElementById('unread').hidden = true;
+  });
+  const intro = document.getElementById('intro');
+  document.getElementById('open').addEventListener('click', () => intro.showModal());
+  intro.addEventListener('click', (event) => { if (event.target.closest('[data-close]')) intro.close(); });
+  document.getElementById('tip-close').addEventListener('click', () => {
+    const tip = document.getElementById('tip');
+    tip.previousElementSibling.focus();
+    tip.remove();
+  });
+  document.querySelector('[role="switch"]').addEventListener('click', (event) => {
+    const button = event.currentTarget;
+    const on = button.getAttribute('aria-checked') !== 'true';
+    button.setAttribute('aria-checked', String(on));
+    button.lastElementChild.textContent = on ? 'オン' : 'オフ';
+    document.getElementById('status').textContent = on ? '次回の起動から、シンプル表示になります' : '元の表示に戻しました';
+  });
+</script>
+</body>
+</html>

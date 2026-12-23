@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>誤操作の防止のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .ask { display: grid; gap: 1rem; }
+  .ask .row { justify-content: end; }
+  .lose { display: grid; gap: .5rem; padding: .875rem 1rem !important; border-radius: var(--radius); background: var(--danger-soft); }
+  .lose li { display: flex; align-items: center; gap: .625rem; } .lose svg { width: 1.25rem; }
+  .keep { background: var(--accent-soft); }
+  .bin li { display: grid; grid-template-columns: 3.5rem 1fr auto; gap: .875rem; align-items: center; padding-block: .75rem; border-bottom: 1px solid var(--line); }
+  .bin .photo { filter: grayscale(.8); }
+  .left { display: block; height: .3125rem; margin-top: .375rem; border-radius: var(--radius-l); background: linear-gradient(90deg, #b0502c var(--v), var(--line) 0); }
+  .clash { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+  .clash label { display: grid; gap: .5rem; padding: 1rem; border: 1px solid var(--control); border-radius: var(--radius); cursor: pointer; }
+  .clash label:has(:checked) { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .clash b { font-size: 1.25rem; }
+  .locked { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; align-items: center; }
+  .job { display: grid; grid-template-columns: 2.75rem 1fr auto; gap: .5rem .875rem; align-items: center; }
+  .job svg.tone { width: 2.75rem; height: 2.75rem; padding: .625rem; }
+  .job progress { grid-column: 1 / -1; width: 100%; height: .75rem; accent-color: var(--accent); }
+  .part { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+  .part b { display: block; font-size: 1.75rem; line-height: 1.3; }
+  .fails li { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; align-items: center; padding-block: .625rem; border-bottom: 1px solid var(--line); }
+  @media (max-width: 40rem) { .bin li { grid-template-columns: 3.5rem 1fr; } .bin .button { grid-column: 2; justify-self: start; } .job > .button { grid-column: 1 / -1; justify-self: start; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>誤操作の防止</h1>
+<p class="muted">架空の教室予約サービスです。実際にデータが削除されることはありません。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<div class="pair">
+<section class="demo" aria-labelledby="z1"><header class="label"><h2 id="z1">影響範囲を示す削除確認</h2></header><div class="panel ask" role="group" aria-labelledby="ask-title" id="ask"><h3 id="ask-title" style="font-size:1.25rem">「陶芸教室」を削除しますか</h3><div><strong class="small">一緒に削除されるもの</strong><ul class="plain lose" style="margin-top:.375rem"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>今後の予約 <strong>12件</strong></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5M16 9h.5"/></svg>写真 <strong>8枚</strong></li></ul></div><div><strong class="small">削除されないもの</strong><ul class="plain lose keep" style="margin-top:.375rem"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l3 6 6 1-4.500 4.500 1 6.500-5.500-3-5.500 3 1-6.500L3 10l6-1z"/></svg>お客様のレビュー 34件</li></ul></div><p class="small" style="margin:0">ご予約の12組に、キャンセルのお知らせをメールで送信します。削除後30日以内は、ごみ箱から復元できます。</p><div class="row"><button type="button" class="button">キャンセル</button><button type="button" class="button danger" id="ask-go">教室と予約12件を削除</button></div></div></section>
+<section class="demo" aria-labelledby="z2"><header class="label"><h2 id="z2">名称の入力による削除確認</h2></header><form class="panel ask" id="type"><h3 style="font-size:1.25rem">「湖口店」を完全に削除</h3><p style="margin:0">予約、顧客、売上のデータがすべて削除されます。<strong>この操作は取り消せません。</strong></p><p class="small" style="margin:0"><a href="data-import-export.html">先にデータをエクスポート</a></p><div><label for="name">確認のため、<strong>湖口店</strong> と入力してください</label><input id="name" autocomplete="off" style="margin-top:.375rem"></div><div class="row"><button type="button" class="button">キャンセル</button><button class="button danger" id="type-go" disabled>湖口店を完全に削除</button></div></form></section>
+<section class="demo" aria-labelledby="z3"><header class="label"><h2 id="z3">ごみ箱からの復元</h2></header><ul class="plain panel bin" id="bin"><li><img class="photo" src="img/mug.svg" alt=""><span><strong>湯のみの絵付け教室</strong><br><span class="small">完全に削除されるまで2日</span><i class="left" style="--v:93%"></i></span><button type="button" class="button">復元</button></li><li><img class="photo" src="img/dye.svg" alt=""><span><strong>藍染め1日体験</strong><br><span class="small">完全に削除されるまで24日</span><i class="left" style="--v:20%"></i></span><button type="button" class="button">復元</button></li></ul></section>
+<section class="demo" aria-labelledby="z4"><header class="label"><h2 id="z4">重要な操作前の再認証</h2></header><form class="panel ask" id="again"><div class="row" style="justify-content:start"><svg class="tone" style="--h:170" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 018 0v4"/></svg><h3>振込先を変更する前に、ご本人の確認が必要です</h3></div><p class="small" style="margin:0">離席中の不正な変更を防ぐためです。認証後15分間は、再度の確認を求めません。</p><div class="row" style="justify-content:start"><button class="button primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15a4 4 0 100-8 4 4 0 000 8zM12 11h9v4M17 11v3"/></svg>パスキーで認証</button><button type="button" class="button">ほかの方法で認証</button></div></form></section>
+</div>
+<section class="demo" aria-labelledby="z5"><header class="label"><h2 id="z5">同時編集の競合</h2></header><form class="panel" id="clash"><div class="row" style="margin-bottom:.75rem"><img class="avatar" src="img/person-2.svg" alt=""><span><strong>みなとさんが、2分前に同じ項目を編集しました</strong><br><span class="small">「定員」の内容が異なります。どちらを保存するか選択してください</span></span></div><fieldset><legend class="visually-hidden">保存する定員</legend><div class="clash"><label><span class="row"><input type="radio" name="keep" value="8" required>みなとさんの変更</span><b>定員 8名</b><span class="small">13:46に保存済み</span></label><label><span class="row"><input type="radio" name="keep" value="10">あなたの変更</span><b>定員 10名</b><span class="small">未保存</span></label></div></fieldset><div class="row" style="margin-top:1rem"><button class="button primary">選択した内容で保存</button><button type="button" class="button text">自分の変更をコピー</button></div></form></section>
+<div class="pair">
+<section class="demo" aria-labelledby="z6"><header class="label"><h2 id="z6">権限不足</h2></header><div class="panel locked"><img class="photo" src="img/empty-lock.svg" alt=""><div><h3>売上データを閲覧できるのは店長のみです</h3><p class="small" style="margin:.375rem 0 .75rem">あなたのロールは「受付」です。閲覧が必要な場合は、店長のみなとさんに依頼してください。</p><button type="button" class="button" id="beg">閲覧権限をリクエスト</button></div><div style="grid-column:1/-1"><button type="button" class="button" aria-disabled="true" aria-describedby="no" id="refund"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 018 0v4"/></svg>返金する</button> <span class="small" id="no">返金の操作は店長のみ可能です</span></div></div></section>
+<section class="demo" aria-labelledby="z7"><header class="label"><h2 id="z7">バックグラウンド処理</h2></header><div class="panel job" id="job"><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5"/></svg><span><strong>顧客データ4,800人分をエクスポート中</strong><br><span class="small" id="job-text">ほかの画面に移動しても処理は続きます。完了するとメールでお知らせします</span></span><button type="button" class="button" id="job-stop">中止</button><progress id="bar" max="4800" value="0" aria-label="エクスポートの進捗"></progress></div></section>
+</div>
+<section class="demo" aria-labelledby="z8"><header class="label"><h2 id="z8">一部のみ失敗</h2></header><div class="panel"><div class="part"><div class="panel"><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg><b>46件</b>送信完了</div><div class="panel"><svg class="tone" style="--h:10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><b id="miss">2件</b>送信失敗</div></div><ul class="plain fails" id="fails" style="margin-block:1rem"><li><span><strong>森 ゆう</strong><br><span class="small">メールアドレスに @ が含まれていません</span></span><a class="button" href="detail-edit.html">アドレスを修正</a></li><li><span><strong>日野 そら</strong><br><span class="small">相手の受信箱の容量が上限に達しています</span></span><span class="small">時間をおいて再送信してください</span></li></ul><div class="row"><button type="button" class="button primary" id="retry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg>失敗した2件だけを再送信</button><button type="button" class="button text">失敗した2件をダウンロード</button></div></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  by('ask-go').addEventListener('click', () => { by('ask').innerHTML = '<h3 tabindex="-1">削除しました</h3><p style="margin:0">教室と予約12件は、30日間ごみ箱に保管されます（サンプル）。</p>'; by('ask').firstChild.focus(); });
+  by('name').addEventListener('input', () => { by('type-go').disabled = by('name').value.trim() !== '湖口店'; });
+  by('type').addEventListener('submit', (event) => { event.preventDefault(); if (!by('type-go').disabled) say('実際の製品では、ここで完全に削除されます（サンプル）'); });
+  by('bin').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; const row = button.closest('li'); const next = row.nextElementSibling ?? row.previousElementSibling; say(`${row.querySelector('strong').textContent}を復元しました（サンプル）`); row.remove(); if (next) next.querySelector('button').focus(); else by('bin').innerHTML = '<li style="display:block">ごみ箱は空です</li>'; });
+  by('again').addEventListener('submit', (event) => { event.preventDefault(); by('again').querySelector('.primary').textContent = '✓ 認証済み'; say('認証が完了しました。振込先を変更できます（サンプル）'); });
+  by('clash').addEventListener('submit', (event) => { event.preventDefault(); say(`定員を${by('clash').querySelector(':checked').value}名で保存しました。もう一方の内容は、変更履歴に残ります（サンプル）`); by('clash').querySelector('.primary').textContent = '✓ 保存済み'; });
+  by('beg').addEventListener('click', () => { by('beg').textContent = '✓ みなとさんに依頼済み'; by('beg').disabled = true; say('みなとさんに閲覧権限をリクエストしました（サンプル）'); });
+  by('refund').addEventListener('click', () => say('返金の操作は店長のみ可能です'));
+  let work;
+  const run = () => { work = setInterval(() => { by('bar').value += 120; if (by('bar').value >= 4800) { clearInterval(work); by('job-text').textContent = '完了しました。ファイルは7日間ダウンロードできます'; by('job-stop').textContent = 'ダウンロード'; say('エクスポートが完了しました'); } }, 400); };
+  by('job-stop').addEventListener('click', () => { if (by('job-stop').textContent === '中止') { clearInterval(work); by('job-text').textContent = `${by('bar').value.toLocaleString()}人分で中止しました。途中のファイルは保存されていません`; by('job-stop').textContent = '最初からやり直す'; } else if (by('job-stop').textContent !== 'ダウンロード') { by('bar').value = 0; by('job-text').textContent = 'ほかの画面に移動しても処理は続きます。完了するとメールでお知らせします'; by('job-stop').textContent = '中止'; run(); } });
+  run();
+  by('retry').addEventListener('click', () => { by('fails').lastElementChild.remove(); by('miss').textContent = '1件'; by('retry').disabled = true; by('retry').textContent = 'アドレスを修正すると再送信できます'; say('1件を送信しました。未送信は残り1件です（サンプル）'); });
+</script>
+</body>
+</html>

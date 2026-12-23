@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja" data-look="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ログイン・会員登録のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .split { display: grid; grid-template-columns: 1fr 1.1fr; padding: 0; overflow: hidden; }
+  .split > .photo { width: 100%; height: 100%; border-radius: 0; }
+  .split > div { padding: 2rem; }
+  .stack { display: grid; gap: .875rem; }
+  .stack label, .stack p { margin: 0; }
+  .stack .button { width: 100%; }
+  .or { display: flex; align-items: center; gap: 1rem; color: var(--muted); }
+  .or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+  .secret { display: flex; gap: .5rem; }
+  .secret .button { width: auto; flex: none; }
+  .brand { justify-content: start; }
+  .brand i { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; color: #fff; font-weight: 800; font-size: .875rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.25rem; align-items: start; }
+  .code { max-width: 13rem; font: 700 1.75rem ui-monospace, monospace; letter-spacing: .3em; text-align: center; }
+  .key { display: grid; justify-items: center; text-align: center; }
+  .key > svg { width: 5.5rem; height: 5.5rem; padding: 1.25rem; border-radius: 50%; }
+  .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .ways .panel { display: grid; align-content: space-between; gap: 1rem; }
+  .resume { position: relative; display: grid; padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .resume > * { grid-area: 1 / 1; }
+  .resume .shade { position: relative; z-index: 1; display: grid; place-items: center; margin: -1.25rem; padding: 1rem; background: rgb(0 0 0 / .5); }
+  .resume .shade[hidden] { display: none; }
+  .resume .shade form { width: min(100%, 22rem); }
+  @media (max-width: 40rem) { .split, .ways { grid-template-columns: 1fr; } .split > .photo { aspect-ratio: 2; } .split > div { padding: 1.25rem; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>ログイン・会員登録</h1>
+<p class="muted">架空の会員サイトです。入力内容は送信されませんが、普段お使いのパスワードは入力しないでください。</p>
+<section class="demo" aria-labelledby="l1"><header class="label"><h2 id="l1">メールアドレス・外部アカウント・パスキー</h2></header><div class="panel split"><img class="photo" src="img/lake.svg" alt=""><div><h3>おかえりなさい</h3><form class="stack" id="login" novalidate><button type="button" class="button" id="passkey"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15a4 4 0 100-8 4 4 0 000 8zM12 11h9v4M17 11v3"/></svg>パスキーでログイン</button><button type="button" class="button brand"><i style="background:#3a6ea5" aria-hidden="true">し</i>職場のアカウントでログイン</button><button type="button" class="button brand"><i style="background:#a2492c" aria-hidden="true">ま</i>町のアカウントでログイン</button><p class="small muted">氏名とメールアドレスのみを取得します。</p><span class="or">または</span><label for="mail">メールアドレス</label><input id="mail" type="email" autocomplete="username"><label for="password">パスワード</label><div class="secret"><input id="password" type="password" autocomplete="current-password"><button type="button" class="button" id="reveal" aria-pressed="false" aria-label="パスワードを表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z"/></svg></button></div><p id="login-status" role="alert"></p><button class="button primary">ログインする</button><p><a href="#l3">パスワードをお忘れの方</a>　<a href="#l2">新規会員登録</a></p></form></div></div></section>
+<section class="demo" aria-labelledby="l2"><header class="label"><h2 id="l2">会員登録と確認コード</h2></header><div class="panel split"><div><ol class="plain row small" aria-label="登録の手順" id="marks"><li><span class="tag">1 メールアドレス</span></li><li><span class="tag">2 確認</span></li><li><span class="tag">3 完了</span></li></ol><form class="stack" id="join" novalidate></form></div><img class="photo" src="img/forest.svg" alt=""></div></section>
+<section class="demo" aria-labelledby="l3"><header class="label"><h2 id="l3">ログインできないとき</h2></header><div class="cards"><form class="panel stack" id="reset" novalidate><h3 style="margin:0">パスワードの再設定</h3><label for="reset-mail">登録済みのメールアドレス</label><input id="reset-mail" type="email" autocomplete="username"><button class="button primary">再設定用のメールを送信</button><p id="reset-status" role="status"></p></form><form class="panel stack" id="link" novalidate><h3 style="margin:0">メールリンクでログイン</h3><label for="link-mail">メールアドレス</label><input id="link-mail" type="email" autocomplete="username"><button class="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg>ログイン用リンクを送信</button><p id="link-status" role="status"></p></form><div class="panel stack key"><svg class="tone" style="--h:45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15a4 4 0 100-8 4 4 0 000 8zM12 11h9v4M17 11v3"/></svg><h3 style="margin:0">次回から、パスワード不要でログイン</h3><p>この端末の指紋認証、顔認証、画面ロックでログインできます。指紋や顔の情報が端末の外に送信されることはありません。</p><button type="button" class="button primary" id="make-key">パスキーを設定する</button><p id="key-status" role="status"></p></div></div></section>
+<section class="demo" aria-labelledby="l4"><header class="label"><h2 id="l4">会員登録なしでの購入</h2></header><div class="ways"><div class="panel"><div><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg><h3>会員の方</h3><p>登録済みのお届け先とお支払い方法をご利用いただけます。</p></div><a class="button" href="#l1">ログインして購入</a></div><div class="panel"><div><svg class="tone" style="--h:25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16v4H4zM6 13v8h12v-8M12 9v12M12 9c-6 0-5-6-2-5 2 .5 2 5 2 5zM12 9c6 0 5-6 2-5-2 .5-2 5-2 5z"/></svg><h3>初めての方</h3><p>メールアドレスとお届け先の入力だけで購入できます。会員登録は、購入後にも行えます。</p></div><button type="button" class="button primary" id="guest">登録せずに購入</button></div></div><p id="guest-status" role="status"></p></section>
+<section class="demo" aria-labelledby="l5"><header class="label"><h2 id="l5">セッション切れからの再開</h2></header><div class="resume"><div id="work"><h3>湖畔の宿のレビュー</h3><div class="row"><span class="stars" style="--score:4" aria-hidden="true"></span><span>4点</span></div><label for="draft" style="margin-top:1rem">レビュー</label><textarea id="draft" rows="5">朝の湖はとても静かで、舟の音だけが聞こえました。夕食の魚は、</textarea><p id="back-status" role="status"></p></div><div class="shade" id="shade"><form class="panel stack" id="again" aria-labelledby="again-title" novalidate><h3 id="again-title" style="margin:0">もう一度ログインしてください</h3><p class="small">30分間操作がなかったため、ログアウトしました。入力中のレビューは保存されています。</p><div class="row"><img class="avatar" src="img/person-3.svg" alt="" style="--size:2.5rem"><strong>morikawa@example.com</strong></div><label for="again-password">パスワード</label><input id="again-password" type="password" autocomplete="current-password"><p id="again-error" role="alert"></p><button class="button primary">入力を再開する</button></form></div></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const looksMail = (value) => /^\S+@\S+\.\S+$/.test(value);
+  by('reveal').addEventListener('click', () => { const show = by('password').type === 'password'; by('password').type = show ? 'text' : 'password'; by('reveal').setAttribute('aria-pressed', String(show)); });
+  const say = (id, text, error) => { by(id).className = error ? 'error' : ''; by(id).textContent = text; };
+  document.querySelectorAll('.brand').forEach((button) => button.addEventListener('click', () => say('login-status', `${button.textContent.slice(1, -2)}画面へ移動します（サンプル）`)));
+  by('passkey').addEventListener('click', () => say('login-status', '端末の確認画面が開きます（サンプル）'));
+  by('login').addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!looksMail(by('mail').value)) { say('login-status', 'メールアドレスを、name@example.com の形式で入力してください。', true); by('mail').focus(); return; }
+    if (!by('password').value) { say('login-status', 'パスワードを入力してください。', true); by('password').focus(); return; }
+    say('login-status', 'メールアドレスまたはパスワードが正しくありません。ログインできない場合は、パスワードを再設定してください（エラー表示のサンプル）。', true);
+  });
+
+  let step = 0;
+  let address = '';
+  const pages = [
+    () => '<h3 style="margin:0" tabindex="-1">メールアドレスを入力してください</h3><label for="join-mail">メールアドレス</label><input id="join-mail" type="email" autocomplete="email"><p id="join-status" role="alert"></p><button class="button primary">確認コードを送る</button><p class="small muted">氏名や住所は、必要になった時点で伺います。</p>',
+    () => '<h3 style="margin:0" tabindex="-1">メールに届いた6桁の数字を入力してください</h3><p class="small" id="sent"></p><label for="code">確認コード（サンプルは 246810）</label><input class="code" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><p id="code-status" role="alert"></p><button class="button primary">確認する</button><p><button type="button" class="button text" id="resend">コードを再送信</button></p><p class="small muted">届かない場合は、迷惑メールフォルダーもご確認ください。</p>',
+    () => '<h3 style="margin:0" tabindex="-1">登録が完了しました</h3><p>この端末では、次回から自動でログインします。</p><a class="button primary" href="#l3">パスキーも設定する</a>',
+  ];
+  function join(focus) {
+    by('join').innerHTML = pages[step]();
+    if (step === 1) by('sent').textContent = `${address} に送信しました。有効期限は10分です。`;
+    [...by('marks').children].forEach((mark, index) => { mark.firstElementChild.className = index <= step ? 'tag tone' : 'tag'; if (index === step) mark.setAttribute('aria-current', 'step'); else mark.removeAttribute('aria-current'); });
+    if (focus) by('join').querySelector('h3').focus();
+  }
+  by('join').addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (step === 0) { address = by('join-mail').value.trim(); if (!looksMail(address)) { say('join-status', 'メールアドレスを、name@example.com の形式で入力してください。', true); return; } }
+    else if (by('code').value.normalize('NFKC').replace(/\D/g, '') !== '246810') { say('code-status', '確認コードが正しくありません。最新のメールに記載されたコードを入力してください。', true); by('code').select(); return; }
+    step += 1;
+    join(true);
+  });
+  by('join').addEventListener('click', (event) => { if (event.target.id === 'resend') { say('code-status', '新しいコードを送信しました。以前のコードは使用できません（サンプル）'); by('code').focus(); } });
+  join(false);
+
+  [['reset', 'ご登録がある場合は、10分以内に再設定用のメールが届きます。'], ['link', 'リンクを送信しました。15分以内に、この端末で開いてください（サンプル）']].forEach(([name, text]) => by(name).addEventListener('submit', (event) => { event.preventDefault(); const valid = looksMail(by(`${name}-mail`).value); say(`${name}-status`, valid ? text : 'メールアドレスを、name@example.com の形式で入力してください。', !valid); }));
+  by('make-key').addEventListener('click', () => say('key-status', '端末の確認画面が開きます（サンプル）'));
+  by('guest').addEventListener('click', () => say('guest-status', 'お届け先の入力へ進みます（サンプル）'));
+
+  by('work').inert = true;
+  by('again').addEventListener('submit', (event) => { event.preventDefault(); if (!by('again-password').value) { say('again-error', 'パスワードを入力してください（サンプルのため、任意の文字で構いません）。', true); by('again-password').focus(); return; } by('shade').hidden = true; by('work').inert = false; by('back-status').textContent = 'ログインしました。続きを入力できます。'; by('draft').focus(); by('draft').setSelectionRange(by('draft').value.length, by('draft').value.length); });
+</script>
+</body>
+</html>

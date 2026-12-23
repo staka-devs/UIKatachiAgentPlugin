@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja" data-look="inn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ギャラリーのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  figure { margin: 0; }
+  figcaption { margin-top: .375rem; }
+  .filters { margin-block: 1rem; }
+  .filters [aria-pressed="true"], .thumbs [aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .masonry { columns: 3 12rem; column-gap: 1rem; }
+  .masonry li { break-inside: avoid; margin-bottom: 1rem; }
+  .compare { position: relative; max-width: 36rem; }
+  .compare .after { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--cut, 50%)); }
+  .compare::after { content: ""; position: absolute; inset: 0 auto 0 var(--cut, 50%); width: 3px; translate: -50%; background: #fff; box-shadow: 0 0 0 1px #17211f; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .over { position: relative; }
+  .over figcaption { position: absolute; inset: auto 0 0; margin: 0; padding: .75rem 1rem; background: rgb(0 0 0 / .78); color: #fff; border-radius: 0 0 var(--radius) var(--radius); }
+  .over .photo { aspect-ratio: 16 / 7; min-height: 12rem; }
+  .thumbs { display: flex; gap: .75rem; margin-top: .75rem; }
+  .thumbs button { width: 5rem; padding: 0; border: 0; border-radius: var(--radius); background: none; cursor: pointer; }
+  .spots { position: relative; max-width: 40rem; }
+  .spots > button { position: absolute; width: 2.75rem; height: 2.75rem; translate: -50% -50%; border: 2px solid #17211f; border-radius: 50%; background: #fff; color: #17211f; font-size: 1.25rem; cursor: pointer; }
+  .tiles { position: relative; display: grid; grid-template: repeat(2, 11rem) / 2fr 1fr 1fr; gap: .5rem; }
+  .tiles .photo { height: 100%; aspect-ratio: auto; }
+  .tiles .photo:first-child { grid-row: 1 / 3; }
+  .tiles .button { position: absolute; right: .75rem; bottom: .75rem; }
+  dialog { width: min(48rem, calc(100% - 1.5rem)); padding: 1rem; border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); }
+  dialog::backdrop { background: rgb(0 0 0 / .75); }
+  @media (max-width: 40rem) { .tiles { grid-template: 12rem 6rem 6rem / 1fr 1fr; } .tiles .photo:first-child { grid-area: 1 / 1 / 2 / 3; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>ギャラリー</h1>
+  <p class="muted">画像はすべてサンプル用のイラストです。実際に使うときは、写真と代替テキストを差し替えてください。</p>
+  <section class="demo" aria-labelledby="g1"><header class="label"><h2 id="g1">均等グリッド・カテゴリーの切り替え</h2></header>
+    <div class="row filters" role="group" aria-label="施工場所"><button type="button" class="button" data-filter="" aria-pressed="true">すべて</button><button type="button" class="button" data-filter="キッチン" aria-pressed="false">キッチン</button><button type="button" class="button" data-filter="庭" aria-pressed="false">庭</button></div><p id="count" role="status">4件</p>
+    <ul class="plain grid" id="works" style="--min:13rem"><li data-kind="キッチン"><figure><img class="photo" src="img/kitchen.svg" alt=""><figcaption>対面式に改修したキッチン</figcaption></figure></li><li data-kind="庭"><figure><img class="photo" src="img/garden.svg" alt=""><figcaption>段差をなくした庭</figcaption></figure></li><li data-kind="キッチン"><figure><img class="photo" src="img/paper-shelf.svg" alt=""><figcaption>壁面に収めた食器棚</figcaption></figure></li><li data-kind="庭"><figure><img class="photo" src="img/rain-barrel.svg" alt=""><figcaption>雨水を再利用する花壇</figcaption></figure></li></ul></section>
+  <section class="demo" aria-labelledby="g2"><header class="label"><h2 id="g2">元の比率を生かす配置</h2><p class="muted">列ごとに、上から下へ読む順番です。</p></header><ul class="plain masonry"><li><img class="photo" src="img/tower.svg" alt="縦長の作品 赤い塔" style="aspect-ratio:3/4"></li><li><img class="photo" src="img/lake.svg" alt="横長の作品 入り江" style="aspect-ratio:16/9"></li><li><img class="photo" src="img/field.svg" alt="正方形の作品 麦畑" style="aspect-ratio:1"></li><li><img class="photo" src="img/sunset.svg" alt="縦長の作品 夕暮れ" style="aspect-ratio:4/5"></li><li><img class="photo" src="img/forest.svg" alt="横長の作品 林" style="aspect-ratio:3/2"></li></ul></section>
+  <section class="demo" aria-labelledby="g3"><header class="label"><h2 id="g3">ビフォー・アフター</h2></header><h3>重ねて比較</h3><div class="compare" id="compare"><img class="photo" src="img/wall-before.svg" alt="施工前の外壁。色あせた茶色"><img class="photo after" src="img/wall-after.svg" alt="施工後の外壁。明るい青"></div><label for="cut" style="display:block;margin-top:.75rem">境界の位置</label><input type="range" id="cut" min="0" max="100" value="50" style="width:min(100%,36rem);min-height:2rem"><h3>並べて比較</h3><div class="pair"><figure><img class="photo" src="img/wall-before.svg" alt=""><figcaption>施工前: 塗装の剥がれ</figcaption></figure><figure><img class="photo" src="img/wall-after.svg" alt=""><figcaption>施工後: 下地から塗り直し</figcaption></figure></div></section>
+  <section class="demo" aria-labelledby="g4"><header class="label"><h2 id="g4">写真に重ねるタイトル</h2></header><figure class="over"><img class="photo" src="img/house.svg" alt=""><figcaption><strong>風の抜ける家</strong><br>南北に窓を配した平屋</figcaption></figure></section>
+  <section class="demo" aria-labelledby="g5"><header class="label"><h2 id="g5">メイン画像とサムネイル</h2></header><div style="max-width:32rem"><img class="photo" id="large" src="img/chair.svg" alt="正面から見た椅子"><div class="thumbs" role="group" aria-label="椅子の写真"><button type="button" aria-pressed="true" aria-label="正面"><img class="photo" src="img/chair.svg" alt=""></button><button type="button" aria-pressed="false" aria-label="側面"><img class="photo" src="img/chair-side.svg" alt=""></button><button type="button" aria-pressed="false" aria-label="座面"><img class="photo" src="img/fabric.svg" alt=""></button></div></div></section>
+  <section class="demo" aria-labelledby="g6"><header class="label"><h2 id="g6">写真上の商品マーカー</h2></header><div class="spots"><img class="photo" src="img/living.svg" alt="照明とソファのある部屋"><button type="button" style="left:75%;top:20%" aria-label="照明の商品情報" aria-expanded="false" aria-controls="spot" data-name="和紙の照明" data-price="12,800円">＋</button><button type="button" style="left:78%;top:62%" aria-label="ソファの商品情報" aria-expanded="false" aria-controls="spot" data-name="布張りのソファ" data-price="34,000円">＋</button></div><div id="spot" class="panel" style="margin-top:.75rem" hidden><h3></h3><p></p><a href="#main">商品ページを見る</a></div><h3 style="margin-top:1rem">写真に写っている商品</h3><ul><li>和紙の照明（12,800円）</li><li>布張りのソファ（34,000円）</li></ul></section>
+  <section class="demo" aria-labelledby="g7"><header class="label"><h2 id="g7">大1枚と小4枚の配置・拡大表示</h2></header><div class="tiles"><img class="photo" src="img/lake.svg" alt="宿の前に広がる湖"><img class="photo" src="img/washitsu.svg" alt="和室"><img class="photo" src="img/garden.svg" alt="中庭"><img class="photo" src="img/onsen.svg" alt="大浴場"><img class="photo" src="img/breakfast.svg" alt="朝食"><button type="button" class="button" id="show">5枚の写真をすべて見る</button></div></section>
+</main>
+<dialog id="viewer" aria-label="宿の写真"><img class="photo" id="view" src="img/lake.svg" alt=""><p id="caption" aria-live="polite" style="margin:.75rem 0"></p><div class="row"><button type="button" class="button" data-step="-1">前の写真</button><button type="button" class="button" data-step="1">次の写真</button><button type="button" class="button" id="close">閉じる</button></div></dialog>
+<script>
+  const press = (group, active) => group.forEach((button) => button.setAttribute('aria-pressed', String(button === active)));
+  const filters = [...document.querySelectorAll('[data-filter]')];
+  const works = [...document.querySelectorAll('#works li')];
+  filters.forEach((button) => button.addEventListener('click', () => {
+    press(filters, button);
+    works.forEach((work) => { work.hidden = Boolean(button.dataset.filter) && work.dataset.kind !== button.dataset.filter; });
+    document.getElementById('count').textContent = `${works.filter((work) => !work.hidden).length}件`;
+  }));
+
+  document.getElementById('cut').addEventListener('input', (event) => document.getElementById('compare').style.setProperty('--cut', `${event.target.value}%`));
+
+  const thumbs = [...document.querySelectorAll('.thumbs button')];
+  thumbs.forEach((button) => button.addEventListener('click', () => {
+    press(thumbs, button);
+    const large = document.getElementById('large');
+    large.src = button.querySelector('img').getAttribute('src');
+    large.alt = `椅子の写真（${button.getAttribute('aria-label')}）`;
+  }));
+
+  const spots = [...document.querySelectorAll('.spots > button')];
+  const spot = document.getElementById('spot');
+  spots.forEach((button) => button.addEventListener('click', () => {
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    spots.forEach((other) => other.setAttribute('aria-expanded', String(other === button && open)));
+    spot.hidden = !open;
+    spot.querySelector('h3').textContent = button.dataset.name;
+    spot.querySelector('p').textContent = button.dataset.price;
+  }));
+
+  const viewer = document.getElementById('viewer');
+  const photos = [...document.querySelectorAll('.tiles .photo')];
+  let current = 0;
+  function show(index) {
+    current = (index + photos.length) % photos.length;
+    const label = photos[current].alt;
+    const view = document.getElementById('view');
+    view.src = photos[current].getAttribute('src');
+    view.alt = label;
+    document.getElementById('caption').textContent = `${current + 1} / ${photos.length}　${label}`;
+  }
+  document.getElementById('show').addEventListener('click', () => { show(0); viewer.showModal(); });
+  document.getElementById('close').addEventListener('click', () => viewer.close());
+  viewer.querySelectorAll('[data-step]').forEach((button) => button.addEventListener('click', () => show(current + Number(button.dataset.step))));
+  viewer.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') show(current - 1);
+    if (event.key === 'ArrowRight') show(current + 1);
+  });
+</script>
+</body>
+</html>

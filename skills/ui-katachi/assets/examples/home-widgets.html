@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ホーム画面のウィジェットのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .phones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0 2rem; }
+  .phones > * { min-width: 0; }
+  .wall { height: 100%; padding: 1.25rem 1rem; background: linear-gradient(160deg, #9cc9d8, #e8c7a8 60%, #c9877a); overflow: auto; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .875rem; }
+  .w { overflow: hidden; border-radius: var(--radius-l); padding: .75rem; line-height: 1.4; background: var(--surface); color: var(--text); box-shadow: 0 4px 14px rgb(0 0 0 / .2); }
+  .s2 { grid-column: span 2; aspect-ratio: 1; } .m4 { grid-column: span 4; aspect-ratio: 2.1; } .l4 { grid-column: span 4; aspect-ratio: 1; }
+  .s2 { display: grid; align-content: space-between; } .num { font-size: 2.25rem; font-weight: 700; line-height: 1; }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; gap: .25rem; font-size: .6875rem; color: #17211f; } .app i { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 26%; background: hsl(var(--h) 50% 38%); color: #fff; } .app svg { width: 55%; }
+  .m4 { display: grid; grid-template-columns: 1fr 1.1fr; padding: 0; } .m4 .photo { height: 100%; border-radius: 0; object-fit: cover; } .m4 > div { display: grid; align-content: space-between; padding: .875rem; }
+  .l4 { display: grid; grid-template-rows: auto 1fr auto; gap: .5rem; } .rows { display: grid; gap: .375rem; align-content: start; } .rows li { display: grid; grid-template-columns: 2.25rem 1fr auto; gap: .5rem; align-items: center; } .rows .photo { width: 2.25rem; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-s); }
+  .tick { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 2px solid var(--control); border-radius: 50%; background: none; color: inherit; font-size: 1.25rem; cursor: pointer; } .tick[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .lock { display: grid; grid-template: auto 1fr / minmax(0, 1fr); gap: 1rem; height: 100%; padding: 2.25rem .875rem .875rem; background: linear-gradient(#2c4a52, #17262b); color: #fff; } .lock .clock { text-align: center; font-size: 4rem; font-weight: 300; line-height: 1.1; }
+  .tiny { display: flex; justify-content: center; gap: .75rem; } .tiny > * { display: grid; place-content: center; justify-items: center; flex: none; width: 4rem; height: 4rem; border-radius: 50%; background: rgb(255 255 255 / .16); font-size: .75rem; line-height: 1.2; } .tiny b { font-size: 1.25rem; } .tiny .long { flex: 1 1 0; min-width: 0; max-width: 8.5rem; border-radius: var(--radius-l); }
+  .live { align-self: end; display: grid; gap: .625rem; padding: 1rem; border-radius: var(--radius-l); background: #0d1517; } .live .left { display: flex; justify-content: space-between; align-items: center; } .live .left b { font-size: 1.75rem; font-variant-numeric: tabular-nums; } .live .line { height: .5rem; border-radius: var(--radius-l); background: linear-gradient(90deg, #ffd36b var(--v), #3c4a4d 0); } .live button { min-height: 2.75rem; border: 1px solid #fff; border-radius: 1.5rem; background: none; color: #fff; font: inherit; cursor: pointer; }
+  .how { display: grid; gap: 1rem; padding: 1.125rem; } .how li { display: grid; grid-template-columns: 2rem 1fr; gap: .75rem; align-items: center; } .how b { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>ホーム画面のウィジェット</h1>
+<p class="muted">架空のガーデニングアプリです。実際のウィジェットは、OS標準の部品で作ります。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<div class="phones">
+<section class="demo" aria-labelledby="h1"><header class="label"><h2 id="h1">サイズ別（小・中・大）</h2></header><div class="device" style="--tall:40rem"><div class="wall" tabindex="0" role="region" aria-label="ホーム画面"><div class="grid4"><div class="w s2"><strong>水やり</strong><div><span class="num">2</span> 鉢<br><span class="small">本日</span></div></div><div class="app"><i style="--h:205"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></i>メッセージ</div><div class="app"><i style="--h:30"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h5l2-3h4l2 3h5v13H3zM12 17a4 4 0 100-8 4 4 0 000 8z"/></svg></i>写真</div><div class="w m4"><img class="photo" src="img/olive.svg" alt=""><div><strong>オリーブ</strong><span class="small">次の水やりは明日<br>開花まで約12日</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s7 7 7 11a7 7 0 01-14 0c0-4 7-11 7-11z"/></svg> 週に1度</span></div></div><div class="w l4"><strong>今週の水やり</strong><ul class="plain rows"><li><img class="photo" src="img/olive.svg" alt="">オリーブ<span class="small">今日</span></li><li><img class="photo" src="img/vegetables.svg" alt="">ミニトマト<span class="small">今日</span></li><li><img class="photo" src="img/wisteria.svg" alt="">藤<span class="small">金曜</span></li></ul><span class="small">日曜は雨の予報です</span></div></div></div></div></section>
+<section class="demo" aria-labelledby="h2"><header class="label"><h2 id="h2">直接操作・更新切れ・空・ロック中</h2></header><div class="device" style="--tall:40rem"><div class="wall" tabindex="0" role="region" aria-label="操作できるウィジェットと、特別な状態のウィジェット"><div class="grid4"><div class="w l4" style="aspect-ratio:1.35"><strong id="todo">今日の水やり・残り2鉢</strong><ul class="plain rows" id="water"><li><img class="photo" src="img/olive.svg" alt="">オリーブ<button type="button" class="tick" aria-pressed="false" aria-label="オリーブの水やりを完了"></button></li><li><img class="photo" src="img/vegetables.svg" alt="">ミニトマト<button type="button" class="tick" aria-pressed="false" aria-label="ミニトマトの水やりを完了"></button></li></ul></div><div class="w s2"><strong>水やり</strong><div><span class="num" style="opacity:.55">2</span> 鉢<br><span class="small">昨日21時時点</span></div></div><div class="w s2" style="text-align:center;justify-items:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><strong>植物を追加</strong><span class="small">登録なし</span></div><div class="w s2" style="text-align:center;justify-items:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 018 0v4"/></svg><span class="small">ロックを解除すると表示されます</span></div></div></div></div></section>
+<section class="demo" aria-labelledby="h3"><header class="label"><h2 id="h3">ロック画面・ライブアクティビティ</h2></header><div class="device" style="--tall:40rem"><div class="lock"><div><div style="text-align:center">5月14日 木曜日<div class="clock">7:42</div></div><div class="tiny" style="margin-top:1rem"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s7 7 7 11a7 7 0 01-14 0c0-4 7-11 7-11z"/></svg><b>2</b></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8"/></svg><b>12</b></span><span class="long"><strong>オリーブ</strong>次の水やりは明日</span></div></div><div class="live" id="live"><div class="left"><strong>水やりタイマー</strong><b id="left" role="timer"></b></div><div class="line" id="line"></div><button type="button" id="stop">停止</button></div></div></div></section>
+<section class="demo" aria-labelledby="h4"><header class="label"><h2 id="h4">追加方法の案内</h2></header><div class="device" style="--tall:40rem"><div class="how"><h3 style="font-size:1.25rem">水やりの日を、ホーム画面でひと目で確認</h3><div class="wall" style="height:13rem;border-radius:1rem" aria-hidden="true"><div class="grid4"><div class="w s2"><strong>水やり</strong><div><span class="num">2</span> 鉢</div></div><div class="app"><i style="--h:205"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></i></div><div class="app"><i style="--h:30"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h5l2-3h4l2 3h5v13H3zM12 17a4 4 0 100-8 4 4 0 000 8z"/></svg></i></div></div></div><ol class="plain" style="display:grid;gap:.75rem"><li><b>1</b>ホーム画面の何もない部分を長押し</li><li><b>2</b>「ウィジェット」を選択</li><li><b>3</b>「みどり」を探して追加</li></ol><button type="button" class="button primary" id="put">ホーム画面に追加</button><button type="button" class="button text" id="no">今後は表示しない</button></div></div></section>
+</div>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  by('water').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; const on = button.getAttribute('aria-pressed') !== 'true'; button.setAttribute('aria-pressed', String(on)); button.textContent = on ? '✓' : ''; const left = by('water').querySelectorAll('[aria-pressed="false"]').length; by('todo').textContent = left ? `今日の水やり・残り${left}鉢` : '今日の水やりは完了しました'; say(by('todo').textContent); });
+  const all = 180;
+  let left = 95;
+  let timer;
+  function draw() { by('left').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; by('line').style.setProperty('--v', `${(1 - left / all) * 100}%`); }
+  function run() { clearInterval(timer); timer = setInterval(() => { left -= 1; draw(); if (left <= 0) { clearInterval(timer); by('live').querySelector('strong').textContent = '完了しました'; by('stop').textContent = '閉じる'; } }, 1000); }
+  by('stop').addEventListener('click', () => { if (by('stop').textContent === '停止') { clearInterval(timer); by('stop').textContent = '再開'; say('停止しました'); } else if (by('stop').textContent === '再開') { by('stop').textContent = '停止'; run(); } else by('live').remove(); });
+  draw();
+  run();
+  by('put').addEventListener('click', () => say('端末の確認画面が表示されます（サンプル）'));
+  by('no').addEventListener('click', () => say('今後は表示しません。設定からいつでも確認できます（サンプル）'));
+</script>
+</body>
+</html>

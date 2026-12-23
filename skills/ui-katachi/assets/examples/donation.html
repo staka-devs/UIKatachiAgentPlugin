@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja" data-look="inn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>寄付のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .give { display: grid; grid-template-columns: 1fr 1.1fr; overflow: hidden; padding: 0; }
+  .give > .side { display: grid; align-content: end; min-height: 20rem; padding: 1.5rem; background: linear-gradient(transparent 35%, rgb(4 36 28 / .92)), url("img/forest.svg") center / cover; color: #fff; }
+  .give .side p { margin: 0; }
+  .give form { display: grid; gap: 1.125rem; padding: 1.5rem; }
+  .often { display: grid; grid-template-columns: 1fr 1fr; padding: .25rem; border-radius: 2rem; background: var(--bg); border: 1px solid var(--control); }
+  .often label { position: relative; display: grid; place-items: center; min-height: 2.75rem; border-radius: 2rem; cursor: pointer; }
+  .often input, .sums input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .often label:has(:checked) { background: var(--accent); color: var(--on-accent); }
+  .sums { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+  .sums label { position: relative; display: grid; place-items: center; min-height: 3.25rem; border: 1px solid var(--control); border-radius: var(--radius); cursor: pointer; }
+  .sums label:has(:checked) { border: 2px solid var(--accent); background: var(--accent-soft); }
+  :is(.often, .sums) label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .yen { display: flex; align-items: center; gap: .5rem; }
+  .can { display: grid; grid-template-columns: 5rem 1fr; gap: .875rem; align-items: center; padding: .75rem; border-radius: var(--radius); background: var(--accent-soft); }
+  .can p { margin: 0; }
+  .ways { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .ways label { position: relative; display: grid; align-content: start; overflow: hidden; border: 2px solid var(--line); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+  .ways label:has(:checked) { border-color: var(--accent); }
+  .ways .photo { border-radius: 0; }
+  .ways span { padding: .75rem; }
+  .ways input { position: absolute; top: .625rem; left: .625rem; width: 1.5rem; height: 1.5rem; }
+  .goal { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.5rem; align-items: center; }
+  .goal b { font-size: 2rem; line-height: 1.3; }
+  .goal .line { position: relative; height: 1.25rem; margin-block: .75rem .25rem; border-radius: var(--radius-l); background: var(--line); overflow: hidden; }
+  .goal .line i { position: absolute; inset: 0 auto 0 0; width: 83%; border-radius: var(--radius-l); background: var(--accent); }
+  .facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: .75rem; margin: 1rem 0; }
+  .course li { display: grid; overflow: hidden; padding: 0; }
+  .course .photo { border-radius: 0; aspect-ratio: 16 / 9; }
+  .course div { display: grid; align-content: start; gap: .375rem; padding: 1rem; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .fields { display: grid; gap: .875rem; }
+  .fields > div > label, .fields .fields label { display: block; margin-bottom: .25rem; }
+  .wall { display: flex; align-items: center; gap: .75rem; padding: .75rem; border: 1px dashed var(--control); border-radius: var(--radius); }
+  .tax { display: flex; height: 2.75rem; margin-block: 1rem .5rem; border-radius: var(--radius-s); overflow: hidden; gap: 2px; }
+  .tax span { display: grid; place-items: center; min-width: 0; flex: var(--n); color: #fff; font-size: .875rem; font-weight: 700; white-space: nowrap; overflow: hidden; }
+  @media (max-width: 46rem) { .give, .goal { grid-template-columns: 1fr; } .give > .side { min-height: 13rem; } .ways { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>寄付</h1>
+<p class="muted">架空の森林保全団体です。実際の決済は行いません。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="o1"><header class="label"><h2 id="o1">寄付の頻度・金額・使いみちの目安</h2></header><div class="panel give"><div class="side"><strong style="font-size:1.5rem">森を、次の世代へ</strong><p>里山の会は、2008年から1,200本の木を植えてきました。</p></div><form id="give" novalidate><fieldset><legend class="visually-hidden">寄付の頻度</legend><div class="often"><label><input type="radio" name="often" value="once" checked>今回だけ</label><label><input type="radio" name="often" value="month">毎月</label></div></fieldset><fieldset><legend style="margin-bottom:.5rem">金額</legend><div class="sums"><label><input type="radio" name="sum" value="1000">1,000円</label><label><input type="radio" name="sum" value="3000" checked>3,000円</label><label><input type="radio" name="sum" value="10000">10,000円</label></div><label for="free" style="display:block;margin-block:.75rem .25rem">その他の金額</label><span class="yen"><input id="free" inputmode="numeric" autocomplete="off" aria-describedby="free-error">円</span><p class="error" id="free-error" role="alert"></p></fieldset><div class="can" aria-live="polite"><img class="photo" id="can-image" src="img/planter.svg" alt=""><p id="can"></p></div><button class="button primary" id="give-go"></button><p class="small" style="margin:0">使いみちは目安です。毎月の寄付は、いつでも停止できます。</p></form></div></section>
+<section class="demo" aria-labelledby="o2"><header class="label"><h2 id="o2">使いみちの選択</h2></header><fieldset><legend class="visually-hidden">使いみち</legend><div class="ways"><label><img class="photo" src="img/forest.svg" alt=""><input type="radio" name="use" checked><span><strong>団体に一任する</strong><br><small>緊急性の高い活動に充てます</small></span></label><label><img class="photo" src="img/planter.svg" alt=""><input type="radio" name="use"><span><strong>植樹</strong><br><small>今年の目標は300本</small></span></label><label><img class="photo" src="img/seminar.svg" alt=""><input type="radio" name="use"><span><strong>子ども森林教室</strong><br><small>月2回</small></span></label><label><img class="photo" src="img/craft-gear.svg" alt=""><input type="radio" name="use"><span><strong>道具の整備</strong><br><small>のこぎり、手袋など</small></span></label></div></fieldset></section>
+<section class="demo" aria-labelledby="o3"><header class="label"><h2 id="o3">目標金額と達成状況</h2></header><div class="panel goal"><img class="photo" src="img/field.svg" alt="木道を整備する予定の湿原"><div><span class="tag tone" style="--h:150">6月10日まで</span><h3 style="margin-top:.5rem;font-size:1.25rem">雨で流された木道を修復する</h3><b>1,245,000円</b><div class="line" role="img" aria-label="目標150万円の83%"><i></i></div><span class="small">目標 1,500,000円の83%</span><div class="facts"><span><strong>214人</strong><br><span class="small">支援者</span></span><span><strong>27日</strong><br><span class="small">残り</span></span><span><strong>目標に届かない場合も</strong><br><span class="small">修復工事は実施します</span></span></div><p class="small" style="margin:0">目標を超えた分は、来年の巡回と整備に充てます。</p></div></div></section>
+<section class="demo" aria-labelledby="o4"><header class="label"><h2 id="o4">返礼品つきのコース</h2></header><ul class="plain grid course"><li class="panel"><img class="photo" src="img/leaflet.svg" alt=""><div><strong style="font-size:1.25rem">1,000円</strong>森だより<span class="small">年2回・メールでお届け<br>数量制限なし</span><button type="button" class="button">選択</button></div></li><li class="panel"><img class="photo" src="img/tote.svg" alt=""><div><strong style="font-size:1.25rem">5,000円</strong>葉柄の布バッグ<span class="small">9月お届け・送料込み<br>残り18</span><button type="button" class="button">選択</button></div></li><li class="panel"><img class="photo" src="img/tent.svg" alt=""><div><strong style="font-size:1.25rem">20,000円</strong>森での1泊体験<span class="small">10月の土日開催・現地集合<br><strong>定員に達しました</strong></span><button type="button" class="button" disabled>選択できません</button></div></li></ul></section>
+<div class="pair">
+<section class="demo" aria-labelledby="o5"><header class="label"><h2 id="o5">お名前の公開・領収書</h2></header><form class="panel fields" id="who" novalidate><fieldset><legend style="margin-bottom:.375rem">支援者一覧への掲載</legend><div class="pills"><label><input type="radio" name="show" value="no" checked>掲載しない</label><label><input type="radio" name="show" value="yes">掲載する</label></div></fieldset><div id="nick-box" hidden><label for="nick">掲載するお名前</label><input id="nick" maxlength="20" autocomplete="nickname"></div><div class="wall" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S3 14 3 8a4.500 4.500 0 019-1 4.500 4.500 0 019 1c0 6-9 12-9 12z"/></svg><span id="wall">匿名の方・3,000円</span></div><label class="row"><input type="checkbox" id="receipt">領収書を希望する</label><div id="receipt-box" class="fields" hidden><div><label for="receipt-name">領収書の宛名（戸籍上の氏名）</label><input id="receipt-name" autocomplete="name"></div><div><label for="receipt-place">送付先の住所</label><input id="receipt-place" autocomplete="street-address"></div></div><button class="button primary" style="justify-self:start">確認へ進む</button></form></section>
+<section class="demo" aria-labelledby="o6"><header class="label"><h2 id="o6">寄附金控除の目安</h2></header><div class="panel"><label for="tax-sum">年間の寄付総額</label><input type="range" id="tax-sum" min="3000" max="100000" step="1000" value="36000" style="width:100%"><div class="tax" aria-hidden="true"><span id="tax-back" style="background:#2f6fa3">控除額の目安</span><span id="tax-own" style="background:#4f625f">実質負担額</span></div><p id="tax-text" role="status"></p><p class="small" style="margin:0">「税額控除」を選んだ場合の所得税の目安で、（寄付額−2,000円）×40%で算出しています。所得やほかの控除によって金額は変わり、上限があります。確定申告と、団体が発行する証明書が必要です。</p></div></section>
+<section class="demo" aria-labelledby="o7"><header class="label"><h2 id="o7">寄付完了のお礼</h2></header><div class="panel" style="text-align:center"><img class="photo" src="img/sunset.svg" alt="夕日に照らされた山並み"><h3 style="margin-top:1rem;font-size:1.375rem">ご寄付ありがとうございます</h3><p style="margin:.5rem auto">3,000円のご寄付を承りました。領収書は、翌年1月末にまとめてお送りします。</p><a class="button" href="#o3">活動報告を見る</a></div></section>
+<section class="demo" aria-labelledby="o8"><header class="label"><h2 id="o8">毎月の寄付の管理</h2></header><div class="panel fields"><div class="row" style="justify-content:space-between"><span><strong>毎月 <span id="month-sum">3,000</span>円</strong><br><span class="small">次回は6月5日・これまでに14回</span></span><span class="tag tone" style="--h:150" id="month-state">継続中</span></div><div><label for="month-new">金額を変更</label><select id="month-new"><option value="3000">3,000円</option><option value="2000">2,000円</option><option value="1000">1,000円</option><option value="500">500円</option></select></div><div class="row"><button type="button" class="button" id="rest">次回の寄付を休む</button><button type="button" class="button" id="stop">毎月の寄付を停止する</button></div><p id="month-text" class="small" role="status" style="margin:0"></p></div></section>
+</div>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const pick = (name) => document.querySelector(`[name="${name}"]:checked`);
+  const number = (text) => Number(text.normalize('NFKC').replace(/[,円\s]/g, ''));
+  const cans = [[10000, 'nursery', '苗木を20本育てる'], [3000, 'planter', '苗木を6本植える'], [1000, 'shears', '作業用手袋を2組そろえる'], [0, 'leaflet', '森だよりをお届けする']];
+  const amount = () => (by('free').value ? number(by('free').value) : +pick('sum').value);
+  function draw() {
+    const sum = amount();
+    const month = pick('often').value === 'month';
+    const bad = !Number.isInteger(sum) || sum < 100 ? '100円以上の金額を入力してください' : sum > 1000000 ? '100万円を超えるご寄付は、お電話で承ります' : '';
+    by('free-error').textContent = bad;
+    by('free').setAttribute('aria-invalid', String(!!bad));
+    if (bad) return;
+    const [, image, text] = cans.find(([from]) => sum >= from);
+    by('can-image').src = `img/${image}.svg`;
+    by('can').innerHTML = `<strong>${sum.toLocaleString()}円で、${text}</strong><br><span class="small">${month ? `年間で${(sum * 12).toLocaleString()}円になります` : '今回限りの寄付です'}</span>`;
+    by('give-go').textContent = `${month ? '毎月' : ''}${sum.toLocaleString()}円を寄付する`;
+  }
+  by('give').addEventListener('input', (event) => { if (event.target.name === 'sum') by('free').value = ''; draw(); });
+  by('give').addEventListener('submit', (event) => { event.preventDefault(); draw(); if (by('free-error').textContent) by('free').focus(); else say('確認画面へ進みます（サンプル）'); });
+  draw();
+  document.querySelector('.course').addEventListener('click', (event) => { const button = event.target.closest('button:not(:disabled)'); if (!button) return; document.querySelectorAll('.course button:not(:disabled)').forEach((one) => { one.textContent = one === button ? '✓ 選択中' : '選択'; }); say('コースを選択しました'); });
+  by('who').addEventListener('input', () => { const open = pick('show').value === 'yes'; by('nick-box').hidden = !open; by('receipt-box').hidden = !by('receipt').checked; by('wall').textContent = `${open && by('nick').value.trim() ? `${by('nick').value.trim()}さん` : '匿名の方'}・3,000円`; });
+  by('who').addEventListener('submit', (event) => { event.preventDefault(); const missing = by('receipt').checked && ['receipt-name', 'receipt-place'].map(by).find((input) => !input.value.trim()); if (missing) missing.focus(); say(missing ? '領収書の宛名と住所を入力してください' : '確認画面へ進みます（サンプル）'); });
+  function tax() { const sum = +by('tax-sum').value; const back = Math.max(0, Math.floor((sum - 2000) * .4)); by('tax-back').style.setProperty('--n', back); by('tax-own').style.setProperty('--n', sum - back); by('tax-sum').setAttribute('aria-valuetext', `${sum.toLocaleString()}円`); by('tax-text').innerHTML = `${sum.toLocaleString()}円のご寄付で、<strong>約${back.toLocaleString()}円</strong>が控除される目安です。`; }
+  by('tax-sum').addEventListener('input', tax);
+  tax();
+  by('month-new').addEventListener('change', () => { by('month-sum').textContent = (+by('month-new').value).toLocaleString(); by('month-text').textContent = `6月5日から、毎月${by('month-sum').textContent}円に変更します（サンプル）`; });
+  by('rest').addEventListener('click', () => { by('month-state').textContent = '6月は休止'; by('month-text').textContent = '次回は7月5日です（サンプル）'; });
+  by('stop').addEventListener('click', () => { by('month-state').textContent = '停止しました'; by('month-text').textContent = '14回にわたるご支援、ありがとうございました。6月以降の引き落としはありません（サンプル）'; });
+</script>
+</body>
+</html>

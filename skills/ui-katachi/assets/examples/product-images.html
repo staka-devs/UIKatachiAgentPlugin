@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ja" data-look="shop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商品画像のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .item { display: grid; grid-template-columns: 4.5rem minmax(0, 1.4fr) minmax(0, 1fr); gap: 1rem 1.25rem; align-items: start; }
+  .thumbs { display: grid; gap: .5rem; }
+  .thumbs button { position: relative; padding: 0; border: 2px solid transparent; border-radius: var(--radius-s); background: none; cursor: pointer; }
+  .thumbs .photo { aspect-ratio: 1; border-radius: var(--radius-s); }
+  .thumbs [aria-current] { border-color: var(--accent); }
+  .thumbs span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: var(--radius-s); background: rgb(0 0 0 / .62); color: #fff; font: 700 .8125rem/1.3 system-ui; }
+  .zoom { position: relative; overflow: hidden; border-radius: var(--radius); cursor: zoom-in; }
+  .zoom .photo { transform-origin: var(--x, 50%) var(--y, 50%); transition: transform .15s; }
+  .zoom.on .photo { transform: scale(2.4); }
+  .count { position: absolute; right: .75rem; bottom: .75rem; padding: .125rem .75rem; border-radius: var(--radius-l); background: rgb(0 0 0 / .7); color: #fff; font-size: .875rem; }
+  .move { display: flex; justify-content: space-between; margin-top: .5rem; }
+  .side h3 { font-size: 1.375rem; }
+  .swatch { width: 1.375rem; height: 1.375rem; border: 1px solid var(--control); border-radius: 50%; background: var(--c); }
+  .long { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.5rem; align-items: start; }
+  .long > div:first-child { display: grid; gap: .75rem; }
+  .stay { position: sticky; top: 1rem; }
+  .wear { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .wear figure, .buyers figure { margin: 0; }
+  .wear figcaption { padding-top: .5rem; }
+  .film { position: relative; }
+  .film button { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; border: 0; border-radius: var(--radius); background: rgb(0 0 0 / .18); cursor: pointer; }
+  .film button svg { width: 4rem; height: 4rem; padding: 1rem; border-radius: 50%; background: #fff; color: #17211f; }
+  .film .count { pointer-events: none; }
+  .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+  .buyers { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; }
+  .buyers .photo { aspect-ratio: 1; }
+  .buyers .row { gap: .5rem; margin-top: .5rem; flex-wrap: nowrap; }
+  dialog { width: min(60rem, 94vw); max-width: none; padding: 1rem; border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); }
+  dialog::backdrop { background: rgb(0 0 0 / .7); }
+  @media (max-width: 40rem) { .item { grid-template-columns: 1fr; } .thumbs { grid-template-columns: repeat(5, 1fr); order: 1; } .side { order: 2; } .long { grid-template-columns: 1fr; } .stay { position: static; } .buyers { grid-template-columns: 1fr 1fr; } .strip { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>商品画像</h1>
+<p class="muted">架空の「帆布エプロン」です。</p>
+<section class="demo" aria-labelledby="g1"><header class="label"><h2 id="g1">サムネイル・ホバー拡大・カラー連動</h2></header><div class="item"><div class="thumbs" id="thumbs"></div><div><div class="zoom" id="zoom"><img class="photo" id="shot" src="img/apron.svg" alt=""><span class="count" id="count" role="status"></span></div><div class="move"><button type="button" class="button" id="prev" aria-label="前の写真">←</button><button type="button" class="button" id="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM16 16l5 5"/></svg>拡大表示</button><button type="button" class="button" id="next" aria-label="次の写真">→</button></div></div><div class="side"><h3>帆布エプロン</h3><p><span class="stars" style="--score:4.6" aria-hidden="true"></span> 4.6<br><strong>6,800円</strong>（税込）</p><fieldset><legend>カラー: <span id="color">青緑</span></legend><div class="pills" id="colors" style="margin-top:.5rem"><label><input type="radio" name="color" value="0" data-name="青緑" checked><span class="swatch" style="--c:#3f7f8c" aria-hidden="true"></span>青緑</label><label><input type="radio" name="color" value="200" data-name="テラコッタ"><span class="swatch" style="--c:#a05f3f" aria-hidden="true"></span>テラコッタ</label><label><input type="radio" name="color" value="90" data-name="藤色"><span class="swatch" style="--c:#8060a0" aria-hidden="true"></span>藤色</label></div></fieldset><p class="small" style="margin-top:1rem">綿100%。前ポケットは2つに分かれ、ペン差しも付いています。</p></div></div><dialog id="large" aria-label="拡大画像"><img class="photo" id="large-photo" src="img/apron.svg" alt=""><button type="button" class="button" id="large-close" style="margin-top:.75rem">閉じる</button></dialog></section>
+<section class="demo" aria-labelledby="g2"><header class="label"><h2 id="g2">縦並びの画像</h2></header><div class="long"><div><img class="photo" src="img/apron.svg" alt="広げたエプロンの正面"><img class="photo" src="img/apron-detail.svg" alt="ポケットの縫製と金具"></div><div class="panel stay"><h3>帆布エプロン</h3><p>6,800円（税込）</p><button type="button" class="button primary" style="width:100%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/></svg>カートに入れる</button></div></div></section>
+<section class="demo" aria-labelledby="g3"><header class="label"><h2 id="g3">着用画像とサイズ</h2></header><div class="wear"><figure><img class="photo" src="img/apron-wear-1.svg" alt="ひざ上丈でエプロンを着用したモデル"><figcaption><strong>身長158cm・Mサイズ</strong><br><span class="small">着丈はひざの少し上。ひもは前で結べます</span></figcaption></figure><figure><img class="photo" src="img/apron-wear-2.svg" alt="ももの中ほどの丈でエプロンを着用したモデル"><figcaption><strong>身長176cm・Mサイズ</strong><br><span class="small">着丈はももの中ほど。ひざまで覆いたい方はLサイズを</span></figcaption></figure></div></section>
+<section class="demo" aria-labelledby="g4"><header class="label"><h2 id="g4">動画を含む画像一覧</h2></header><div class="strip"><img class="photo" src="img/apron.svg" alt="エプロンの正面"><div class="film" id="film"><img class="photo" src="img/kitchen.svg" alt="キッチンでの着用例"><button type="button" id="play" aria-label="着用動画を再生（32秒）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button><span class="count" id="film-text">動画 0:32</span></div><img class="photo" src="img/apron-detail.svg" alt="ポケットの縫製"></div></section>
+<section class="demo" aria-labelledby="g5"><header class="label"><h2 id="g5">購入者の投稿写真</h2></header><div class="buyers"><figure><img class="photo" src="img/garden.svg" alt="庭で着用したエプロン"><figcaption><span class="row"><img class="avatar" src="img/person-1.svg" alt="" style="--size:2rem"><span class="small"><span class="stars" style="--score:5" aria-hidden="true"></span><br>庭仕事用に。M・青緑</span></span></figcaption></figure><figure><img class="photo" src="img/workshop.svg" alt="工房で着用したエプロン"><figcaption><span class="row"><img class="avatar" src="img/person-6.svg" alt="" style="--size:2rem"><span class="small"><span class="stars" style="--score:4" aria-hidden="true"></span><br>木工用に。L・テラコッタ</span></span></figcaption></figure><figure><img class="photo" src="img/dye.svg" alt="洗濯後に干したエプロン"><figcaption><span class="row"><img class="avatar" src="img/person-5.svg" alt="" style="--size:2rem"><span class="small"><span class="stars" style="--score:5" aria-hidden="true"></span><br>洗っても縮みません</span></span></figcaption></figure><figure><img class="photo" src="img/market.svg" alt="市場での着用例"><figcaption><span class="row"><img class="avatar" src="img/person-4.svg" alt="" style="--size:2rem"><span class="small"><span class="stars" style="--score:3" aria-hidden="true"></span><br>生地はやや硬めです</span></span></figcaption></figure></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const photos = [['apron', '広げたエプロンの正面'], ['apron-detail', 'ポケットの縫製と金具'], ['apron-wear-1', '身長158cmのモデル着用'], ['apron-wear-2', '身長176cmのモデル着用'], ['kitchen', 'キッチンでの使用例'], ['workshop', '工房での使用例'], ['parcel', 'お届け時の箱']];
+  let at = 0;
+  let hue = 0;
+  by('thumbs').innerHTML = photos.slice(0, 5).map(([image], index) => `<button type="button"><img class="photo" src="img/${image}.svg" alt="">${index === 4 ? `<span aria-hidden="true">ほか${photos.length - 4}枚</span>` : ''}</button>`).join('');
+  const thumbs = [...by('thumbs').children];
+  function show(index) {
+    at = (index + photos.length) % photos.length;
+    const [image, alt] = photos[at];
+    const text = `${document.querySelector('[name=color]:checked').dataset.name}・${alt}`;
+    for (const node of [by('shot'), by('large-photo')]) { node.src = `img/${image}.svg`; node.alt = text; node.style.filter = image.startsWith('apron') ? `hue-rotate(${hue}deg)` : ''; }
+    by('count').textContent = `${at + 1} / ${photos.length}`;
+    thumbs.forEach((thumb, i) => {
+      thumb.firstChild.style.filter = photos[i][0].startsWith('apron') ? `hue-rotate(${hue}deg)` : '';
+      thumb.setAttribute('aria-label', i === 4 ? `ほか${photos.length - 4}枚の写真を見る` : photos[i][1]);
+      if (i === Math.min(at, 4)) thumb.setAttribute('aria-current', 'true'); else thumb.removeAttribute('aria-current');
+    });
+  }
+  thumbs.forEach((thumb, index) => thumb.addEventListener('click', () => show(index)));
+  by('prev').addEventListener('click', () => show(at - 1));
+  by('next').addEventListener('click', () => show(at + 1));
+  by('colors').addEventListener('change', (event) => { hue = event.target.value; by('color').textContent = event.target.dataset.name; show(at); }); // 同じ向きのまま、色だけ替える
+  by('zoom').addEventListener('pointermove', (event) => { if (event.pointerType !== 'mouse') return; const box = by('zoom').getBoundingClientRect(); by('zoom').classList.add('on'); by('zoom').style.setProperty('--x', `${(event.clientX - box.left) / box.width * 100}%`); by('zoom').style.setProperty('--y', `${(event.clientY - box.top) / box.height * 100}%`); });
+  by('zoom').addEventListener('pointerleave', () => by('zoom').classList.remove('on'));
+  for (const id of ['big', 'zoom']) by(id).addEventListener('click', () => by('large').showModal());
+  by('large-close').addEventListener('click', () => by('large').close());
+  by('large').addEventListener('click', (event) => { if (event.target === by('large')) by('large').close(); });
+  by('play').addEventListener('click', () => { by('play').remove(); by('film-text').textContent = '再生中（サンプル）'; });
+  show(0);
+</script>
+</body>
+</html>

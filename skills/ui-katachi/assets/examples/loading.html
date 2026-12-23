@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>読み込み中のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .bone { border-radius: var(--radius-s); background: linear-gradient(100deg, var(--line) 40%, var(--bg) 50%, var(--line) 60%) 0 / 300% 100%; animation: shine 1.4s linear infinite; }
+  .bone.photo { border-radius: var(--radius); }
+  .bone.line { height: 1rem; margin-top: .625rem; }
+  @keyframes shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+  .goods { --min: 11rem; }
+  .goods li { min-height: 14.5rem; }
+  .head { justify-content: space-between; margin-bottom: .75rem; }
+  .item { display: grid; grid-template-columns: 14rem 1fr; gap: 1.5rem; align-items: center; }
+  .item dl { display: grid; grid-template-columns: 5rem 1fr; gap: .5rem 1rem; align-items: center; min-height: 7.5rem; margin: .75rem 0; }
+  .item dd { margin: 0; }
+  .item .bone { display: inline-block; width: 9rem; height: 1rem; }
+  .spin { width: 1.25rem; height: 1.25rem; flex: none; border: 3px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; border-radius: 50%; animation: turn .8s linear infinite; }
+  .spin.big { width: 3rem; height: 3rem; border-width: 5px; color: var(--accent); }
+  @keyframes turn { to { rotate: 1turn; } }
+  .result { position: relative; min-height: 9.5rem; }
+  .result .cover { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .5rem; border-radius: var(--radius); background: color-mix(in srgb, var(--surface) 86%, transparent); font-weight: 600; }
+  .strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-top: .75rem; }
+  .job { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1.25rem; align-items: center; }
+  progress { appearance: none; display: block; width: 100%; height: .75rem; border: 0; border-radius: var(--radius-l); overflow: hidden; background: var(--line); }
+  progress::-webkit-progress-bar { background: var(--line); }
+  progress::-webkit-progress-value { background: var(--accent); transition: width .2s; }
+  progress::-moz-progress-bar { background: var(--accent); }
+  .thin { position: absolute; z-index: 2; inset: 0 auto auto 0; width: var(--w, 0); height: .25rem; background: #d23c30; transition: width .3s; }
+  .site nav { display: flex; gap: .25rem; padding: .5rem 1rem; border-bottom: 1px solid var(--line); background: var(--surface); }
+  .site nav a { display: flex; align-items: center; min-height: 2.75rem; padding-inline: .75rem; border-radius: var(--radius-s); text-decoration: none; }
+  .site nav [aria-current] { background: var(--accent-soft); font-weight: 700; }
+  .site .in { display: grid; grid-template-columns: 14rem 1fr; gap: 1.25rem; align-items: center; padding: 1.25rem; }
+  .whole .fill { padding: 1.25rem; }
+  .whole .cover { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: .75rem; padding: 1.5rem; background: var(--surface); text-align: center; }
+  .whole .cover img { width: 9rem; border-radius: 50%; aspect-ratio: 1; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .stages li { display: grid; grid-template-columns: 2rem 1fr; gap: .75rem; align-items: center; min-height: 3.25rem; color: var(--muted); }
+  .stages .mark { display: grid; place-items: center; width: 2rem; height: 2rem; border: 2px solid var(--control); border-radius: 50%; font-weight: 700; }
+  .stages .now { color: var(--text); font-weight: 700; }
+  .stages .now .mark { border: 0; }
+  .stages .now .mark::before { content: ""; width: 2rem; height: 2rem; border: 4px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: turn .8s linear infinite; }
+  .stages .ok { color: var(--text); }
+  .stages .ok .mark { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  @media (max-width: 40rem) { .item, .site .in { grid-template-columns: 1fr; } .strip { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>読み込み中</h1>
+<p class="muted">待ち時間はサンプルです。ボタンを押すと、もう一度再生できます。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="d1"><header class="label"><h2 id="d1">スケルトン表示</h2></header><div class="row head"><strong>新着の食器</strong><button type="button" class="button" id="bones-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg>読み込む</button></div><ul class="plain grid goods" id="bones" aria-busy="true"></ul></section>
+<section class="demo" aria-labelledby="d2"><header class="label"><h2 id="d2">一部だけの読み込み</h2></header><div class="panel item"><img class="photo" src="img/mug.svg" alt="赤土の湯のみ"><div><h3>赤土の湯のみ</h3><span class="stars" style="--score:4.6" aria-hidden="true"></span> 4.6<dl id="parts" aria-busy="true"><dt>価格</dt><dd>1,800円</dd><dt>在庫</dt><dd id="stock"></dd><dt>お届け日</dt><dd id="arrive"></dd></dl><button type="button" class="button" id="parts-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg>在庫を確認</button></div></div></section>
+<div class="pair">
+<section class="demo" aria-labelledby="d3"><header class="label"><h2 id="d3">スピナー</h2></header><div class="panel"><div class="pills" id="filters" role="group" aria-label="カテゴリー"><button type="button" class="button" aria-pressed="true">すべて</button><button type="button" class="button" aria-pressed="false">食器</button><button type="button" class="button" aria-pressed="false">園芸</button></div><div class="result" id="result"><div class="strip" id="strip"></div><div class="cover" id="cover"><span class="spin big"></span>検索中です</div></div></div></section>
+<section class="demo" aria-labelledby="d4"><header class="label"><h2 id="d4">進捗バー</h2></header><div class="panel job"><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5M16 9h.5"/></svg><div><strong id="job-title">48枚の写真を圧縮しています</strong><progress id="job" max="48" value="18" aria-labelledby="job-title" style="margin-block:.625rem"></progress><span class="small" id="job-text">18 / 48枚・残り約20秒</span><div class="row" style="margin-top:.75rem"><button type="button" class="button" id="job-go">再開</button><button type="button" class="button text" id="job-stop">中止</button></div></div></div></section>
+</div>
+<section class="demo" aria-labelledby="d5"><header class="label"><h2 id="d5">画面上端のバー</h2></header><div class="browser site"><div class="thin" id="thin" style="--w:65%"></div><nav aria-label="メニューのサンプル" id="menu"><a href="#d5" data-to="lake|湖の歩き方|全長7kmのコースを、約2時間で歩きます。" aria-current="page">散策</a><a href="#d5" data-to="dinner|湖畔の夕食|川魚と、畑の野菜をご用意します。">食事</a><a href="#d5" data-to="washitsu|和室|湖を望む7室をご用意しています。">宿泊</a></nav><div class="in" id="site"><img class="photo" src="img/lake.svg" alt=""><div><h3>湖の歩き方</h3><p>全長7kmのコースを、約2時間で歩きます。</p></div></div></div></section>
+<div class="pair">
+<section class="demo" aria-labelledby="d6"><header class="label"><h2 id="d6">全画面表示</h2></header><div class="device whole" style="--tall:27rem"><div class="fill" id="pay" inert><h3>お支払いの確認</h3><img class="photo" src="img/plate.svg" alt=""><p style="margin-top:.75rem">藍色の大皿<br><strong>4,860円</strong>（送料込み）</p><button type="button" class="button primary" id="pay-go" style="width:100%">支払う</button><p id="pay-status" role="status" class="small" style="margin-top:.75rem"></p></div><div class="cover" id="paying"><img src="img/plate.svg" alt=""><span class="spin big"></span><strong>お支払いを処理しています</strong><span class="small">10秒ほどかかります。画面を閉じても、結果はメールでお知らせします。</span><button type="button" class="button text" id="pay-back">サンプルを最初に戻す</button></div></div></section>
+<section class="demo" aria-labelledby="d7"><header class="label"><h2 id="d7">段階の表示</h2></header><div class="panel"><strong>見積もりを作成しています</strong><ol class="plain stages" id="stages"><li><span class="mark"></span>部屋の寸法を読み取り</li><li><span class="mark"></span>材料費を調査</li><li><span class="mark"></span>工期を算出</li><li><span class="mark"></span>書類を作成</li></ol><p id="stages-text" class="small" style="margin:.5rem 0"></p><button type="button" class="button" id="stages-go">次の段階へ進める</button></div></section>
+</div>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const wait = (time) => new Promise((done) => setTimeout(done, time));
+  const say = (text) => { by('status').textContent = text; };
+  const photo = (name) => `<img class="photo" src="img/${name}.svg" alt="">`;
+  const goods = [['mug', '赤土の湯のみ', '1,800円', 4.6], ['plate', '藍色の大皿', '4,200円', 4.8], ['pot', '素焼きの鉢', '900円', 4.1], ['planter', '寄せ植えセット', '3,200円', 3.9]];
+
+  function bones() { by('bones').setAttribute('aria-busy', 'true'); by('bones').innerHTML = goods.map(() => '<li aria-hidden="true"><div class="bone photo"></div><div class="bone line"></div><div class="bone line" style="width:45%"></div><div class="bone line" style="width:70%"></div></li>').join(''); }
+  by('bones-go').addEventListener('click', async (event) => {
+    event.currentTarget.disabled = true;
+    bones();
+    say('食器を読み込んでいます');
+    await wait(1200);
+    by('bones').innerHTML = goods.map(([image, name, price, score]) => `<li>${photo(image)}<strong>${name}</strong><br>${price}<br><span class="stars" style="--score:${score}" aria-hidden="true"></span> ${score}</li>`).join('');
+    by('bones').setAttribute('aria-busy', 'false');
+    by('bones-go').disabled = false;
+    by('bones-go').focus();
+    say('食器を4件表示しました');
+  });
+  bones();
+
+  const bone = '<span class="bone" aria-hidden="true"></span><span class="visually-hidden">確認しています</span>';
+  by('stock').innerHTML = by('arrive').innerHTML = bone;
+  by('parts-go').addEventListener('click', async () => {
+    by('parts-go').disabled = true;
+    by('stock').innerHTML = by('arrive').innerHTML = bone;
+    by('parts').setAttribute('aria-busy', 'true');
+    await wait(700);
+    by('stock').innerHTML = '<strong>残り3個</strong>';
+    await wait(700);
+    by('arrive').textContent = '5月15日（金）';
+    by('parts').setAttribute('aria-busy', 'false');
+    by('parts-go').disabled = false;
+    by('parts-go').focus();
+    say('在庫は残り3個、5月15日にお届けします');
+  });
+
+  const sets = { すべて: ['mug', 'olive', 'chair', 'fabric'], 食器: ['mug', 'plate', 'pot', 'planter'], 園芸: ['shears', 'olive', 'planter', 'rain-barrel'] };
+  let last = 0;
+  by('strip').innerHTML = sets['すべて'].map(photo).join('');
+  by('filters').addEventListener('click', async (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const turn = last += 1;
+    [...by('filters').children].forEach((one) => one.setAttribute('aria-pressed', String(one === button)));
+    by('cover').hidden = false;
+    say('検索中です');
+    await wait(900);
+    if (turn !== last) return; // 後から押した方の結果だけを出す
+    by('strip').innerHTML = sets[button.textContent].map(photo).join('');
+    by('cover').hidden = true;
+    say(`${button.textContent}は4件です`);
+  });
+
+  let timer;
+  function job(value) {
+    by('job').value = value;
+    const done = value >= 48;
+    by('job-title').textContent = done ? '48枚の圧縮が完了しました' : '48枚の写真を圧縮しています';
+    by('job-text').textContent = done ? '合計サイズが212MBから38MBになりました' : `${value} / 48枚・残り約${Math.ceil((48 - value) * .65)}秒`;
+    if (done) { clearInterval(timer); timer = 0; by('job-go').textContent = 'もう一度見る'; say('48枚の圧縮が完了しました'); }
+  }
+  by('job-go').addEventListener('click', () => {
+    if (timer) { clearInterval(timer); timer = 0; by('job-go').textContent = '再開'; return; }
+    if (by('job').value >= 48) job(0);
+    by('job-go').textContent = '一時停止';
+    timer = setInterval(() => job(by('job').value + 1), 60);
+  });
+  by('job-stop').addEventListener('click', () => { clearInterval(timer); timer = 0; job(0); by('job-text').textContent = '中止しました。元の写真は変更されていません'; by('job-go').textContent = '最初から'; say('写真の圧縮を中止しました'); });
+
+  let page = 0;
+  by('menu').addEventListener('click', async (event) => {
+    const link = event.target.closest('a');
+    if (!link) return;
+    event.preventDefault();
+    const turn = page += 1;
+    const [image, title, text] = link.dataset.to.split('|');
+    const thin = by('thin').style;
+    thin.setProperty('--w', '15%');
+    say(`${title}を読み込んでいます`);
+    await wait(350);
+    if (turn === page) thin.setProperty('--w', '70%');
+    await wait(600);
+    if (turn !== page) return;
+    thin.setProperty('--w', '100%');
+    [...by('menu').children].forEach((one) => (one === link ? one.setAttribute('aria-current', 'page') : one.removeAttribute('aria-current')));
+    by('site').innerHTML = `${photo(image)}<div><h3>${title}</h3><p>${text}</p></div>`;
+    say(`${title}を表示しました`);
+    await wait(400);
+    if (turn === page) thin.setProperty('--w', '0');
+  });
+
+  const paying = (on) => { by('paying').hidden = !on; by('pay').inert = on; };
+  by('pay-back').addEventListener('click', () => { paying(false); by('pay-status').textContent = ''; by('pay-go').focus(); });
+  by('pay-go').addEventListener('click', async () => { paying(true); by('pay-back').hidden = true; say('お支払いを処理しています'); await wait(1600); paying(false); by('pay-back').hidden = false; by('pay-status').textContent = 'お支払いが完了しました（サンプル）'; by('pay-go').focus(); });
+
+  let stage = 1;
+  function stages() {
+    const items = [...by('stages').children];
+    items.forEach((item, index) => { item.className = index < stage ? 'ok' : index === stage ? 'now' : ''; item.firstElementChild.textContent = index < stage ? '✓' : index === stage ? '' : index + 1; item.toggleAttribute('aria-current', index === stage); if (index === stage) item.setAttribute('aria-current', 'step'); });
+    by('stages-text').textContent = stage < items.length ? `4段階中${stage + 1}段階目。全体で約1分かかります` : '見積もりが完成しました。合計 184,000円';
+    by('stages-go').textContent = stage < items.length ? '次の段階へ進める' : '最初から見る';
+  }
+  by('stages-go').addEventListener('click', () => { stage = stage < 4 ? stage + 1 : 0; stages(); say(by('stages-text').textContent); });
+  stages();
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja" data-look="inn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お知らせ一覧のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .lines li { display: grid; grid-template-columns: 7.5rem 5.5rem 1fr; gap: .25rem 1rem; padding: .875rem 0; border-bottom: 1px solid var(--line); }
+  .lines .tag { justify-self: start; align-self: start; }
+  .pinned { background: var(--danger-soft); }
+  .thumb li { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .thumb p { margin: 0; }
+  .filters { margin-block: 1rem; }
+  .filters [aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .services { width: 100%; border-collapse: collapse; margin-block: 1rem; }
+  .services th, .services td { padding: .75rem .5rem; border-bottom: 1px solid var(--line); text-align: left; }
+  .log { padding-left: 1.25rem; border-left: 2px solid var(--control); } .log + h3 { margin-top: 1.5rem; }
+  .log li + li { margin-top: 1rem; }
+  @media (max-width: 40rem) { .lines li { grid-template-columns: auto 1fr; } .lines a { grid-column: 1 / -1; } .thumb li { grid-template-columns: 5rem 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>お知らせ一覧</h1>
+  <p class="muted">架空の市民プールのお知らせです。</p>
+  <section class="demo" aria-labelledby="n1"><header class="label"><h2 id="n1">重要なお知らせの固定・カテゴリーと年での絞り込み</h2></header>
+    <div class="panel pinned" id="pin"><p class="small" style="margin:0"><strong>重要</strong>・掲載期間 <time id="until"></time> まで</p><a href="#main">設備点検のため、温水プールを臨時休業しています</a></div>
+    <div class="row filters"><div role="group" aria-label="カテゴリー" class="row"><button type="button" class="button" data-kind="" aria-pressed="true">すべて</button><button type="button" class="button" data-kind="休館" aria-pressed="false">休館</button><button type="button" class="button" data-kind="教室" aria-pressed="false">教室</button></div><div class="row"><label for="year">年</label><select id="year" style="width:auto"><option>2026</option><option>2025</option></select></div></div>
+    <p id="count" role="status"></p>
+    <ul class="plain lines" id="list">
+      <li data-kind="教室"><time datetime="2026-04-10">2026年4月10日</time><span class="tag">教室</span><a href="#main">5月の水中ウォーキング教室の受付を開始しました</a></li>
+      <li data-kind="休館"><time datetime="2026-04-03">2026年4月3日</time><span class="tag">休館</span><a href="#main">4月29日（祝日）は17時に閉館します</a></li>
+      <li data-kind="教室"><time datetime="2025-12-12">2025年12月12日</time><span class="tag">教室</span><a href="#main">冬の親子水泳教室の時間割（PDF、320KB）</a></li>
+      <li data-kind="休館"><time datetime="2025-12-01">2025年12月1日</time><span class="tag">休館</span><a href="#main">年末年始の休館について</a></li>
+    </ul></section>
+  <section class="demo" aria-labelledby="n2"><header class="label"><h2 id="n2">画像つきリスト</h2></header>
+    <ul class="plain thumb"><li><img class="photo" src="img/pool.svg" alt=""><div><time class="small muted" datetime="2026-04-10">2026年4月10日</time><h3><a href="#main">夏季監視員の募集について</a></h3><p>研修は6月に始まります。泳力の基準と勤務日程を掲載しました。</p></div></li><li><img class="photo" src="img/swimwear.svg" alt=""><div><time class="small muted" datetime="2026-03-30">2026年3月30日</time><h3><a href="#main">売店の取り扱い商品を追加しました</a></h3><p>水泳帽と防水バッグを、受付でもお求めいただけるようになりました。</p></div></li></ul></section>
+  <section class="demo" aria-labelledby="n3"><header class="label"><h2 id="n3">画像つきカード</h2></header><ul class="plain grid"><li class="panel"><img class="photo" src="img/pool.svg" alt=""><time class="small muted" datetime="2026-04-05">2026年4月5日</time><h3><a href="#main">屋外プールの塗装工事が完了しました</a></h3></li><li class="panel"><img class="photo" src="img/exhibition.svg" alt=""><time class="small muted" datetime="2026-03-20">2026年3月20日</time><h3><a href="#main">水辺の写真展を開催します</a></h3></li></ul></section>
+  <section class="demo" aria-labelledby="n4"><header class="label"><h2 id="n4">障害・保守の情報</h2></header>
+    <div class="panel"><h3>一部の機能に障害が発生しています</h3><p class="small muted" style="margin:0">最終更新: 2026年4月10日 14:20（日本時間）</p>
+      <table class="services"><caption class="visually-hidden">機能別の稼働状況</caption><thead><tr><th scope="col">機能</th><th scope="col">稼働状況</th></tr></thead><tbody><tr><th scope="row">教室予約</th><td>▲ 一部障害</td></tr><tr><th scope="row">デジタル会員証</th><td>● 正常</td></tr><tr><th scope="row">オンライン決済</th><td>● 正常</td></tr></tbody></table>
+      <h3>予約が完了しない場合がある障害</h3><ol class="plain log" reversed><li><strong>復旧状況を確認中</strong>・<time datetime="2026-04-10T14:20+09:00">14:20</time><br>原因を解消し、予約が正常に完了することを確認しています。</li><li><strong>原因を調査中</strong>・<time datetime="2026-04-10T13:45+09:00">13:45</time><br>予約の約3割でエラーが発生しています。お電話での予約は通常どおり承ります。</li></ol>
+      <h3>メンテナンスの予定</h3><p style="margin:0">4月18日 1:00〜3:00は、予約と決済をご利用いただけません。</p></div></section>
+</main>
+<script>
+  // 掲載期限はサンプル用に3日後とする
+  const until = new Date(Date.now() + 3 * 86400000);
+  document.getElementById('until').textContent = until.toLocaleDateString('ja-JP', { month: 'long', day: 'numeric' });
+  document.getElementById('until').dateTime = until.toLocaleDateString('sv-SE');
+  document.getElementById('pin').hidden = until < new Date();
+
+  const kinds = [...document.querySelectorAll('[data-kind]:is(button)')];
+  const rows = [...document.querySelectorAll('#list li')];
+  const year = document.getElementById('year');
+  let kind = '';
+  function filter() {
+    rows.forEach((row) => { row.hidden = (kind && row.dataset.kind !== kind) || !row.querySelector('time').dateTime.startsWith(year.value); });
+    document.getElementById('count').textContent = `${year.value}年のお知らせ ${rows.filter((row) => !row.hidden).length}件`;
+  }
+  kinds.forEach((button) => button.addEventListener('click', () => {
+    kind = button.dataset.kind;
+    kinds.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+    filter();
+  }));
+  year.addEventListener('change', filter);
+  filter();
+</script>
+</body>
+</html>

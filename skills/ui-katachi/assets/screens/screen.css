@@ -1,0 +1,28 @@
+/* 業務画面のサンプル共通。色と部品は ../examples/base.css を使い、ここでは画面の枠と密度だけを決める */
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; padding: .5rem 1.25rem; background: var(--deep); color: #fff; }
+.top a { color: inherit; }
+.top strong { font-size: 1rem; }
+.top nav { display: flex; flex-wrap: wrap; flex: 1; }
+.top nav a { padding: .5rem .875rem; text-decoration: none; }
+.top nav a:hover { text-decoration: underline; }
+.top nav [aria-current] { background: #ffffff26; font-weight: 700; }
+.top :focus-visible { outline-color: #fff; outline-offset: -3px; }
+.top .avatar { --size: 1.75rem; }
+html { scroll-padding-bottom: 7rem; } /* 下に固定した保存欄で、入力中の欄を隠さない */
+main { max-width: 90rem; padding: 1.25rem 1.25rem 5rem; }
+h1 { font-size: 1.375rem; margin: 0; }
+h2 { font-size: 1rem; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: 1rem; }
+.button, .pills label { min-height: 2.25rem; padding: .25rem .875rem; }
+.button.icon { width: 2.25rem; padding: 0; }
+input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea { min-height: 2.25rem; padding: .25rem .625rem; }
+.n { text-align: end; font-variant-numeric: tabular-nums; }
+.hint { margin: .25rem 0 0; color: var(--muted); font-size: .8125rem; }
+.note { max-width: none; margin-top: 3rem; color: var(--muted); font-size: .8125rem; }
+.state { display: inline-block; padding: 0 .5rem; border-radius: var(--radius-s); font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+@media (max-width: 40rem) { .save { padding: .5rem .75rem !important; } .save .row { flex-wrap: nowrap; gap: .5rem; } .save .button { padding-inline: .625rem; } .top { justify-content: space-between; } .top nav { flex: 1 0 100%; order: 1; margin-inline: -.875rem; } }
+dialog { width: min(34rem, calc(100% - 2rem)); padding: 1.25rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog h2 { margin-bottom: .5rem; font-size: 1.125rem; }
+/* 指で使う端末では、詰めた配置をやめて押しやすい大きさへ戻す */
+@media (pointer: coarse) { .button, .pills label, input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea { min-height: 2.75rem; } }

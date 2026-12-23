@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja" data-look="public">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>言語切り替えのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .languages { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+  .languages a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 .75rem; }
+  .languages [aria-current] { font-weight: 700; color: inherit; text-decoration: none; box-shadow: inset 0 -2px var(--accent); }
+  .notice { }
+  .x-open { position: relative; width: fit-content; }
+  .x-open ul { position: absolute; z-index: 1; margin: .25rem 0 0; padding: .5rem; list-style: none; min-width: 12rem; background: var(--surface); border: 1px solid var(--control); border-radius: var(--radius); }
+  .x-open a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 .75rem; color: inherit; }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>言語切り替え</h1>
+  <p class="muted">言語名は国旗を使わず、その言語の表記で示します。</p>
+  <section class="demo" aria-labelledby="links-title"><header class="label"><h2 id="links-title">リンクの一覧</h2></header>
+    <nav aria-label="言語 / Language">
+      <ul class="languages">
+        <li><a href="#main" lang="ja" hreflang="ja" aria-current="true">日本語</a></li>
+        <li><a href="#missing" lang="en" hreflang="en">English</a></li>
+        <li><a href="#missing" lang="ko" hreflang="ko">한국어</a></li>
+      </ul>
+    </nav>
+  </section>
+  <section class="demo" id="missing" aria-labelledby="missing-title"><header class="label"><h2 id="missing-title">未翻訳ページの案内</h2><p class="muted">選択した言語で状況を伝え、次の行き先を選べるようにします。</p></header>
+    <div class="panel notice" lang="en">
+      <h3>This article is available only in Japanese</h3>
+      <p>You can continue reading in Japanese or go to the English home page.</p>
+      <div class="row"><a class="button primary" href="#main">Go to the English home page</a><a class="button" href="#main">Continue in Japanese</a></div>
+    </div>
+  </section>
+  <section class="demo" aria-labelledby="easy-title"><header class="label"><h2 id="easy-title">やさしい日本語</h2><p class="muted">短い文に分け、難しい言葉を言い換えます。</p></header>
+    <button type="button" class="button" id="easy" aria-pressed="false">やさしい日本語</button>
+    <div class="panel" id="text" aria-live="polite" style="margin-top: 1rem"></div>
+  </section>
+  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">ドロップダウンで選択</h2></header><div class="x-open"><button type="button" class="button" id="x-lang" aria-expanded="false" aria-controls="x-list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg>日本語 / <span lang="en">Language</span></button><ul id="x-list" hidden><li><a href="#x1" lang="ja" hreflang="ja" aria-current="true">日本語</a></li><li><a href="#missing" lang="en" hreflang="en">English</a></li><li><a href="#missing" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="#missing" lang="pt-BR" hreflang="pt-BR">Português</a></li></ul></div></section>
+  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">言語の提案</h2></header><div class="panel notice" id="x-suggest" lang="en"><p>You can read this page in English, too.</p><div class="row"><a class="button primary" href="#missing">Read in English</a><button type="button" class="button" id="x-stay" lang="ja">日本語のまま表示</button></div></div><p id="x-status" role="status"></p></section>
+  <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">自動翻訳</h2></header><div class="panel" lang="en"><p><span class="tag">Machine translation</span> This page was translated automatically. Dates and fees may be wrong.</p><a href="#main">Check the original Japanese page</a></div></section>
+</main>
+<script>
+  const easy = document.getElementById('easy');
+  const texts = {
+    false: '<p>転入された方は、転入日から14日以内に窓口で届け出てください。</p>',
+    true: '<p>この<ruby>町<rt>まち</rt></ruby>に<ruby>引<rt>ひ</rt></ruby>っこしてきた<ruby>人<rt>ひと</rt></ruby>へ。</p><p>14<ruby>日<rt>か</rt></ruby>より<ruby>前<rt>まえ</rt></ruby>に、<ruby>役所<rt>やくしょ</rt></ruby>に<ruby>来<rt>き</rt></ruby>てください。</p>',
+  };
+  const render = () => { document.getElementById('text').innerHTML = texts[easy.getAttribute('aria-pressed')]; };
+  easy.addEventListener('click', () => { easy.setAttribute('aria-pressed', String(easy.getAttribute('aria-pressed') !== 'true')); render(); });
+  render();
+  {
+    const button = document.getElementById('x-lang');
+    const list = document.getElementById('x-list');
+    const set = (open) => { list.hidden = !open; button.setAttribute('aria-expanded', String(open)); };
+    button.addEventListener('click', () => set(list.hidden));
+    button.parentElement.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !list.hidden) { set(false); button.focus(); } });
+    document.getElementById('x-stay').addEventListener('click', () => { document.getElementById('x-suggest').hidden = true; document.getElementById('x-status').textContent = '次回以降、この提案は表示されません（サンプル）'; });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja" data-look="inn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>企業理念・価値観のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .words { font-size: clamp(1.75rem, 5vw, 3rem); font-weight: 700; line-height: 1.5; word-break: auto-phrase; }
+  .one { padding: 3rem 0; }
+  .one p { margin: 0 0 1rem; }
+  .layer { display: grid; grid-template-columns: 10rem 1fr; gap: 1.5rem; padding: 2rem 0; border-bottom: 1px solid var(--line); }
+  .layer p { margin: .5rem 0 0; }
+  .layer .state { font-size: 1.5rem; font-weight: 700; margin: 0; line-height: 1.5; }
+  .count { counter-reset: n; }
+  .count li { counter-increment: n; display: grid; grid-template-columns: 2.5rem 1fr; padding: .875rem 0; border-top: 1px solid var(--line); }
+  .count li::before { content: counter(n); font-weight: 700; color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 1rem .5rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .figure { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
+  .band { position: relative; display: grid; margin-bottom: .75rem; }
+  .band > * { grid-area: 1 / 1; }
+  .band .photo { height: 100%; min-height: 11rem; aspect-ratio: auto; }
+  .band div { align-self: end; width: fit-content; max-width: 90%; margin: 0 0 1.25rem; padding: .875rem 1.25rem; background: rgb(0 0 0 / .8); color: #fff; }
+  .band p { margin: 0; }
+  .value { min-height: 13rem; padding: 2rem; border-radius: var(--radius); background: var(--accent-soft); }
+  .value h3 { font-size: 1.5rem; }
+  .voice { display: grid; grid-template-columns: 6rem 1fr; gap: 1.5rem; }
+  .voice .photo { aspect-ratio: 1; border-radius: 50%; }
+  blockquote { margin: 0; }
+  @media (max-width: 40rem) { .layer, .figure, .voice { grid-template-columns: 1fr; gap: .75rem; } .voice .photo { width: 5rem; } }
+  .bands { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>企業理念・価値観</h1>
+  <p class="muted">架空の時計修理会社の企業理念です。同じ理念を、さまざまな型で見せています。</p>
+  <section class="demo" aria-labelledby="p1"><header class="label"><h2 id="p1">理念を大きく見せる</h2></header><div class="one"><p class="words">止まった時間を、もう一度動かす。</p><p>時計が止まると、共に過ごした記憶まで遠のいてしまう。私たちは部品と技術を受け継ぎ、次の世代へ渡せる状態によみがえらせます。</p></div></section>
+  <section class="demo" aria-labelledby="p2"><header class="label"><h2 id="p2">ミッション・ビジョン・バリュー</h2></header><div class="layer"><h3>ミッション<br><span class="small muted">私たちの存在意義</span></h3><p class="state">長く使えるものを、使い続けられる社会へ</p></div><div class="layer"><h3>ビジョン<br><span class="small muted">2035年に目指す姿</span></h3><p class="state">どの町からでも、1週間で修理を終えられる</p></div><div class="layer"><h3>バリュー<br><span class="small muted">日々の判断基準</span></h3><p class="state">見えない部分こそ、丁寧に説明する</p></div></section>
+  <section class="demo" aria-labelledby="p3"><header class="label"><h2 id="p3">スローガンと行動指針</h2></header><p class="words" style="font-size:1.5rem">次に直す人のことまで考える。</p><ol class="plain count"><li>使用した部品と調整値を記録する</li><li>元に戻せない加工は、必ずご相談する</li><li>毎年、1人以上に技術を伝える</li></ol></section>
+  <section class="demo" aria-labelledby="p4"><header class="label"><h2 id="p4">日英対訳の一覧</h2></header><table><thead><tr><th scope="col">英語</th><th scope="col">日本語</th><th scope="col">私たちの解釈</th></tr></thead><tbody><tr><th scope="row" lang="en">Open</th><td>誠実である</td><td>失敗も、その日のうちに共有する</td></tr><tr><th scope="row" lang="en">Patient</th><td>急がない</td><td>納期より、確実に動くことを優先する</td></tr></tbody></table></section>
+  <section class="demo" aria-labelledby="p5"><header class="label"><h2 id="p5">原則と行動例</h2></header><div class="grid" style="--min:19rem"><div class="panel"><h3>見えない部分こそ、丁寧に説明する</h3><ul><li>交換した部品を写真に残す</li><li>直らない可能性を、お預かりの前にお伝えする</li></ul><p class="small" style="margin:0"><strong>迷ったときは:</strong> 小さな傷を見つけたら、修理に関係がなくてもお伝えします。</p></div><div class="panel"><h3>本来の姿を大切にする</h3><ul><li>磨く前に、お客様に確認する</li><li>代替部品には印を付ける</li></ul><p class="small" style="margin:0"><strong>迷ったときは:</strong> 使いやすさのために部品を替えるときは、元の部品もお返しします。</p></div></div></section>
+  <section class="demo" aria-labelledby="p6"><header class="label"><h2 id="p6">理念の体系図</h2></header><div class="figure"><svg viewBox="0 0 320 230" role="img" aria-label="上から理念、中期目標、年度計画、日々の行動の4段。上位の考えを下位の段が支える" font-size="15" font-weight="700" text-anchor="middle"><path d="M160 5l32 50h-64z" fill="var(--accent)"/><path d="M125 60h70l31 48H94z" fill="var(--accent-soft)" stroke="var(--control)"/><path d="M91 113h138l31 48H60z" fill="var(--surface)" stroke="var(--control)"/><path d="M57 166h206l36 56H21z" fill="var(--surface)" stroke="var(--control)"/><g fill="var(--text)"><text x="160" y="90">ビジョン</text><text x="160" y="143">年度計画</text><text x="160" y="200">日々の行動</text></g><text x="160" y="46" fill="var(--on-accent)" font-size="12">理念</text></svg><ol><li><strong>理念</strong>: 変わらない考え</li><li><strong>ビジョン</strong>: 10年ごとに見直す</li><li><strong>年度計画</strong>: 毎年4月に全員で決める</li><li><strong>日々の行動</strong>: 毎週の会議で振り返る</li></ol></div></section>
+  <section class="demo" aria-labelledby="p7"><header class="label"><h2 id="p7">写真に重ねる</h2></header><div class="bands"><div class="band"><img class="photo" src="img/craft-gear.svg" alt=""><div><h3>ミッション</h3><p>長く使えるものを、使い続けられる社会へ</p></div></div><div class="band"><img class="photo" src="img/station.svg" alt=""><div><h3>ビジョン</h3><p>どの町からでも、1週間で修理を終えられる</p></div></div></div></section>
+  <section class="demo" aria-labelledby="p8"><header class="label"><h2 id="p8">1項目ずつ表示</h2></header><div class="value" aria-live="polite"><p id="position" class="small muted"></p><h3 id="value-title"></h3><p id="value-text" style="margin:.5rem 0 0"></p></div><div class="row" style="margin-top:.75rem"><button type="button" class="button" data-step="-1">前のバリュー</button><button type="button" class="button" data-step="1">次のバリュー</button></div><details style="margin-top:.75rem"><summary>3つを一覧で見る</summary><ul id="values"></ul></details></section>
+  <section class="demo" aria-labelledby="p9"><header class="label"><h2 id="p9">社員の声・求める人物像</h2></header><div class="panel voice"><img class="photo" src="img/person-6.svg" alt=""><div><blockquote><p>「分かりません」と言ったら、先輩が自分の失敗した部品を見せてくれました。隠さなくていい職場なのだと感じました。</p></blockquote><p class="small muted">修理担当・入社2年目（架空）</p><h3>一緒に働きたい人</h3><ul style="margin-bottom:0"><li>分からないことを、そのままにしない方</li><li>人の手で作られたものを、大切に扱える方</li></ul></div></div></section>
+</main>
+<script>
+  const values = [
+    ['誠実である', '失敗は、その日のうちに共有します。責めるためではなく、繰り返さないためです。'],
+    ['急がない', '早く終えることよりも、24時間正確に動き続けることを確かめます。'],
+    ['受け継ぐ', '記録と部品を残し、10年後の修理に役立てます。'],
+  ];
+  let current = 0;
+  function show(next) {
+    current = (next + values.length) % values.length;
+    document.getElementById('position').textContent = `${current + 1} / ${values.length}`;
+    document.getElementById('value-title').textContent = values[current][0];
+    document.getElementById('value-text').textContent = values[current][1];
+  }
+  document.querySelectorAll('[data-step]').forEach((button) => button.addEventListener('click', () => show(current + Number(button.dataset.step))));
+  document.getElementById('values').replaceChildren(...values.map(([title, text]) => Object.assign(document.createElement('li'), { textContent: `${title}: ${text}` })));
+  show(0);
+</script>
+</body>
+</html>

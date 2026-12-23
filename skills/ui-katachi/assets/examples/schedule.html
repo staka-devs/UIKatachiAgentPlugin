@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ja" data-look="public">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スケジュール・予定表のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid var(--line); }
+  .scroll { overflow-x: auto; }
+  .views { margin-block: 1rem; }
+  [aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .two { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.5rem; }
+  .month { table-layout: fixed; }
+  .month th { padding: .375rem 0; font-size: .875rem; }
+  .month td { padding: 0; }
+  .day { display: grid; width: 100%; min-height: 3.5rem; padding: .25rem; align-content: start; border: 0; background: var(--surface); color: inherit; font: inherit; text-align: center; cursor: pointer; }
+  .day small { color: var(--accent); font-size: .75rem; line-height: 1.3; }
+  .day[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .day[aria-pressed="true"] small { color: inherit; }
+  .day[aria-current] span { font-weight: 700; text-decoration: underline 2px; text-underline-offset: .2em; }
+  .week { display: grid; grid-template: 2.5rem repeat(8, 2rem) / 3.5rem repeat(5, minmax(7rem, 1fr)); min-width: 40rem; border: 1px solid var(--line); background: repeating-linear-gradient(transparent 0 calc(4rem - 1px), var(--line) calc(4rem - 1px) 4rem) 0 2.5rem / 100% 100% no-repeat var(--surface); }
+  .week > span { padding: .375rem; font-size: .875rem; }
+  .week button { margin: 1px 2px; padding: .25rem .5rem; border: 0; border-radius: 4px; background: var(--accent-soft); color: inherit; font: inherit; font-size: .875rem; line-height: 1.4; text-align: left; cursor: pointer; }
+  .agenda h4 { margin: 1.25rem 0 0; }
+  .agenda li { display: grid; grid-template-columns: 7.5rem 1fr; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  .halls { min-width: 38rem; }
+  .halls th, .halls td { padding: .75rem; background: var(--surface); text-align: left; vertical-align: top; }
+  .halls th:first-child { position: sticky; left: 0; }
+  .halls .rest { background: var(--bg); color: var(--muted); }
+  .seats li { display: grid; grid-template-columns: 1fr 7rem 9rem; align-items: center; gap: .5rem 1rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  .rooms { display: grid; gap: .5rem; min-width: 38rem; }
+  .lane { display: grid; grid-template-columns: 8rem repeat(8, 1fr); align-items: center; min-height: 3rem; border-bottom: 1px solid var(--line); }
+  .lane .use { padding: .5rem; border-radius: var(--radius-s); font-size: .875rem; }
+  .strip { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .strip .day { min-height: 3rem; }
+  .phone { max-width: 24rem; }
+  dialog { width: min(26rem, calc(100% - 2rem)); padding: 1.5rem; border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); }
+  dialog::backdrop { background: rgb(0 0 0 / .55); }
+  @media (max-width: 40rem) { .two { grid-template-columns: 1fr; } .agenda li { grid-template-columns: 1fr; } .seats li { grid-template-columns: 1fr auto; } .seats li > :first-child { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>スケジュール・予定表</h1>
+  <p class="muted">架空の公民館の、2026年4月の予定です。4月14日を「今日」としています。</p>
+  <section class="demo" aria-labelledby="s1"><header class="label"><h2 id="s1">表示の切り替え</h2><p class="muted">選択した日を保ったまま、月・週・一覧を切り替えられます。</p></header>
+    <div class="row views" role="group" aria-label="表示の種類"><button type="button" class="button" data-view="month" aria-pressed="true">月</button><button type="button" class="button" data-view="week" aria-pressed="false">週</button><button type="button" class="button" data-view="agenda" aria-pressed="false">一覧</button></div>
+    <div id="month" class="two"><div><h3>2026年4月</h3><table class="month"><thead><tr><th scope="col">日</th><th scope="col">月</th><th scope="col">火</th><th scope="col">水</th><th scope="col">木</th><th scope="col">金</th><th scope="col">土</th></tr></thead><tbody id="days"></tbody></table></div><div aria-live="polite"><h3 id="picked"></h3><ul id="day-list"></ul></div></div>
+    <div id="week" hidden><h3>4月13日〜17日</h3><p class="muted">予定を選択すると、詳細を表示します。</p><div class="scroll" tabindex="0" role="region" aria-label="週間スケジュール"><div class="week" id="week-grid"></div></div></div>
+    <div id="agenda" class="agenda" hidden></div></section>
+  <section class="demo" aria-labelledby="s2"><header class="label"><h2 id="s2">会場別タイムテーブル</h2></header><div class="scroll" tabindex="0" role="region" aria-label="文化祭のタイムテーブル"><table class="halls"><thead><tr><th scope="col">時刻</th><th scope="col">大ホール</th><th scope="col">集会室</th><th scope="col">中庭</th></tr></thead><tbody><tr><th scope="row">10:00〜11:00</th><td>開会合唱</td><td>古写真を語る会</td><td rowspan="2">手づくり市<br><span class="small muted">12:00まで</span></td></tr><tr><th scope="row">11:00〜12:00</th><td>子ども太鼓</td><td>折り紙教室</td></tr><tr><th scope="row">12:00〜13:00</th><td colspan="3" class="rest">昼休憩</td></tr><tr><th scope="row">13:00〜14:00</th><td>市民演劇</td><td>将棋対局</td><td>野点の茶会</td></tr></tbody></table></div></section>
+  <section class="demo" aria-labelledby="s3"><header class="label"><h2 id="s3">開催日と残席</h2><p class="muted">スマートフォン講座（各回とも同じ内容です）。残席数は14時時点のものです。</p></header><ul class="plain seats"><li><span>4月18日（土）10:00〜11:30</span><span>受付中</span><a class="button" href="#main" aria-label="4月18日の回に申し込む">申し込む</a></li><li><span>4月22日（水）14:00〜15:30</span><span>残り3席</span><a class="button" href="#main" aria-label="4月22日の回に申し込む">申し込む</a></li><li><span>4月25日（土）10:00〜11:30</span><span>満席</span><a class="button" href="#main" aria-label="4月25日の回のキャンセル待ち">キャンセル待ち</a></li><li class="muted"><span>4月11日（土）10:00〜11:30</span><span>受付終了</span></li></ul></section>
+  <section class="demo" aria-labelledby="s4"><header class="label"><h2 id="s4">担当者・部屋別の空き状況</h2></header><div class="scroll" tabindex="0" role="region" aria-label="4月14日の部屋の空き状況"><ul class="plain rooms"><li class="lane small" aria-hidden="true"><span></span><span>9時</span><span>10時</span><span>11時</span><span>12時</span><span>13時</span><span>14時</span><span>15時</span><span>16時</span></li><li class="lane"><strong>集会室</strong><span class="use tone" style="--h:265;grid-column:3/5">10:00〜12:00 書道</span><span class="use tone" style="--h:210;grid-column:7/9">14:00〜16:00 句会</span></li><li class="lane"><strong>調理室</strong><span class="use tone" style="--h:25;grid-column:2/6">9:00〜13:00 料理教室</span></li><li class="lane"><strong>和室</strong><span class="muted" style="grid-column:2/8">終日空きあり</span></li></ul></div></section>
+  <section class="demo" aria-labelledby="s5"><header class="label"><h2 id="s5">週・月表示の展開</h2></header><div class="panel phone"><div class="row" style="justify-content:space-between"><h3>4月</h3><button type="button" class="button" id="expand" aria-expanded="false" aria-controls="strip">1か月を表示</button></div><div class="strip" id="strip"></div><div aria-live="polite" style="margin-top:1rem"><h3 id="strip-day"></h3><ul id="strip-list"></ul></div></div></section>
+</main>
+<dialog id="detail" aria-labelledby="detail-title"><h2 id="detail-title"></h2><p id="detail-text"></p><button type="button" class="button" id="detail-close">閉じる</button></dialog>
+<script>
+  // startとendは時。1件の予定を、すべての表示で使い回す
+  const events = [
+    { day: 3, start: 13, end: 14, title: '囲碁の会', place: '和室' },
+    { day: 14, start: 10, end: 12, title: '書道', place: '集会室' },
+    { day: 14, start: 12, end: 13, title: '昼の音楽会', place: '大ホール' },
+    { day: 16, start: 9, end: 11, title: '健康体操', place: '大ホール' },
+    { day: 17, start: 11, end: 12, title: '育児相談', place: '相談室' },
+    { day: 25, start: 10, end: 13, title: '文化祭の準備', place: '全館' },
+  ];
+  const TODAY = 14;
+  const FIRST_WEEKDAY = new Date(2026, 3, 1).getDay();
+  const make = (tag, props, ...children) => { const node = Object.assign(document.createElement(tag), props); node.append(...children); return node; };
+  const time = (event) => `${event.start}:00〜${event.end}:00`;
+  const onDay = (day) => events.filter((event) => event.day === day);
+  const weekday = (day) => '日月火水木金土'[new Date(2026, 3, day).getDay()];
+  let picked = TODAY;
+
+  function fill(list, day) {
+    const found = onDay(day);
+    list.replaceChildren(...(found.length ? found.map((event) => make('li', {}, `${time(event)} ${event.title}（${event.place}）`)) : [make('li', {}, '予定はありません')]));
+  }
+  function dayButton(day, count) {
+    const number = onDay(day).length;
+    const hidden = (text) => make('b', { className: 'visually-hidden' }, text);
+    const button = make('button', { type: 'button', className: 'day' }, make('span', {}, hidden('4月'), String(day), hidden(`日 ${weekday(day)}曜 `)));
+    if (number) button.append(count ? make('small', {}, hidden('予定'), `${number}件`) : make('small', {}, '●', hidden(`予定${number}件`)));
+    button.dataset.day = day;
+    if (day === TODAY) button.setAttribute('aria-current', 'date');
+    button.addEventListener('click', () => pick(day));
+    return button;
+  }
+  function pick(day) {
+    picked = day;
+    document.querySelectorAll('[data-day]').forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.day) === day)));
+    document.getElementById('picked').textContent = document.getElementById('strip-day').textContent = `4月${day}日（${weekday(day)}）`;
+    fill(document.getElementById('day-list'), day);
+    fill(document.getElementById('strip-list'), day);
+  }
+
+  for (let cell = 0; cell < FIRST_WEEKDAY + 30; cell += 7) {
+    const row = make('tr');
+    for (let i = 0; i < 7; i += 1) {
+      const day = cell + i - FIRST_WEEKDAY + 1;
+      row.append(make('td', {}, day > 0 && day < 31 ? dayButton(day, true) : ''));
+    }
+    document.getElementById('days').append(row);
+  }
+
+  const detail = document.getElementById('detail');
+  const grid = document.getElementById('week-grid');
+  for (let i = 0; i < 5; i += 1) grid.append(Object.assign(make('span', {}, `${13 + i}日（${weekday(13 + i)}）`), { style: `grid-area: 1 / ${i + 2}` }));
+  for (let hour = 9; hour < 13; hour += 1) grid.append(Object.assign(make('span', {}, `${hour}時`), { style: `grid-area: ${(hour - 9) * 2 + 2} / 1` }));
+  events.filter((event) => event.day > 12 && event.day < 18).forEach((event) => {
+    const button = make('button', { type: 'button', style: `grid-area: ${(event.start - 9) * 2 + 2} / ${event.day - 11} / ${(event.end - 9) * 2 + 2}` }, `${time(event)} ${event.title}`);
+    button.addEventListener('click', () => {
+      document.getElementById('detail-title').textContent = event.title;
+      document.getElementById('detail-text').textContent = `4月${event.day}日（${weekday(event.day)}）${time(event)}・${event.place}`;
+      detail.showModal();
+    });
+    grid.append(button);
+  });
+  document.getElementById('detail-close').addEventListener('click', () => detail.close());
+
+  [...new Set(events.map((event) => event.day))].filter((day) => day >= TODAY).forEach((day) => {
+    document.getElementById('agenda').append(make('h3', {}, `4月${day}日（${weekday(day)}）`), make('ul', { className: 'plain' }, ...onDay(day).map((event) => make('li', {}, make('span', {}, time(event)), make('span', {}, `${event.title}・${event.place}`)))));
+  });
+
+  const views = [...document.querySelectorAll('[data-view]')];
+  views.forEach((button) => button.addEventListener('click', () => views.forEach((other) => {
+    other.setAttribute('aria-pressed', String(other === button));
+    document.getElementById(other.dataset.view).hidden = other !== button;
+  })));
+
+  const expand = document.getElementById('expand');
+  function drawStrip(open) {
+    const start = picked - new Date(2026, 3, picked).getDay();
+    const from = open ? 1 - FIRST_WEEKDAY : start;
+    const cells = Array.from({ length: open ? FIRST_WEEKDAY + 30 : 7 }, (_, i) => from + i);
+    document.getElementById('strip').replaceChildren(...cells.map((day) => (day > 0 && day < 31 ? dayButton(day, false) : make('span'))));
+    expand.setAttribute('aria-expanded', String(open));
+    expand.textContent = open ? '1週間表示に戻す' : '1か月を表示';
+    pick(picked);
+  }
+  expand.addEventListener('click', () => drawStrip(expand.getAttribute('aria-expanded') !== 'true'));
+  drawStrip(false);
+</script>
+</body>
+</html>

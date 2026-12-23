@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ボトムシートのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 2rem 1.5rem; }
+  .phones .demo { min-width: 0; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 3.5rem; padding: .25rem .75rem .25rem 1rem; border-bottom: 1px solid var(--line); background: var(--surface); }
+  .albums li { display: grid; grid-template-columns: 4.5rem 1fr auto; gap: .875rem; align-items: center; padding: .625rem .75rem; border-bottom: 1px solid var(--line); }
+  .albums .photo { aspect-ratio: 1; border-radius: var(--radius-s); }
+  .icon-only { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+  .icon-only:hover { background: var(--accent-soft); }
+  .icon-only svg { width: 1.5rem; height: 1.5rem; }
+  .grab { display: grid; place-items: center; width: 100%; height: 1.75rem; margin-top: -1rem; border: 0; background: none; cursor: grab; touch-action: none; }
+  .grab::before { content: ""; width: 2.5rem; height: .3125rem; border-radius: var(--radius-l); background: var(--control); }
+  .acts { margin-top: .75rem; }
+  .acts button { display: flex; align-items: center; gap: .875rem; width: 100%; min-height: 3rem; padding: .25rem .5rem; border: 0; border-radius: var(--radius-s); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+  .acts button:hover { background: var(--accent-soft); }
+  .acts svg { width: 1.375rem; height: 1.375rem; flex: none; }
+  .acts .last { margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--line); }
+  .acts .last button { color: var(--danger); }
+  .who { display: grid; grid-template-columns: 3rem 1fr auto; gap: .75rem; align-items: center; }
+  .who .photo { aspect-ratio: 1; border-radius: var(--radius-s); }
+  .sorts label { display: flex; align-items: center; justify-content: space-between; min-height: 3rem; padding-inline: .5rem; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .goods { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; padding: .75rem; }
+  .map { position: absolute; inset: 0; width: 100%; height: 100%; background: #dfe8d8; }
+  .map [data-place] { cursor: pointer; }
+  .map .on { fill: #c43d2b; }
+  .place .photo { height: 7.5rem; margin-block: .75rem; }
+  .place dl { display: grid; grid-template-columns: 4rem 1fr; gap: .25rem .5rem; margin: .75rem 0; }
+  .place dd { margin: 0; }
+  .peek { padding-top: 1.25rem; }
+  .peek ul { margin-top: .5rem; }
+  .peek li { display: grid; grid-template-columns: 3.5rem 1fr auto; gap: .75rem; align-items: center; padding-block: .5rem; border-top: 1px solid var(--line); }
+  .peek .photo { aspect-ratio: 1; border-radius: var(--radius-s); }
+  .wide { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: 700 1rem/1.5 inherit; font-family: inherit; cursor: pointer; }
+  .wide svg { width: 1.25rem; transition: rotate .2s; }
+  .wide[aria-expanded="true"] svg { rotate: 180deg; }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>ボトムシート</h1>
+<p class="muted">架空のアプリの画面です。上の2つは、シートを開いた状態から始まります。つまみは、下へのドラッグでもタップでも操作できます。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<div class="phones">
+<section class="demo" aria-labelledby="b1"><header class="label"><h2 id="b1">項目ごとのアクション</h2></header><div class="device"><div class="fill" inert><div class="bar"><strong>アルバム</strong></div><ul class="plain albums" id="albums"><li><img class="photo" src="img/lake.svg" alt=""><span><strong class="t">湖の朝</strong><br><span class="small">24枚・5月11日</span></span><button type="button" class="icon-only" aria-label="「湖の朝」の操作"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a1 1 0 102 0a1 1 0 10-2 0M11 12a1 1 0 102 0a1 1 0 10-2 0M18 12a1 1 0 102 0a1 1 0 10-2 0"/></svg></button></li><li><img class="photo" src="img/cat.svg" alt=""><span><strong class="t">うちの猫</strong><br><span class="small">108枚・5月9日</span></span><button type="button" class="icon-only" aria-label="「うちの猫」の操作"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a1 1 0 102 0a1 1 0 10-2 0M11 12a1 1 0 102 0a1 1 0 10-2 0M18 12a1 1 0 102 0a1 1 0 10-2 0"/></svg></button></li><li><img class="photo" src="img/dinner.svg" alt=""><span><strong class="t">誕生日の夕食</strong><br><span class="small">16枚・5月2日</span></span><button type="button" class="icon-only" aria-label="「誕生日の夕食」の操作"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a1 1 0 102 0a1 1 0 10-2 0M11 12a1 1 0 102 0a1 1 0 10-2 0M18 12a1 1 0 102 0a1 1 0 10-2 0"/></svg></button></li><li><img class="photo" src="img/garden.svg" alt=""><span><strong class="t">庭の記録</strong><br><span class="small">52枚・4月20日</span></span><button type="button" class="icon-only" aria-label="「庭の記録」の操作"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a1 1 0 102 0a1 1 0 10-2 0M11 12a1 1 0 102 0a1 1 0 10-2 0M18 12a1 1 0 102 0a1 1 0 10-2 0"/></svg></button></li></ul></div><div class="scrim"></div><div class="sheet" id="actions" role="dialog" aria-modal="true" aria-labelledby="act-title"><button type="button" class="grab" data-close aria-label="閉じる"></button><div class="who"><img class="photo" id="act-photo" src="img/lake.svg" alt=""><strong id="act-title">湖の朝</strong></div><ul class="plain acts"><li><button type="button" data-act="共有"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>共有する</button></li><li><button type="button" data-act="名前の変更"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>名前を変更する</button></li><li><button type="button" data-act="複製"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h11v12H9zM5 15H4V3h11v2"/></svg>複製する</button></li><li class="last"><button type="button" data-act="削除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg>アルバムを削除</button></li></ul><button type="button" class="button" data-close style="width:100%">キャンセル</button></div></div></section>
+<section class="demo" aria-labelledby="b2"><header class="label"><h2 id="b2">1つだけ選択</h2></header><div class="device"><div class="fill" inert><div class="bar"><strong>食器</strong><button type="button" class="button" id="sort-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 8v6l-4 2v-8z"/></svg><span id="sort-name">おすすめ順</span></button></div><ul class="plain goods" id="goods"><li data-price="1800" data-score="46" data-new="2"><img class="photo" src="img/mug.svg" alt="">赤土の湯のみ<br><strong>1,800円</strong><br><span class="small"><span class="stars" style="--score:4.6" aria-hidden="true"></span> 4.6</span></li><li data-price="4200" data-score="48" data-new="4"><img class="photo" src="img/plate.svg" alt="">藍色の大皿<br><strong>4,200円</strong><br><span class="small"><span class="stars" style="--score:4.8" aria-hidden="true"></span> 4.8</span></li><li data-price="900" data-score="41" data-new="1"><img class="photo" src="img/pot.svg" alt="">素焼きの鉢<br><strong>900円</strong><br><span class="small"><span class="stars" style="--score:4.1" aria-hidden="true"></span> 4.1</span></li><li data-price="3200" data-score="39" data-new="3"><img class="photo" src="img/planter.svg" alt="">寄せ植えセット<br><strong>3,200円</strong><br><span class="small"><span class="stars" style="--score:3.9" aria-hidden="true"></span> 3.9</span></li></ul></div><div class="scrim"></div><div class="sheet" id="sorts" role="dialog" aria-modal="true" aria-labelledby="sort-title"><button type="button" class="grab" data-close aria-label="閉じる"></button><strong id="sort-title">並び順</strong><div class="sorts" role="radiogroup" aria-labelledby="sort-title"><label>おすすめ順<input type="radio" name="sort" value="" checked></label><label>評価の高い順<input type="radio" name="sort" value="score"></label><label>価格の安い順<input type="radio" name="sort" value="price"></label><label>新しい順<input type="radio" name="sort" value="new"></label></div><button type="button" class="button primary" data-close style="width:100%;margin-top:1rem">この順で表示</button></div></div></section>
+<section class="demo" aria-labelledby="b3"><header class="label"><h2 id="b3">段階的に展開</h2></header><div class="device"><svg class="map" viewBox="0 0 340 530" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 330Q120 280 220 340t120-20v210H0z" fill="#9ccbe0"/><path d="M-10 190L350 90M120-10L170 560M250-10L240 330" stroke="#fff" stroke-width="16"/><path d="M-10 60L350 260" stroke="#fff" stroke-width="8"/><g fill="#6f7f80"><path class="on" d="M150 170c-14-17-21-27-21-38a21 21 0 0142 0c0 11-7 21-21 38z"/><path d="M270 130c-14-17-21-27-21-38a21 21 0 0142 0c0 11-7 21-21 38z"/><path d="M60 120c-14-17-21-27-21-38a21 21 0 0142 0c0 11-7 21-21 38z"/></g></svg><div class="sheet place" id="place" role="region" aria-labelledby="place-title"><button type="button" class="grab" id="place-grab" aria-expanded="false" aria-controls="place-more" aria-label="店舗の詳細"></button><strong id="place-title">喫茶みなも</strong><br><span class="small"><span class="stars" style="--score:4.4" aria-hidden="true"></span> 4.4・徒歩4分・18:00まで営業</span><div class="row" style="margin-top:.75rem"><button type="button" class="button primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM13 8l-3 6 4 3 1 5M10 14l-3 7M13 8l4 4M13 8l-5 2-1 4"/></svg>ルート</button><a class="button" href="tel:0000000000"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h4l2 5-3 2a12 12 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 014 5a2 2 0 012-2z"/></svg>電話</a></div><div id="place-more" hidden><img class="photo" src="img/lounge.svg" alt="木の椅子が並ぶ店内"><p class="small">湖に面した大きな窓が印象的な、12席の喫茶店です。朝は焼きたてのパンをお楽しみいただけます。</p><dl class="small"><dt>定休日</dt><dd>火曜日</dd><dt>お支払い</dt><dd>現金、カード</dd><dt>座席</dt><dd>車椅子でのご利用可</dd></dl></div></div></div></section>
+<section class="demo" aria-labelledby="b4"><header class="label"><h2 id="b4">常時表示</h2></header><div class="device"><svg class="map" viewBox="0 0 340 530" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 0H130Q160 90 90 160T0 260z" fill="#9ccbe0"/><path d="M-10 330L350 180M200-10L160 560M300-10L310 560" stroke="#fff" stroke-width="16"/><g fill="#0b5c56" stroke="#fff" stroke-width="3"><circle cx="175" cy="120" r="17"/><circle cx="265" cy="210" r="17"/><circle cx="110" cy="290" r="17"/></g><g fill="#fff" font-family="system-ui" font-size="16" font-weight="700" text-anchor="middle"><text x="175" y="126">1</text><text x="265" y="216">2</text><text x="110" y="296">3</text></g></svg><div class="sheet peek" role="region" aria-label="近くのお店"><button type="button" class="wide" id="peek" aria-expanded="false" aria-controls="peek-list"><span>近くのお店 3件</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><ul class="plain" id="peek-list" hidden><li><img class="photo" src="img/book-store.svg" alt=""><span><strong>1 並木書店</strong><br><span class="small">徒歩2分</span></span><span class="small">4.7</span></li><li><img class="photo" src="img/market.svg" alt=""><span><strong>2 湖口朝市</strong><br><span class="small">徒歩6分</span></span><span class="small">4.5</span></li><li><img class="photo" src="img/shop.svg" alt=""><span><strong>3 湖の道具店</strong><br><span class="small">徒歩8分</span></span><span class="small">4.2</span></li></ul></div></div></section>
+</div>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  let opener;
+  function open(sheet) {
+    opener = document.activeElement;
+    sheet.hidden = false;
+    sheet.previousElementSibling.hidden = false;
+    sheet.parentElement.querySelector('.fill').inert = true;
+    (sheet.querySelector(':checked') ?? sheet.querySelector('.acts button')).focus();
+  }
+  function close(sheet) {
+    if (sheet.hidden) return;
+    sheet.hidden = true;
+    sheet.previousElementSibling.hidden = true;
+    sheet.parentElement.querySelector('.fill').inert = false;
+    opener?.focus();
+  }
+  // つまみを下へ引いたら、down()を呼ぶ
+  function pull(grab, down, up) {
+    let start = null;
+    grab.addEventListener('pointerdown', (event) => { start = event.clientY; grab.setPointerCapture(event.pointerId); });
+    grab.addEventListener('pointerup', (event) => { const moved = event.clientY - (start ?? event.clientY); start = null; if (Math.abs(moved) > 30) { grab.dataset.moved = 'yes'; setTimeout(() => delete grab.dataset.moved); if (moved > 0) down(); else up?.(); } });
+    grab.addEventListener('pointercancel', () => { start = null; });
+  }
+  for (const sheet of [by('actions'), by('sorts')]) {
+    const shut = () => close(sheet);
+    sheet.previousElementSibling.addEventListener('click', shut);
+    sheet.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', shut));
+    sheet.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') shut();
+      if (event.key !== 'Tab') return;
+      const items = [...sheet.querySelectorAll('button, input:checked')];
+      const edge = event.shiftKey ? items[0] : items.at(-1);
+      if (document.activeElement === edge) { event.preventDefault(); (event.shiftKey ? items.at(-1) : items[0]).focus(); }
+    });
+    pull(sheet.querySelector('.grab'), shut);
+  }
+  by('albums').addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const row = button.closest('li');
+    by('act-title').textContent = row.querySelector('.t').textContent;
+    by('act-photo').src = row.querySelector('img').src;
+    open(by('actions'));
+  });
+  by('actions').addEventListener('click', (event) => { const act = event.target.closest('[data-act]')?.dataset.act; if (act) { by('status').textContent = `「${by('act-title').textContent}」の${act}を選びました（サンプル）`; close(by('actions')); } });
+  by('sort-open').addEventListener('click', () => open(by('sorts')));
+  const first = [...by('goods').children];
+  by('sorts').addEventListener('change', (event) => {
+    const key = event.target.value;
+    by('sort-name').textContent = event.target.parentElement.textContent;
+    by('goods').append(...(key ? [...first].sort((a, b) => (key === 'price' ? 1 : -1) * (a.dataset[key] - b.dataset[key])) : first));
+  });
+
+  const spread = (wide) => { by('place-more').hidden = !wide; by('place-grab').setAttribute('aria-expanded', String(wide)); };
+  by('place-grab').addEventListener('click', (event) => { if (!event.currentTarget.dataset.moved) spread(by('place-more').hidden); });
+  pull(by('place-grab'), () => spread(false), () => spread(true));
+  by('peek').addEventListener('click', () => { by('peek-list').hidden = !by('peek-list').hidden; by('peek').setAttribute('aria-expanded', String(!by('peek-list').hidden)); });
+</script>
+</body>
+</html>

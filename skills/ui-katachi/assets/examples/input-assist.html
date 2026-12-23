@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>入力支援のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .panel > label { display: block; margin-bottom: .375rem; }
+  .combo { position: relative; }
+  .combo ul { position: absolute; z-index: 5; inset: calc(100% + .25rem) 0 auto; max-height: 17rem; overflow: auto; margin: 0; padding: .375rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 12px 32px rgb(0 0 0 / .3); list-style: none; }
+  .flow ul { position: static; margin-top: .25rem; }
+  .combo li { display: grid; grid-template-columns: auto 1fr auto; gap: .625rem; align-items: center; min-height: 2.75rem; padding: .25rem .625rem; border-radius: var(--radius-s); cursor: pointer; }
+  .combo li.on, .combo li:hover { background: var(--accent-soft); outline: 2px solid var(--accent); outline-offset: -2px; }
+  .combo li .photo { width: 2.25rem; aspect-ratio: 1; border-radius: var(--radius-s); }
+  .combo li[aria-selected="true"]::after { content: "✓"; color: var(--accent); font-weight: 700; }
+  .combo .none { cursor: default; background: none; outline: 0; }
+  mark { background: #ffe08a; color: #17211f; }
+  .chips { display: flex; flex-wrap: wrap; gap: .375rem; padding: .375rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); }
+  .chips span { display: inline-flex; align-items: center; padding-left: .75rem; border-radius: var(--radius-l); background: var(--accent-soft); font-size: .9375rem; }
+  .chips button { width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 1.125rem; cursor: pointer; }
+  .chips input:not([type="checkbox"]) { flex: 1; min-width: 8rem; width: auto; min-height: 2rem; border: 0; }
+  .many summary { display: flex; justify-content: space-between; align-items: center; min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); cursor: pointer; list-style: none; }
+  .many summary svg { width: 1.25rem; rotate: 180deg; }
+  .many .box { margin-top: .25rem; padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 8px 20px rgb(0 0 0 / .15); }
+  .many label.row { min-height: 2.5rem; }
+  .chain { display: grid; gap: .75rem; }
+  .dig { border: 1px solid var(--control); border-radius: var(--radius); overflow: hidden; }
+  .dig nav { display: flex; flex-wrap: wrap; gap: .25rem; padding: .5rem .75rem; background: var(--bg); font-size: .875rem; }
+  .dig nav button { border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; min-height: 1.75rem; }
+  .dig li button { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 2.75rem; padding: 0 1rem; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: inherit; cursor: pointer; }
+  .dig li button:hover { background: var(--accent-soft); } .dig li svg { width: 1.125rem; rotate: 90deg; }
+  .scan { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .lens { position: relative; overflow: hidden; border-radius: var(--radius); background: #000; }
+  .lens .photo { border-radius: 0; }
+  .lens::after { content: ""; position: absolute; inset: 14% 12% 18%; border: 3px solid #fff; border-radius: var(--radius); box-shadow: 0 0 0 99rem rgb(0 0 0 / .35); }
+  .lens.run::before { content: ""; position: absolute; z-index: 1; left: 14%; right: 14%; top: 16%; height: 3px; background: #ffd36b; animation: scan 1s ease-in-out infinite alternate; } @keyframes scan { to { top: 80%; } }
+  .fields { display: grid; gap: .75rem; } .fields label { display: block; margin-bottom: .25rem; }
+  .fields .doubt { border-color: #b87400; border-width: 2px; }
+  @media (max-width: 40rem) { .scan { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>入力支援</h1>
+<p class="muted">架空の修理店の入力画面です。カメラは使わず、サンプル画像を読み取ります。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<div class="pair">
+<section class="demo" aria-labelledby="u1"><header class="label"><h2 id="u1">検索つき選択（コンボボックス）</h2></header><div class="panel"><label for="item">品名（名前・読み・番号で検索）</label><div class="combo flow"><input id="item" autocomplete="off"></div></div></section>
+<section class="demo" aria-labelledby="u2"><header class="label"><h2 id="u2">新規項目の追加</h2></header><div class="panel"><label for="kind">カテゴリー</label><div class="combo flow"><input id="kind" autocomplete="off" value="布製品"></div></div></section>
+<section class="demo" aria-labelledby="u3"><header class="label"><h2 id="u3">タグ入力</h2></header><div class="panel"><label for="tag">特徴（Enterまたはカンマで区切る）</label><div class="chips" id="chips"><input id="tag" autocomplete="off"></div><p class="small" style="margin:.5rem 0 0">例: 急ぎ、割れ物、写真あり</p></div></section>
+<section class="demo" aria-labelledby="u4"><header class="label"><h2 id="u4">複数選択</h2></header><div class="panel"><details class="many" id="many" open><summary><span id="many-text" role="status"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></summary><div class="box"><input type="search" id="many-find" aria-label="店舗を検索" placeholder="店舗を検索"><div id="many-list" role="group" aria-label="店舗"></div><button type="button" class="button text" id="many-clear">すべて解除</button></div></details></div></section>
+<section class="demo" aria-labelledby="u5"><header class="label"><h2 id="u5">連動する選択欄</h2></header><div class="panel chain"><div><label for="b1">建物</label><select id="b1" style="margin-top:.25rem"><option value="">選択してください</option><option>本館</option><option>別館</option></select></div><div><label for="b2">階</label><select id="b2" disabled style="margin-top:.25rem"><option value="">先に建物を選択</option></select></div><div><label for="b3">部屋</label><select id="b3" disabled style="margin-top:.25rem"><option value="">先に階を選択</option></select></div></div></section>
+<section class="demo" aria-labelledby="u6"><header class="label"><h2 id="u6">階層からの選択</h2></header><div class="panel"><strong>部署</strong> <span id="dig-text" class="tag" role="status">未選択</span><div class="dig" id="dig" style="margin-top:.75rem"></div></div></section>
+</div>
+<section class="demo" aria-labelledby="u7"><header class="label"><h2 id="u7">定型文</h2><p class="muted">文中で「/」を入力するか、ボタンを押すと一覧が表示されます。</p></header><div class="panel" style="margin-top:1rem"><label for="reply">お客様への返信</label><div class="combo flow"><textarea id="reply" rows="4">森さま
+
+/</textarea></div><button type="button" class="button" id="phrase" style="margin-top:.75rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>定型文</button></div></section>
+<section class="demo" aria-labelledby="u8"><header class="label"><h2 id="u8">画像からの自動入力</h2></header><div class="panel scan"><div><div class="lens" id="lens"><img class="photo" src="img/name-card.svg" alt="机に置いた名刺"></div><button type="button" class="button primary" id="read" style="margin-top:.75rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h5l2-3h4l2 3h5v13H3zM12 17a4 4 0 100-8 4 4 0 000 8z"/></svg>名刺を読み取る</button> <button type="button" class="button text" id="hand">手動で入力</button></div><div class="fields"><div><label for="c1">氏名</label><input id="c1" autocomplete="off"></div><div><label for="c2">会社名</label><input id="c2" autocomplete="off"></div><div><label for="c3">電話番号</label><input id="c3" inputmode="tel" autocomplete="off" aria-describedby="c3-note"><p class="small" id="c3-note" role="status" style="margin:.25rem 0 0"></p></div></div></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const esc = (text) => text.replace(/[&<>"]/g, (mark) => `&#${mark.charCodeAt(0)};`);
+  // 一覧を開き、上下・Enter・Escで選べるようにする。詳しくはAPGのCombobox
+  function combo(input, search, choose, opts = {}) {
+    const list = document.createElement('ul');
+    list.id = `${input.id}-list`; list.hidden = true;
+    list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', opts.label ?? '候補');
+    input.after(list);
+    const box = input.tagName === 'INPUT'; // textareaはcomboboxにできない
+    for (const [key, value] of Object.entries({ 'aria-autocomplete': 'list', 'aria-controls': list.id, ...(box && { role: 'combobox', 'aria-expanded': 'false' }) })) input.setAttribute(key, value);
+    let found = [];
+    let at = -1;
+    const close = () => { list.hidden = true; at = -1; if (box) input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
+    const mark = () => { [...list.children].forEach((item, i) => item.classList.toggle('on', i === at)); if (at >= 0) { input.setAttribute('aria-activedescendant', `${list.id}-${at}`); list.children[at].scrollIntoView({ block: 'nearest' }); } };
+    const open = () => { found = search(input); if (!found) { close(); return; } list.innerHTML = found.map((item, i) => `<li role="option" id="${list.id}-${i}" aria-selected="${!!item.now}">${item.html}</li>`).join('') || '<li class="none" role="option" aria-disabled="true" aria-selected="false">該当なし</li>'; list.hidden = false; at = opts.first && found.length ? 0 : -1; mark(); if (box) input.setAttribute('aria-expanded', 'true'); say(`候補は${found.length}件`); };
+    const pick = (i) => { if (!found[i]) return; choose(found[i], input); close(); };
+    input.addEventListener('input', open);
+    if (!opts.typed) { input.addEventListener('click', open); }
+    input.addEventListener('keydown', (event) => {
+      if (event.isComposing) return;
+      const move = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      if (move && (!opts.typed || !list.hidden)) { event.preventDefault(); if (list.hidden) open(); if (found.length) { at = (at + move + found.length) % found.length; mark(); } }
+      if (event.key === 'Enter' && !list.hidden && at >= 0) { event.preventDefault(); pick(at); }
+      if (event.key === 'Escape') close();
+    });
+    input.addEventListener('blur', close);
+    list.addEventListener('pointerdown', (event) => { event.preventDefault(); pick([...list.children].indexOf(event.target.closest('li'))); });
+    return open;
+  }
+  const lit = (text, word) => (word ? esc(text).replaceAll(esc(word), `<mark>${esc(word)}</mark>`) : esc(text));
+  const items = [['chair', 'ダイニングチェア', 'だいにんぐちぇあ', 'A-01'], ['chair-side', 'ローチェア', 'ろーちぇあ', 'A-02'], ['teapot', '急須', 'きゅうす', 'B-11'], ['mug', '赤土の湯のみ', 'あかつちのゆのみ', 'B-12'], ['bicycle', '自転車', 'じてんしゃ', 'C-01'], ['shears', '剪定ばさみ', 'せんていばさみ', 'D-04'], ['shoes', '革靴', 'かわぐつ', 'E-02'], ['vacuum', '掃除機', 'そうじき', 'F-01']];
+  let item = '';
+  const openItem = combo(by('item'), (input) => { const word = input.value === item ? '' : input.value.trim(); return items.filter((one) => one.some((text) => text.includes(word))).map(([image, name, , code]) => ({ name, now: name === item, html: `<img class="photo" src="img/${image}.svg" alt=""><span>${lit(name, word)}</span><span class="small">${lit(code, word)}</span>` })); }, (one, input) => { item = one.name; input.value = one.name; say(`${one.name}を選択しました`); }, { label: '品名' });
+  const kinds = ['家具', '食器', '乗り物', '刃物', '革製品'];
+  const openKind = combo(by('kind'), (input) => { const word = input.value.trim(); const list = kinds.filter((name) => name.includes(word)).map((name) => ({ name, html: `<span></span><span>${lit(name, word)}</span>` })); if (word && !kinds.includes(word)) list.push({ name: word, add: true, html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>「${esc(word)}」を新規追加</span>` }); return list; }, (one, input) => { if (one.add) kinds.push(one.name); input.value = one.name; say(one.add ? `「${one.name}」を追加し、選択しました（サンプル）` : `${one.name}を選択しました`); }, { label: 'カテゴリー' });
+
+  let tags = ['急ぎ'];
+  function chips(focus) { by('chips').querySelectorAll('span').forEach((chip) => chip.remove()); tags.forEach((tag, i) => { const chip = document.createElement('span'); chip.append(tag); const button = document.createElement('button'); button.type = 'button'; button.textContent = '×'; button.setAttribute('aria-label', `${tag}を削除`); button.addEventListener('click', () => { tags.splice(i, 1); chips(true); say(`${tag}を削除しました`); }); chip.append(button); by('tag').before(chip); }); if (focus) by('tag').focus(); }
+  const add = () => { const list = by('tag').value.split(/[,、\n]+/).map((tag) => tag.trim()).filter(Boolean); if (!list.length) return; const twice = list.filter((tag) => tags.includes(tag)); tags = [...new Set([...tags, ...list])]; by('tag').value = ''; chips(true); say(twice.length ? `${twice.join('、')}は追加済みです` : `${list.join('、')}を追加しました`); };
+  by('tag').addEventListener('keydown', (event) => { if (event.isComposing) return; if (event.key === 'Enter') { event.preventDefault(); add(); } if (event.key === 'Backspace' && !by('tag').value && tags.length) { tags.pop(); chips(true); } });
+  by('tag').addEventListener('input', (event) => { if (!event.isComposing && /[,、]/.test(by('tag').value)) add(); });
+  by('tag').addEventListener('compositionend', () => { if (/[,、]/.test(by('tag').value)) add(); });
+  chips();
+
+  const shops = ['湖口店', '山手店', '北町店', '駅前店', '浜店'];
+  by('many-list').innerHTML = shops.map((shop, i) => `<label class="row"><input type="checkbox" value="${shop}" ${i < 2 ? 'checked' : ''}>${shop}</label>`).join('');
+  const many = () => { const on = [...by('many-list').querySelectorAll(':checked')].map((box) => box.value); by('many-text').textContent = !on.length ? '店舗を選択してください' : on.length === shops.length ? '全店舗' : on.length > 2 ? `${on[0]}ほか${on.length - 1}店舗` : on.join('、'); };
+  by('many-list').addEventListener('change', many);
+  by('many-find').addEventListener('input', () => by('many-list').querySelectorAll('label').forEach((label) => { label.hidden = !label.textContent.includes(by('many-find').value.trim()); }));
+  by('many-clear').addEventListener('click', () => { by('many-list').querySelectorAll('input').forEach((box) => { box.checked = false; }); many(); });
+  by('many').addEventListener('keydown', (event) => { if (event.key === 'Escape') { by('many').open = false; by('many').firstChild.focus(); } });
+  many();
+
+  const rooms = { 本館: { '1階': ['受付', '工房A'], '2階': ['会議室', '工房B', '休憩室'] }, 別館: { '1階': ['倉庫'] } };
+  const fill = (select, list, wait) => { select.disabled = !list; select.innerHTML = `<option value="">${list ? '選択してください' : wait}</option>${(list ?? []).map((name) => `<option>${name}</option>`).join('')}`; if (list?.length === 1) select.value = list[0]; }; // 1つしかなければ、選んでおく
+  function second() { fill(by('b3'), rooms[by('b1').value]?.[by('b2').value], '先に階を選択'); }
+  by('b1').addEventListener('change', () => { const had = by('b3').value; const floors = rooms[by('b1').value]; fill(by('b2'), floors && Object.keys(floors), '先に建物を選択'); second(); if (had) say('建物を変更したため、階と部屋を選び直してください'); });
+  by('b2').addEventListener('change', second);
+
+  const parts = { 店舗部門: { 湖口店: ['受付', '工房'], 山手店: ['受付', '配達'] }, 管理部門: { 経理: [], 人事: [] } };
+  let path = [];
+  let chosen = '';
+  function dig(focus) {
+    const here = path.reduce((node, name) => node[name], parts);
+    const names = Array.isArray(here) ? here : Object.keys(here);
+    by('dig').innerHTML = `<nav aria-label="部署の階層"><button type="button" data-up="0">全社</button>${path.map((name, i) => ` › <button type="button" data-up="${i + 1}">${name}</button>`).join('')}</nav><ul class="plain">${path.length ? `<li><button type="button" data-all>「${path.at(-1)}」全体を選択</button></li>` : ''}${names.map((name) => { const deeper = !Array.isArray(here) && (Array.isArray(here[name]) ? here[name].length : true); return `<li><button type="button" data-${deeper ? 'in' : 'end'}="${name}">${name}${deeper ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg>' : ''}</button></li>`; }).join('')}</ul>`;
+    by('dig-text').textContent = chosen || '未選択';
+    if (focus) by('dig').querySelector('li button').focus();
+  }
+  by('dig').addEventListener('click', (event) => { const data = event.target.closest('button')?.dataset; if (!data) return; if (data.up !== undefined) path = path.slice(0, +data.up); if (data.in) path.push(data.in); if (data.end) chosen = [...path, data.end].join(' › '); if ('all' in data) chosen = path.join(' › '); dig(true); });
+  dig();
+
+  const phrases = [['完了のご連絡', '修理が完了しました。営業時間内にお越しください。'], ['遅延のお詫び', 'お待たせして申し訳ございません。あと3日ほどかかる見込みです。'], ['お礼', 'このたびはご利用いただき、誠にありがとうございました。']];
+  let forced = false;
+  const phrase = combo(by('reply'), (input) => { const before = input.value.slice(0, input.selectionStart); const hit = before.match(/(?:^|\s)\/(\S*)$/); if (!hit && !forced) return null; const word = hit?.[1] ?? ''; return phrases.filter((one) => one.some((text) => text.includes(word))).map(([name, text]) => ({ text, html: `<strong>${name}</strong><span class="small">${text}</span>` })); }, (one, input) => { const end = input.selectionStart; const start = input.value.slice(0, end).replace(/\/\S*$/, '').length; input.setRangeText(one.text, start, end, 'end'); forced = false; input.focus(); }, { label: '定型文', typed: true, first: true });
+  by('phrase').addEventListener('click', () => { forced = true; by('reply').focus(); phrase(); forced = false; });
+
+  // 見本なので、一覧を開いた形から始める
+  by('reply').setSelectionRange(99, 99);
+  openItem(); openKind(); phrase(); say('');
+
+  by('hand').addEventListener('click', () => by('c1').focus());
+  by('read').addEventListener('click', () => { by('lens').classList.add('run'); by('read').disabled = true; say('読み取り中です'); setTimeout(() => { by('lens').classList.remove('run'); by('read').disabled = false; by('c1').value = '日野 そら'; by('c2').value = '湖口木工所'; by('c3').value = '000-0000-0000'; by('c3').classList.add('doubt'); by('c3-note').textContent = '読み取りにくい数字があります。名刺と見比べてご確認ください'; by('c1').focus(); say('3項目を読み取りました。電話番号は要確認です'); }, 1200); });
+</script>
+</body>
+</html>

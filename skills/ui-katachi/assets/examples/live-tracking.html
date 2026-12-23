@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>現在地と到着予定のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .phones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0 2rem; }
+  .phones > * { min-width: 0; }
+  .map { position: absolute; inset: 0 0 auto; height: 20rem; overflow: hidden; }
+  .map svg { display: block; width: 100%; height: 100%; }
+  .low { position: absolute; inset: 17.5rem 0 0; overflow: auto; padding: 1.125rem; border-radius: 1.25rem 1.25rem 0 0; background: var(--surface); box-shadow: 0 -6px 20px rgb(0 0 0 / .2); display: grid; gap: .875rem; align-content: start; }
+  .eta { font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
+  .trail { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; font-size: .75rem; text-align: center; } .trail li { padding-top: .375rem; border-top: .375rem solid var(--line); color: var(--muted); } .trail .on { border-color: var(--accent); color: inherit; } .trail [aria-current] { font-weight: 700; }
+  .who { display: grid; grid-template-columns: 3rem 1fr auto auto; gap: .625rem; align-items: center; } .who .button { width: 2.75rem; padding: 0; }
+  .lock { display: grid; align-content: space-between; height: 100%; padding: 2.5rem .75rem .75rem; background: linear-gradient(#3d4f6b, #171f2c); color: #fff; }
+  .lock .clock { text-align: center; font-size: 3.5rem; font-weight: 300; line-height: 1.1; }
+  .live { display: grid; gap: .625rem; padding: 1rem; border-radius: var(--radius-l); background: #10171f; } .road { position: relative; height: .5rem; border-radius: var(--radius-l); background: linear-gradient(90deg, #7ee0a1 var(--v), #46525f 0); } .road svg { position: absolute; left: var(--v); top: 50%; translate: -50% -50%; width: 2rem; height: 2rem; padding: .375rem; border-radius: 50%; background: #7ee0a1; color: #10171f; }
+  .page { display: grid; gap: .875rem; align-content: start; height: 100%; overflow: auto; padding: 1.25rem 1.125rem; } .page h3 { font-size: 1.25rem; } .page p { margin: 0; }
+  .say { display: grid; gap: .5rem; } .say .button { justify-content: start; text-align: left; }
+  .share { padding: .875rem; border-radius: var(--radius); background: light-dark(#e2effb, #173049); }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>現在地と到着予定</h1>
+<p class="muted">架空の町の配達です。実際の位置情報は使用しません。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<div class="phones">
+<section class="demo" aria-labelledby="v1"><header class="label"><h2 id="v1">地図・進捗・到着予定時刻</h2></header><div class="device" style="--tall:38rem"><div class="map"><svg viewBox="150 40 480 440" preserveAspectRatio="xMidYMid slice" role="img" aria-label="地図。配達員は、ご自宅の3つ手前の交差点にいます"><image href="img/town-map.svg" width="800" height="600"/><path id="way" d="M207 97V292H492V187" fill="none" stroke="#1f5fae" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/><g transform="translate(492 175)"><path d="M0 10C-24-14-24-46 0-46S24-14 0 10Z" fill="#c2362b"/><path d="M-10-26 0-35 10-26V-16H-10Z" fill="#fff"/></g><g id="courier"><circle r="22" fill="#0b5c56" stroke="#fff" stroke-width="5"/><path d="M-11 5h13v-11h-13zM2 5h9V-1L7-5H2z" fill="#fff"/><circle cx="-6" cy="7" r="3.5" fill="#fff"/><circle cx="6" cy="7" r="3.5" fill="#fff"/></g></svg></div><div class="low"><div><span class="eta" id="eta"></span><br><span class="small" id="eta-note" role="status"></span></div><ol class="plain trail" id="trail"><li>準備中</li><li>配達中</li><li>まもなく</li><li>到着</li></ol><div class="who"><img class="avatar" src="img/person-1.svg" alt="" style="--size:3rem"><span><strong>配達員 森さん</strong><br><span class="small">緑の車・評価 4.9</span></span><a class="button" href="#v3" aria-label="森さんにメッセージを送る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></a><button type="button" class="button" id="call" aria-label="森さんに電話する"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h4l2 5-3 2a12 12 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 014 5a2 2 0 012-2z"/></svg></button></div><button type="button" class="button" id="move">配達の状況を進める</button></div></div></section>
+<section class="demo" aria-labelledby="v2"><header class="label"><h2 id="v2">ロック画面の表示</h2></header><div class="device" style="--tall:38rem"><div class="lock"><div style="text-align:center">5月14日 木曜日<div class="clock">12:18</div></div><div class="live"><div class="row" style="justify-content:space-between"><strong id="live-text"></strong><span>そば処 みなも</span></div><div class="road" id="road"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2zM14 10h4l4 4v2h-8M6 19a2 2 0 100-4 2 2 0 000 4zM18 19a2 2 0 100-4 2 2 0 000 4z"/></svg></div><span class="small">玄関前にお届けします</span></div></div></div></section>
+<section class="demo" aria-labelledby="v3"><header class="label"><h2 id="v3">配達員への連絡</h2></header><div class="device" style="--tall:38rem"><div class="page"><div class="row"><img class="avatar" src="img/person-1.svg" alt="" style="--size:2.75rem"><h3>配達員 森さん</h3></div><p class="small">お互いの電話番号は表示されません。</p><div class="say" id="say"><button type="button" class="button">玄関前に置いてください</button><button type="button" class="button">青い扉の家です</button><button type="button" class="button">到着したら電話をください</button></div><form id="write" style="display:grid;gap:.5rem"><label for="text">その他の連絡事項</label><input id="text"><button class="button primary">送信</button></form><div id="sent" role="log" aria-label="送信したメッセージ" style="display:grid;gap:.5rem"></div></div></div></section>
+<section class="demo" aria-labelledby="v4"><header class="label"><h2 id="v4">位置情報の共有</h2></header><div class="device" style="--tall:38rem"><form class="page" id="show"><h3>帰宅を見守ってもらう</h3><fieldset><legend style="margin-bottom:.375rem">共有する相手</legend><div class="pills"><label><input type="radio" name="to" value="みなと" checked>みなと</label><label><input type="radio" name="to" value="家族（3人）">家族（3人）</label></div></fieldset><fieldset><legend style="margin-bottom:.375rem">共有する期間</legend><div class="pills"><label><input type="radio" name="for" value="帰宅するまで" checked>帰宅するまで</label><label><input type="radio" name="for" value="1時間">1時間</label></div></fieldset><button class="button primary" id="show-go">共有を開始</button><div class="share" id="share" role="status" hidden></div><img class="photo" src="img/street.svg" alt="夕暮れの通り"></form></div></section>
+<section class="demo" aria-labelledby="v5"><header class="label"><h2 id="v5">到着後の確認</h2></header><div class="device" style="--tall:38rem"><div class="page"><img class="photo" src="img/parcel.svg" alt="玄関前に置かれた荷物"><h3>お届けしました</h3><p>12時31分・玄関前</p><button type="button" class="button primary" id="got">受け取りを確認</button><button type="button" class="button" id="not">商品が見当たらない</button><p class="small" id="after" role="status"></p></div></div></section>
+</div>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  // 着くまでの割合、残りの分、段
+  const points = [[.42, 12, 1, '到着予定 12:28〜12:33'], [.7, 6, 1, '到着予定 12:28〜12:31'], [.9, 2, 2, 'まもなく到着します。お受け取りのご準備をお願いします'], [1, 0, 3, '12:31に到着しました']];
+  let at = 0;
+  let now = points[0][0];
+  const place = (part) => { const point = by('way').getPointAtLength(by('way').getTotalLength() * part); by('courier').setAttribute('transform', `translate(${point.x} ${point.y})`); };
+  function draw() {
+    const [part, rest, stage, note] = points[at];
+    by('eta').textContent = rest ? `あと${rest}分` : '到着しました';
+    by('eta-note').textContent = note;
+    by('live-text').textContent = rest ? `あと${rest}分` : '到着しました';
+    by('road').style.setProperty('--v', `${Math.min(94, part * 100)}%`);
+    [...by('trail').children].forEach((item, i) => { item.className = i <= stage ? 'on' : ''; if (i === stage) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current'); });
+    by('move').textContent = at === points.length - 1 ? '最初に戻す' : '配達の状況を進める';
+    const from = now;
+    now = part;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { place(part); return; }
+    const start = performance.now();
+    const step = (time) => { const done = Math.min(1, Math.max(0, time - start) / 900); place(from + (part - from) * done); if (done < 1 && now === part) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  by('move').addEventListener('click', () => { at = (at + 1) % points.length; draw(); });
+  place(now);
+  draw();
+  by('call').addEventListener('click', () => say('番号を非通知にして発信します（サンプル）'));
+  const sent = (text) => { const item = document.createElement('div'); item.className = 'talk me'; item.textContent = text; by('sent').append(item); item.scrollIntoView({ block: 'nearest' }); };
+  by('say').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) { sent(button.textContent); button.disabled = true; } });
+  by('write').addEventListener('submit', (event) => { event.preventDefault(); const text = by('text').value.trim(); if (text) { sent(text); by('text').value = ''; } by('text').focus(); });
+  let showing = false;
+  by('show').addEventListener('submit', (event) => { event.preventDefault(); showing = !showing; const data = new FormData(by('show')); by('share').hidden = !showing; by('share').textContent = showing ? `${data.get('to')}に、${data.get('for')}共有しています。現在地は北町の通りです（サンプル）` : ''; by('show-go').textContent = showing ? '共有を停止' : '共有を開始'; by('show-go').classList.toggle('danger', showing); by('show').querySelectorAll('input').forEach((input) => { input.disabled = showing; }); if (!showing) say('共有を停止しました'); });
+  by('got').addEventListener('click', () => { by('after').textContent = 'ご利用ありがとうございました（サンプル）'; });
+  by('not').addEventListener('click', () => { by('after').textContent = '写真の場所をご確認ください。見当たらない場合は、10分以内に店舗からお電話します（サンプル）'; });
+</script>
+</body>
+</html>

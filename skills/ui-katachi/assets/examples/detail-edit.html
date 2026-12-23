@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>詳細と編集のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .work { display: grid; grid-template-columns: 15rem 1fr; gap: 1.5rem; }
+  .work dl { display: grid; grid-template-columns: 6rem 1fr; gap: .625rem; margin: 1rem 0 0; }
+  .work dt { color: var(--muted); } .work dd { margin: 0; font-weight: 600; }
+  .fields { display: grid; gap: .875rem; }
+  .fields label { display: block; margin-bottom: .25rem; }
+  .line { display: grid; grid-template-columns: 5rem 1fr auto; gap: .75rem; align-items: center; min-height: 3.75rem; border-bottom: 1px solid var(--line); }
+  .line form { grid-column: 2 / -1; display: flex; gap: .5rem; padding-block: .5rem; }
+  .line form input { flex: 1; min-width: 0; width: auto; }
+  .state { display: inline-flex; align-items: center; gap: .5rem; font-size: .875rem; }
+  .state svg { width: 1.25rem; }
+  .state.wait svg { animation: turn 1s linear infinite; } @keyframes turn { to { rotate: 1turn; } }
+  .set li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: .75rem; border-bottom: 1px solid var(--line); }
+  .set select { width: auto; }
+  .save { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: -.25rem -.25rem 1rem; padding: .625rem .625rem .625rem 1rem; border-radius: var(--radius); background: var(--deep); color: #fff; }
+  .save .button.text { color: #cfeae5; }
+  .log li { position: relative; display: grid; grid-template-columns: 2.5rem 1fr; gap: .75rem; padding-bottom: 1.25rem; }
+  .log li:not(:last-child)::before { content: ""; position: absolute; left: 1.1875rem; top: 2.5rem; bottom: 0; width: 2px; background: var(--line); }
+  del { color: var(--danger); background: var(--danger-soft); } ins { color: light-dark(#17653a, #8fe0a8); background: light-dark(#e2f4e8, #17351f); text-decoration: none; border-bottom: 2px solid; }
+  .notes li { padding: .75rem 1rem; border-radius: var(--radius); }
+  .notes { display: grid; gap: .625rem; }
+  .notes .in { border: 1px dashed light-dark(#8a6200, #d9b45a); background: light-dark(#fff6dc, #332a12); }
+  .notes .out { border: 1px solid var(--line); background: var(--surface); }
+  .write { margin-top: .75rem; padding: 1rem; border: 2px solid light-dark(#8a6200, #d9b45a); border-radius: var(--radius); background: light-dark(#fffaf0, #26200f); }
+  .write.out { border-color: var(--accent); background: var(--surface); }
+  .write textarea { margin-block: .75rem; }
+  .diff { display: grid; grid-template-columns: 13rem 1fr; gap: 1.25rem; }
+  .diff ul button { display: grid; width: 100%; padding: .625rem .75rem; border: 0; border-radius: var(--radius-s); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .diff [aria-pressed="true"] { background: var(--accent-soft); font-weight: 600; }
+  .sheets { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .sheets > div { padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius-s); }
+  @media (max-width: 46rem) { .work, .diff, .sheets { grid-template-columns: 1fr; } .line { grid-template-columns: 1fr auto; } .line > .small { grid-column: 1 / -1; margin-bottom: -.75rem; } .line form { grid-column: 1 / -1; flex-wrap: wrap; } .line form input { flex-basis: 100%; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>詳細と編集</h1>
+<p class="muted">架空の修理店の記録です。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="a1"><header class="label"><h2 id="a1">閲覧と編集の切り替え</h2></header><div class="panel work"><img class="photo" src="img/chair.svg" alt="座面が傷んだダイニングチェア"><div id="work"></div></div></section>
+<div class="pair">
+<section class="demo" aria-labelledby="a2"><header class="label"><h2 id="a2">項目ごとのインライン編集</h2></header><div class="panel" id="lines"></div></section>
+<section class="demo" aria-labelledby="a3"><header class="label"><h2 id="a3">自動保存</h2></header><div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:.5rem"><label for="memo">作業メモ</label><span class="state" id="auto" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg><span>13:42に保存しました</span></span></div><textarea id="memo" rows="5">右後ろの脚にゆるみあり。接着剤を入れ直し、一晩固定する。</textarea><label class="row" style="margin-top:.75rem"><input type="checkbox" id="cut">オフライン時の表示を試す</label></div></section>
+<section class="demo" aria-labelledby="a4"><header class="label"><h2 id="a4">未保存の変更を知らせるバー</h2></header><form class="panel" id="set"><div class="save" id="save" hidden><strong id="save-text" role="status"></strong><span><button type="reset" class="button text">元に戻す</button> <button class="button">保存する</button></span></div><ul class="plain set"><li><label for="s1">完了を知らせる</label><select id="s1"><option>メール</option><option>電話</option></select></li><li><label for="s2">保管期間</label><select id="s2"><option>30日</option><option>60日</option></select></li><li><label for="s3">写真を保存する</label><input type="checkbox" id="s3" checked></li></ul></form></section>
+<section class="demo" aria-labelledby="a5"><header class="label"><h2 id="a5">変更履歴</h2></header><ol class="plain panel log"><li><img class="avatar" src="img/person-5.svg" alt="" style="--size:2.5rem"><span><strong>里見</strong> が期限を変更しました<br><del>5月14日</del> → <ins>5月16日</ins><br><span class="small">今日 11:20</span></span></li><li><img class="avatar" src="img/person-2.svg" alt="" style="--size:2.5rem"><span><strong>みなと</strong> が金額を変更しました<br><del>6,400円</del> → <ins>8,300円</ins><br><span class="small">昨日 16:05・座面の張り替えを追加したため</span></span></li><li><img class="avatar" src="img/person-5.svg" alt="" style="--size:2.5rem"><span><strong>里見</strong> が受け付けました<br><span class="small">5月9日 10:12</span></span></li></ol></section>
+<section class="demo" aria-labelledby="a6"><header class="label"><h2 id="a6">社内メモとお客様への返信</h2></header><ul class="plain notes" id="notes"><li class="out"><span class="tag tone" style="--h:205">お客様から</span> <span class="small">森さん・5月12日</span><br>16日までに受け取れますか。</li><li class="in"><span class="tag tone" style="--h:40">社内のみ</span> <span class="small">みなと・5月12日</span><br>生地が15日に届くので間に合います。</li></ul><form class="write" id="write"><div class="pills"><label><input type="radio" name="to" value="in" checked><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 018 0v4"/></svg>社内のみ</label><label><input type="radio" name="to" value="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L20 4l-5 16-3-7zM12 13l8-9"/></svg>お客様へ</label></div><textarea id="text" rows="2" aria-label="内容"></textarea><button class="button primary" id="write-go"></button></form></section>
+</div>
+<section class="demo" aria-labelledby="a7"><header class="label"><h2 id="a7">過去の版との比較・復元</h2></header><div class="panel diff"><ul class="plain" id="versions"></ul><div><div class="sheets" aria-live="polite"><div><strong id="old-name"></strong><p id="old" style="margin:.5rem 0 0"></p></div><div><strong>現在の版（4）</strong><p id="new" style="margin:.5rem 0 0"></p></div></div><button type="button" class="button" id="back" style="margin-top:1rem"></button></div></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const work = { 品物: 'ダイニングチェア', お客様: '森 ゆう', 期限: '2026-05-16', 金額: '8300' };
+  const types = { 期限: 'date', 金額: 'number' };
+  const read = (key) => (key === '期限' ? work[key].replace(/(\d+)-0?(\d+)-0?(\d+)/, '$1年$2月$3日') : key === '金額' ? `${(+work[key]).toLocaleString()}円` : work[key]);
+  const el = (tag, text) => { const node = document.createElement(tag); node.textContent = text; return node; };
+  function view(focus) {
+    by('work').innerHTML = '<div class="row" style="justify-content:space-between"><h3 style="font-size:1.25rem"></h3><button type="button" class="button" id="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>編集する</button></div><dl></dl>';
+    by('work').querySelector('h3').textContent = `N-118 ${work.品物}`;
+    Object.keys(work).forEach((key) => by('work').querySelector('dl').append(el('dt', key), el('dd', read(key))));
+    by('edit').addEventListener('click', change);
+    if (focus) by('edit').focus();
+  }
+  function change() {
+    by('work').innerHTML = `<form class="fields" novalidate>${Object.keys(work).map((key, i) => `<div><label for="w${i}">${key}</label><input id="w${i}" name="${key}" type="${types[key] ?? 'text'}"></div>`).join('')}<p class="error" role="alert" style="margin:0"></p><div class="row"><button class="button primary">保存する</button><button type="button" class="button">キャンセル</button></div></form>`;
+    const form = by('work').querySelector('form');
+    [...form.querySelectorAll('input')].forEach((input) => { input.value = work[input.name]; });
+    form.querySelector('input').focus();
+    form.querySelector('[type="button"]').addEventListener('click', () => view(true));
+    form.addEventListener('submit', (event) => { event.preventDefault(); const empty = [...form.querySelectorAll('input')].find((input) => !input.value.trim()); if (empty) { form.querySelector('.error').textContent = `${empty.name}を入力してください`; empty.focus(); return; } Object.assign(work, Object.fromEntries(new FormData(form))); view(true); say('保存しました（サンプル）'); });
+  }
+  view();
+
+  const lines = [['電話', '000-0000-0000'], ['住所', '湖口市北町1-2-3'], ['メモ', '平日の夕方を希望']];
+  function show(open = -1, focus = -1) {
+    by('lines').replaceChildren(...lines.map(([key, value], i) => {
+      const row = el('div', '');
+      row.className = 'line';
+      const name = el('span', key); name.className = 'small';
+      row.append(name);
+      if (i === open) {
+        const form = el('form', '');
+        form.innerHTML = '<input><button class="button primary">決定</button><button type="button" class="button">キャンセル</button>';
+        const [input, , stop] = form.children;
+        input.value = value; input.setAttribute('aria-label', key);
+        form.addEventListener('submit', (event) => { event.preventDefault(); lines[i][1] = input.value.trim() || value; show(-1, i); say(`${key}を保存しました（サンプル）`); });
+        stop.addEventListener('click', () => show(-1, i));
+        form.addEventListener('keydown', (event) => { if (event.key === 'Escape') show(-1, i); });
+        row.append(form);
+      } else {
+        const button = el('button', '編集する');
+        button.type = 'button'; button.className = 'button text'; button.setAttribute('aria-label', `${key}を編集する`);
+        button.addEventListener('click', () => show(i));
+        row.append(el('strong', value), button);
+      }
+      return row;
+    }));
+    if (open >= 0) by('lines').querySelector('input').focus();
+    if (focus >= 0) by('lines').children[focus].querySelector('button').focus();
+  }
+  show();
+
+  const icons = { wait: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg>', ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg>', bad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16M8 8a6 6 0 00-1 10h10M11 6a6 6 0 017 5 4 4 0 013 5"/></svg>' };
+  const auto = (kind, text) => { by('auto').className = `state ${kind}`; by('auto').innerHTML = `${icons[kind]}<span>${text}</span>`; };
+  let timer;
+  function store() { clearTimeout(timer); auto('wait', '保存中です'); timer = setTimeout(() => (by('cut').checked ? auto('bad', '保存できていません。接続が回復すると自動で保存します') : auto('ok', `${new Date().toTimeString().slice(0, 5)}に保存しました`)), 900); }
+  by('memo').addEventListener('input', store);
+  by('cut').addEventListener('change', store);
+
+  const inputs = [...by('set').querySelectorAll('select, input')];
+  const value = (input) => (input.type === 'checkbox' ? input.checked : input.value);
+  let saved = inputs.map(value);
+  function dirty() { const count = inputs.filter((input, i) => value(input) !== saved[i]).length; by('save').hidden = !count; by('save-text').textContent = count ? `${count}件の未保存の変更があります` : ''; return count; }
+  by('set').addEventListener('change', dirty);
+  by('set').addEventListener('reset', (event) => { event.preventDefault(); inputs.forEach((input, i) => { if (input.type === 'checkbox') input.checked = saved[i]; else input.value = saved[i]; }); dirty(); inputs[0].focus(); });
+  by('set').addEventListener('submit', (event) => { event.preventDefault(); saved = inputs.map(value); dirty(); inputs[0].focus(); say('保存しました（サンプル）'); });
+  addEventListener('beforeunload', (event) => { if (dirty()) event.preventDefault(); });
+
+  const target = () => by('write').querySelector(':checked').value;
+  function side() { const out = target() === 'out'; by('write').classList.toggle('out', out); by('text').placeholder = out ? '森さんにメールで送信されます' : '店舗のメンバーだけが閲覧できます'; by('write-go').textContent = out ? 'お客様に送信' : '社内メモに保存'; }
+  by('write').addEventListener('change', side);
+  by('write').addEventListener('submit', (event) => { event.preventDefault(); if (!by('text').value.trim()) { by('text').focus(); return; } const out = target() === 'out'; const item = el('li', ''); item.className = target(); item.innerHTML = `<span class="tag tone" style="--h:${out ? 150 : 40}">${out ? 'お客様へ' : '社内のみ'}</span> <span class="small">あなた・今</span><br>`; item.append(by('text').value); by('notes').append(item); by('text').value = ''; say(out ? '送信しました（サンプル）' : '保存しました（サンプル）'); });
+  side();
+
+  const now = 'お預かりした品は、完了から60日間保管します。期限を過ぎた場合は、お電話でご連絡します。';
+  const old = [[3, '4月20日・里見', 'お預かりした品は、完了から<del>30日</del>間保管します。期限を過ぎた場合は、お電話でご連絡します。', 'お預かりした品は、完了から<ins>60日</ins>間保管します。期限を過ぎた場合は、お電話でご連絡します。'], [2, '1月8日・みなと', 'お預かりした品は、完了から<del>30日</del>間保管します。', 'お預かりした品は、完了から<ins>60日</ins>間保管します。<ins>期限を過ぎた場合は、お電話でご連絡します。</ins>']];
+  by('versions').innerHTML = old.map(([number, note], i) => `<li><button type="button" value="${i}">版 ${number}<span class="small">${note}</span></button></li>`).join('');
+  function compare(i) { by('versions').querySelectorAll('button').forEach((button) => button.setAttribute('aria-pressed', String(+button.value === i))); by('old-name').textContent = `版 ${old[i][0]}`; by('old').innerHTML = old[i][2]; by('new').innerHTML = old[i][3] ?? now; by('back').textContent = `版 ${old[i][0]}の内容を、新しい版5として復元`; }
+  by('versions').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) compare(+button.value); });
+  by('back').addEventListener('click', () => say('版5を作成しました。版4も残っています（サンプル）'));
+  compare(0);
+</script>
+</body>
+</html>

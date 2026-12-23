@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>メッセージ・取引チャットのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .app { display: grid; grid-template-columns: 16rem minmax(0, 1fr); height: 40rem; overflow: hidden; padding: 0; }
+  .people { overflow: auto; border-right: 1px solid var(--line); }
+  .people button { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; gap: .625rem; align-items: center; width: 100%; padding: .75rem; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+  .people button:hover, .people [aria-current] { background: var(--accent-soft); }
+  .people .cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .num { min-width: 1.375rem; padding: 0 .375rem; border-radius: var(--radius-l); background: #b3261e; color: #fff; font: 700 .75rem/1.375rem system-ui; text-align: center; }
+  .room { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; min-height: 0; }
+  .head { display: flex; align-items: center; gap: .625rem; padding: .625rem 1rem; border-bottom: 1px solid var(--line); }
+  .head > span { flex: 1; line-height: 1.4; }
+  .deal { display: grid; grid-template-columns: 3.5rem 1fr auto; gap: .75rem; align-items: center; padding: .625rem 1rem; border-bottom: 1px solid var(--line); background: var(--accent-soft); }
+  .deal .photo { aspect-ratio: 1; border-radius: var(--radius-s); }
+  .log { overflow: auto; background: var(--bg); }
+  .talk .cutline { display: flex; align-items: center; gap: .75rem; color: var(--muted); font-size: .8125rem; }
+  .talk .cutline::before, .talk .cutline::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+  .talk .fresh { color: var(--danger); font-weight: 700; }
+  .talk .fresh::before, .talk .fresh::after { border-color: var(--danger); }
+  .talk .photo { width: 13rem; max-width: 100%; margin-bottom: .25rem; }
+  .when { margin-top: .25rem; color: var(--muted); font-size: .8125rem; }
+  .me .when { grid-column: 1; }
+  .wait { display: inline-flex; gap: .25rem; }
+  .wait i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--control); animation: hop 1s 6 alternate; }
+  .wait i:nth-child(2) { animation-delay: .2s; }
+  .wait i:nth-child(3) { animation-delay: .4s; }
+  @keyframes hop { to { translate: 0 -.25rem; } }
+  .write { padding: .625rem .75rem; border-top: 1px solid var(--line); background: var(--surface); }
+  .write form { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: end; gap: .375rem; }
+  .write textarea { min-height: 2.75rem; max-height: 8rem; resize: none; field-sizing: content; }
+  .write .button { width: 2.75rem; padding: 0; }
+  .write .add { border-color: transparent; }
+  .sets { display: grid; gap: .375rem; margin-bottom: .5rem; }
+  .sets button { min-height: 2.75rem; padding: .375rem .875rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+  .sets button:hover { background: var(--accent-soft); }
+  .ready { display: flex; align-items: center; gap: .75rem; margin-bottom: .5rem; }
+  .ready .photo { width: 4.5rem; }
+  .desk { display: grid; grid-template-columns: 15rem minmax(0, 1fr) 14rem; overflow: hidden; padding: 0; }
+  .desk > * { min-width: 0; }
+  .queue { border-right: 1px solid var(--line); }
+  .states { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .states button { min-height: 3rem; padding: 0; border: 0; border-bottom: 3px solid var(--line); background: none; color: inherit; font: 600 .875rem/1.3 system-ui, sans-serif; cursor: pointer; }
+  .states [aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  .queue li { padding: .75rem; border-bottom: 1px solid var(--line); }
+  .queue .row { gap: .375rem; justify-content: space-between; }
+  .info { padding: 1rem; border-left: 1px solid var(--line); text-align: center; }
+  .info dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; margin: 1rem 0; text-align: start; font-size: .875rem; }
+  .info dd { margin: 0; }
+  .info li { display: grid; grid-template-columns: 3rem 1fr; gap: .5rem; align-items: center; margin-top: .5rem; text-align: start; font-size: .875rem; }
+  .info li .photo { aspect-ratio: 1; border-radius: var(--radius-s); }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .warn { display: grid; grid-template-columns: auto 1fr; gap: .75rem; margin: 0 1rem 1rem; padding: .875rem; border-radius: var(--radius); }
+  .warn svg { width: 1.75rem; }
+  .warn p { margin: 0; }
+  .record { position: relative; min-height: 31rem; padding: 1.25rem; }
+  .record dl { display: grid; grid-template-columns: 5rem 1fr; gap: .5rem; }
+  .record dd { margin: 0; }
+  .record::before { margin: -1.25rem -1.25rem 1.25rem; }
+  .pop { position: absolute; right: .75rem; bottom: .75rem; width: min(19rem, calc(100% - 1.5rem)); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 12px 32px rgb(0 0 0 / .35); }
+  .pop .head { background: var(--accent); color: var(--on-accent); padding-block: .25rem; }
+  .pop .head button { width: 2.75rem; height: 2.75rem; border: 0; background: none; color: inherit; font: 700 1.125rem/1 system-ui; cursor: pointer; }
+  .pop .head :focus-visible { outline-color: currentColor; outline-offset: -4px; }
+  .pop .box { padding: .75rem; }
+  .back { display: none; }
+  @media (max-width: 48rem) { .desk { grid-template-columns: 1fr; } .queue, .info { border: 0; border-bottom: 1px solid var(--line); } .info { border-top: 1px solid var(--line); } }
+  @media (max-width: 40rem) { .app { grid-template-columns: 1fr; } .app.open .people, .app:not(.open) .room { display: none; } .back { display: grid; } .deal { grid-template-columns: 3.5rem 1fr; } .deal .button { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>メッセージ・取引チャット</h1>
+<p class="muted">架空のフリマアプリ「道具ゆずり場」と、店舗の問い合わせ管理画面です。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="m1"><header class="label"><h2 id="m1">会話一覧・取引情報・新着の区切り・定型文・写真の送信</h2></header><div class="panel app open" id="app"><nav class="people" id="people" aria-label="メッセージ一覧"><button type="button" aria-current="true"><img class="avatar" src="img/person-2.svg" alt="" style="--size:2.75rem"><span class="cut"><strong>佐野 遥</strong><br><span class="small">土曜の午後なら受け取れます</span></span></button><button type="button"><img class="avatar" src="img/person-6.svg" alt="" style="--size:2.75rem"><span class="cut"><strong>木村 樹</strong><br><span class="small">写真をありがとうございます</span></span><span class="num" aria-label="未読2件">2</span></button><button type="button"><img class="avatar" src="img/person-5.svg" alt="" style="--size:2.75rem"><span class="cut"><strong>原 みのり</strong><br><span class="small">無事に届きました</span></span></button></nav><div class="room"><div class="head"><button type="button" class="button icon back" id="back" aria-label="一覧に戻る">←</button><span><strong id="who">佐野 遥</strong><br><span class="small">通常1時間以内に返信</span></span><button type="button" class="button icon" style="border-color:transparent" aria-label="通報・ブロック（下のサンプルへ）" id="to-safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h13l-3 4 3 4H5"/></svg></button></div><div class="deal"><img class="photo" src="img/chair.svg" alt=""><span><strong>木製スツール 2,500円</strong><br><span class="small">支払い済み・受け取り日の調整中</span></span><button type="button" class="button primary" id="fix">日時を決める</button></div><div class="log" id="scroll" tabindex="0" role="log" aria-label="会話"><ul class="talk" id="log"><li class="cutline" style="grid-template-columns:none">5月11日</li><li class="me"><div>座面の傷はどの程度でしょうか。</div><span class="when">18:04・既読</span></li><li><img class="avatar" src="img/person-2.svg" alt=""><div><img class="photo" src="img/chair-side.svg" alt="座面の右角に小さな傷があるスツール">右の角に、2cmほどの傷があります。</div></li><li class="cutline fresh" style="grid-template-columns:none">ここから未読</li><li><img class="avatar" src="img/person-2.svg" alt=""><div>土曜の午後でしたら、駅の北口でお渡しできます。</div></li></ul></div><div class="write"><div class="sets" id="sets" hidden><button type="button">ありがとうございます。では、土曜の14時に北口でお願いします。</button><button type="button">申し訳ありません、その日は都合がつきません。日曜はいかがでしょうか。</button></div><div class="ready" id="ready" hidden><img class="photo" src="img/mug.svg" alt=""><span class="small" style="flex:1">yunomi.jpg・1.2MB</span><button type="button" class="button" id="unready" style="width:auto;padding-inline:.75rem">削除</button></div><form id="write"><button type="button" class="button add" id="photo" aria-label="写真を添付（1枚5MBまで）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5M16 9h.5"/></svg></button><button type="button" class="button add" id="set" aria-label="定型文" aria-expanded="false" aria-controls="sets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.5M4 12h.5M4 18h.5"/></svg></button><textarea id="text" rows="1" aria-label="メッセージ" placeholder="メッセージを入力"></textarea><button class="button primary" aria-label="送信"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L20 4l-5 16-3-7zM12 13l8-9"/></svg></button></form></div></div></div></section>
+<section class="demo" aria-labelledby="m2"><header class="label"><h2 id="m2">対応状況とお客様情報を並べた受信箱</h2></header><div class="panel desk"><div class="queue"><div class="states" id="states" role="group" aria-label="対応の状況"><button type="button" data-state="new" aria-pressed="true"></button><button type="button" data-state="doing" aria-pressed="false"></button><button type="button" data-state="done" aria-pressed="false"></button></div><ul class="plain" id="queue"><li data-state="new"><strong>届いた皿が欠けていた</strong><br><span class="small">森川さん・20分経過</span><div class="row" style="margin-top:.5rem"><button type="button" class="button">担当する</button></div></li><li data-state="new"><strong>領収書を発行してほしい</strong><br><span class="small">大木さん・5分経過</span><div class="row" style="margin-top:.5rem"><button type="button" class="button">担当する</button></div></li><li data-state="doing"><strong>お届け先を変更したい</strong><br><span class="small">林さん・担当 佐野</span><div class="row" style="margin-top:.5rem"><button type="button" class="button">対応済みにする</button></div></li></ul></div><div><ul class="talk" style="background:var(--bg);height:100%"><li><img class="avatar" src="img/person-1.svg" alt=""><div>昨日届いた藍色の皿の縁が欠けていました。<img class="photo" src="img/plate.svg" alt="縁が欠けた藍色の皿"></div></li><li class="me"><div>ご迷惑をおかけし、申し訳ございません。本日、新しい皿を発送いたします。お手元の皿はご返送いただかなくて結構です。</div><span class="when">佐野が返信・10:12</span></li></ul></div><div class="info"><img class="avatar" src="img/person-1.svg" alt="" style="--size:4.5rem"><br><strong>森川 結</strong><dl><dt>会員</dt><dd>3年目</dd><dt>注文回数</dt><dd>12回</dd><dt>お住まい</dt><dd>湖口市</dd></dl><strong class="small">最近の注文</strong><ul class="plain"><li><img class="photo" src="img/plate.svg" alt=""><span>藍色の大皿<br>5月10日</span></li><li><img class="photo" src="img/mug.svg" alt=""><span>湯のみ<br>3月2日</span></li></ul></div></div></section>
+<div class="pair">
+<section class="demo" aria-labelledby="m3"><header class="label"><h2 id="m3">注意喚起・通報・ブロック</h2></header><div class="panel" style="padding:0;overflow:hidden"><ul class="talk" style="background:var(--bg)"><li><img class="avatar" src="img/person-4.svg" alt=""><div>手数料がもったいないので、この口座へ直接振り込んでもらえませんか。</div></li></ul><div class="warn tone" style="--h:40;margin-top:1rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><p><strong>アプリ外での支払いはおやめください</strong><br><span class="small">商品が届かない場合でも、返金できません。</span></p></div><form id="report" style="padding:0 1rem 1rem"><div class="row"><button type="button" class="button" id="report-open" aria-expanded="false" aria-controls="reasons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h13l-3 4 3 4H5"/></svg>通報する</button><button type="button" class="button text" id="block">このユーザーをブロック</button></div><fieldset id="reasons" hidden style="margin-top:1rem"><legend>理由</legend><div class="pills" style="margin-block:.5rem 1rem"><label><input type="radio" name="why" checked>アプリ外での支払いの要求</label><label><input type="radio" name="why">不快な発言</label><label><input type="radio" name="why">偽造品の出品</label></div><button class="button primary">この会話の内容を添えて通報</button></fieldset><p id="reported" role="status" class="small" style="margin:.75rem 0 0"></p></form></div></section>
+<section class="demo" aria-labelledby="m4"><header class="label"><h2 id="m4">画面隅のチャットウィンドウ</h2></header><div class="browser record"><h3>注文 1042</h3><dl><dt>商品</dt><dd>藍色の大皿 1枚</dd><dt>お届け先</dt><dd>湖口市並木町</dd><dt>状況</dt><dd><span class="tag">発送準備中</span></dd></dl><button type="button" class="button" id="pop-open" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>林さんにメッセージを送る</button><div class="pop" id="pop" role="region" aria-label="林さんとの会話"><div class="head"><img class="avatar" src="img/person-6.svg" alt="" style="--size:2rem"><span><strong>林 航</strong></span><button type="button" id="pop-close" aria-label="会話を最小化">−</button></div><ul class="talk"><li><img class="avatar" src="img/person-6.svg" alt=""><div>お届け先を職場に変更できますか。</div></li></ul><div class="box"><label for="pop-text" class="small">返信</label><textarea id="pop-text" rows="2">はい、変更を承ります。</textarea><button type="button" class="button primary" id="pop-send" style="margin-top:.5rem">送信</button><p id="pop-status" role="status" class="small" style="margin:.5rem 0 0"></p></div></div></div></section>
+</div>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  function bubble(text, photo) {
+    const item = document.createElement('li');
+    item.className = 'me';
+    item.innerHTML = `<div>${photo ? '<img class="photo" src="img/mug.svg" alt="発送した湯のみの写真">' : ''}</div><span class="when">送信中</span>`;
+    item.firstElementChild.append(text); // 文字として入れ、HTMLとしては扱わない
+    by('log').append(item);
+    by('scroll').scrollTop = by('scroll').scrollHeight;
+    setTimeout(() => { item.lastElementChild.textContent = 'たった今・送信済み'; }, 500);
+    setTimeout(() => { item.lastElementChild.textContent = 'たった今・既読'; const wait = by('log').querySelector('li:nth-child(3)').cloneNode(false); wait.innerHTML = '<img class="avatar" src="img/person-2.svg" alt=""><div><span class="wait" aria-hidden="true"><i></i><i></i><i></i></span><span class="small">佐野さんが入力中</span></div>'; by('log').querySelector('.typing')?.remove(); wait.className = 'typing'; by('log').append(wait); by('scroll').scrollTop = by('scroll').scrollHeight; }, 1200);
+  }
+  function send() { const text = by('text').value.trim(); if (!text && by('ready').hidden) return; bubble(text, !by('ready').hidden); by('text').value = ''; by('ready').hidden = true; }
+  by('write').addEventListener('submit', (event) => { event.preventDefault(); send(); });
+  by('text').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); send(); } });
+  by('photo').addEventListener('click', () => { by('ready').hidden = false; by('unready').focus(); });
+  by('unready').addEventListener('click', () => { by('ready').hidden = true; by('photo').focus(); });
+  const sets = (show) => { by('sets').hidden = !show; by('set').setAttribute('aria-expanded', String(show)); };
+  by('set').addEventListener('click', () => sets(by('sets').hidden));
+  by('sets').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) { by('text').value = button.textContent; sets(false); by('text').focus(); } });
+  by('fix').addEventListener('click', () => { by('text').value = '土曜の14時に、駅の北口でいかがでしょうか。'; by('text').focus(); });
+  by('to-safe').addEventListener('click', () => { by('m3').scrollIntoView(); by('report-open').focus(); });
+  const people = [...by('people').children];
+  people.forEach((person) => person.addEventListener('click', () => { people.forEach((one) => one.removeAttribute('aria-current')); person.setAttribute('aria-current', 'true'); person.querySelector('.num')?.remove(); by('app').classList.add('open'); by('who').textContent = person.querySelector('strong').textContent; say(`${by('who').textContent}との会話を開きました`); if (by('back').offsetParent) by('back').focus(); }));
+  by('back').addEventListener('click', () => { by('app').classList.remove('open'); by('people').querySelector('[aria-current]').focus(); });
+
+  let state = 'new';
+  const names = { new: '未対応', doing: '対応中', done: '対応済み' };
+  function queue() {
+    const rows = [...by('queue').children];
+    rows.forEach((row) => { row.hidden = row.dataset.state !== state; });
+    [...by('states').children].forEach((button) => { button.textContent = `${names[button.dataset.state]} ${rows.filter((row) => row.dataset.state === button.dataset.state).length}`; button.setAttribute('aria-pressed', String(button.dataset.state === state)); });
+  }
+  by('states').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) { state = button.dataset.state; queue(); } });
+  by('queue').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; const row = button.closest('li'); const next = row.dataset.state === 'new' ? 'doing' : 'done'; row.dataset.state = next; if (next === 'done') button.remove(); else button.textContent = '対応済みにする'; queue(); say(`${names[next]}に移しました`); by('states').querySelector('[aria-pressed="true"]').focus(); });
+  queue();
+  by('report-open').addEventListener('click', () => { by('reasons').hidden = !by('reasons').hidden; by('report-open').setAttribute('aria-expanded', String(!by('reasons').hidden)); });
+  by('report').addEventListener('submit', (event) => { event.preventDefault(); by('reasons').hidden = true; by('report-open').setAttribute('aria-expanded', 'false'); by('reported').textContent = '通報を受け付けました。24時間以内に確認し、結果をお知らせします（サンプル）'; by('report-open').focus(); });
+  by('block').addEventListener('click', () => { const on = by('block').textContent === 'このユーザーをブロック'; by('block').textContent = on ? 'ブロックを解除' : 'このユーザーをブロック'; by('reported').textContent = on ? '今後、このユーザーからのメッセージは届きません。相手には通知されません' : 'ブロックを解除しました'; });
+  const pop = (show) => { by('pop').hidden = !show; by('pop-open').hidden = show; by(show ? 'pop-text' : 'pop-open').focus(); };
+  by('pop-close').addEventListener('click', () => pop(false));
+  by('pop-open').addEventListener('click', () => pop(true));
+  by('pop-send').addEventListener('click', () => { by('pop-status').textContent = by('pop-text').value.trim() ? '送信しました（サンプル）' : '返信を入力してください'; });
+</script>
+</body>
+</html>

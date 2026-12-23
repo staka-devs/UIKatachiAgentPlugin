@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja" data-look="shop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商品の購入エリアのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .buy { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: start; }
+  .box { display: grid; gap: 1.125rem; }
+  .box p { margin: 0; }
+  .price { font-size: 1.75rem; font-weight: 700; }
+  .colors { display: flex; gap: .75rem; margin-top: .5rem; }
+  .colors label { position: relative; width: 3rem; height: 3rem; border: 1px solid var(--control); border-radius: 50%; background: var(--c); cursor: pointer; }
+  .colors input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .colors label:has(:checked) { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .colors label:has(:focus-visible), .sizes label:has(:focus-visible) { box-shadow: 0 0 0 7px var(--accent-soft), 0 0 0 9px var(--text); }
+  .sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-top: .5rem; }
+  .sizes label { position: relative; display: grid; place-items: center; min-height: 3rem; border: 1px solid var(--control); border-radius: var(--radius-s); background: var(--surface); cursor: pointer; }
+  .sizes input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .sizes label:has(:checked) { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .sizes .none { border-style: dashed; color: var(--muted); background: linear-gradient(to top right, transparent calc(50% - 1px), var(--control) 50%, transparent calc(50% + 1px)); }
+  .stock { display: grid; grid-template-columns: 1.5rem 1fr; gap: .25rem .625rem; align-items: center; }
+  .stock svg { width: 1.5rem; }
+  .num { display: inline-flex; align-items: center; border: 1px solid var(--control); border-radius: var(--radius); overflow: hidden; }
+  .num button { width: 2.75rem; height: 2.75rem; border: 0; background: var(--surface); color: inherit; font-size: 1.25rem; cursor: pointer; }
+  .num button:disabled { color: var(--muted); cursor: not-allowed; }
+  .num output { min-width: 2.5rem; text-align: center; font-weight: 700; }
+  .ways { display: grid; gap: .5rem; margin-top: .5rem; }
+  .ways label { display: grid; grid-template-columns: auto 1fr auto; gap: .25rem .75rem; align-items: center; padding: .875rem 1rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+  .ways label:has(:checked) { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .ways .more { grid-column: 2 / -1; font-weight: 400; font-size: .875rem; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .wrap { display: grid; grid-template-columns: 9rem 1fr; gap: 1.25rem; align-items: start; }
+  .wrap .opts { display: grid; gap: .75rem; }
+  .follow { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: 3rem 1fr auto; gap: .75rem; align-items: center; padding: .625rem .875rem; border-top: 1px solid var(--line); background: var(--surface); box-shadow: 0 -6px 18px rgb(0 0 0 / .15); }
+  .follow .photo { aspect-ratio: 1; border-radius: var(--radius-s); }
+  .device .fill { padding: 1rem; }
+  dialog { width: min(34rem, 94vw); border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); }
+  dialog::backdrop { background: rgb(0 0 0 / .6); }
+  dialog table { width: 100%; border-collapse: collapse; }
+  dialog th, dialog td { padding: .5rem; border-bottom: 1px solid var(--line); text-align: center; }
+  dialog svg { display: block; width: 14rem; margin: 0 auto; }
+  @media (max-width: 40rem) { .buy, .wrap { grid-template-columns: 1fr; gap: 1rem; } .wrap .photo { max-width: 9rem; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>商品の購入エリア</h1>
+<p class="muted">架空の生活道具店の、エプロンとお茶です。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="y1"><header class="label"><h2 id="y1">購入エリアの基本形（カラー・サイズ・在庫・お届け日）</h2></header><div class="buy"><img class="photo" id="shot" src="img/apron.svg" alt="帆布エプロン"><form class="panel box" id="buy" novalidate><div><h3 style="font-size:1.375rem">帆布エプロン</h3><a href="reviews.html"><span class="stars" style="--score:4.6" aria-hidden="true"></span> 4.6（38件）</a></div><p><span class="price">6,800円</span>（税込）<br><span class="small">送料660円。8,000円以上のご購入で無料</span></p><fieldset><legend>カラー: <span id="color">青緑</span></legend><div class="colors" id="colors"><label style="--c:#3f7f8c"><input type="radio" name="color" value="0" aria-label="青緑" checked></label><label style="--c:#a05f3f"><input type="radio" name="color" value="200" aria-label="テラコッタ"></label><label style="--c:#8060a0"><input type="radio" name="color" value="90" aria-label="藤色"></label></div></fieldset><fieldset id="size-set" aria-describedby="size-error"><legend>サイズ: <span id="size">選択してください</span></legend><div class="sizes" id="sizes"></div><p class="error" id="size-error" role="alert"></p><button type="button" class="button text" id="guide-open" style="padding-inline:0">サイズガイド</button></fieldset><div class="stock" id="stock" aria-live="polite"><span id="stock-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2zM14 10h4l4 4v2h-8M6 19a2 2 0 100-4 2 2 0 000 4zM18 19a2 2 0 100-4 2 2 0 000 4z"/></svg></span><span id="stock-text">サイズを選択すると、お届け日を表示します</span></div><div id="have"><div class="row"><div class="num" role="group" aria-label="数量"><button type="button" id="less" aria-label="1つ減らす" disabled>−</button><output id="count" aria-live="polite">1</output><button type="button" id="more" aria-label="1つ増やす">＋</button></div><button class="button primary" style="flex:1 1 11rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/></svg>カートに入れる</button></div></div><div id="none" hidden><label for="mail">再入荷時にメールでお知らせします</label><div class="row" style="margin-top:.375rem;flex-wrap:nowrap"><input id="mail" type="email" autocomplete="email" placeholder="name@example.com"><button type="button" class="button primary" id="tell" style="flex:none">登録する</button></div></div><p id="done" class="small" role="status"></p></form></div><dialog id="guide" aria-labelledby="guide-title"><h3 id="guide-title">サイズガイド</h3><svg viewBox="0 0 240 220" aria-hidden="true"><path d="M92 30h56l10 50q32 6 32 18v96H50V98q0-12 32-18z" fill="#3f7f8c"/><path d="M30 30v164M24 30h12M24 194h12M50 208h140M50 202v12M190 202v12" stroke="var(--text)" stroke-width="3"/><g fill="var(--text)" font-family="system-ui" font-size="15" font-weight="700"><text x="6" y="118">着丈</text><text x="112" y="204" fill="#fff">幅</text></g></svg><table><thead><tr><th scope="col">サイズ</th><th scope="col">着丈</th><th scope="col">幅</th><th scope="col">身長の目安</th></tr></thead><tbody><tr><th scope="row">S</th><td>78cm</td><td>66cm</td><td>145〜155cm</td></tr><tr><th scope="row">M</th><td>85cm</td><td>72cm</td><td>155〜170cm</td></tr><tr><th scope="row">L</th><td>92cm</td><td>78cm</td><td>170〜182cm</td></tr></tbody></table><button type="button" class="button" id="guide-close" style="margin-top:1rem">閉じる</button></dialog></section>
+<div class="pair">
+<section class="demo" aria-labelledby="y2"><header class="label"><h2 id="y2">通常購入・定期購入の選択</h2></header><form class="panel" id="way"><div class="row" style="flex-wrap:nowrap;margin-bottom:1rem"><img class="photo" src="img/teapot.svg" alt="" style="width:6rem"><div><h3>湖畔の番茶 200g</h3><span class="small">1日2杯で、約1か月</span></div></div><fieldset><legend>購入方法</legend><div class="ways"><label><input type="radio" name="way" value="once" checked>通常購入<strong>1,200円</strong></label><label><input type="radio" name="way" value="keep">定期購入<strong>1,080円</strong><span class="more">毎回10%割引。2回目以降はいつでも解約できます</span></label></div></fieldset><div id="cycle" hidden style="margin-top:1rem"><label for="every">お届け間隔</label><select id="every" style="margin-top:.375rem"><option value="1">1か月ごと</option><option value="2">2か月ごと</option></select></div><p id="way-text" class="small" role="status" style="margin:1rem 0"></p><button class="button primary" style="width:100%">この内容でカートに入れる</button></form></section>
+<section class="demo" aria-labelledby="y3"><header class="label"><h2 id="y3">ギフト設定</h2></header><form class="panel wrap" id="gift"><img class="photo" src="img/gift.svg" alt="赤いひもをかけた白い箱"><div class="opts"><label class="row"><input type="checkbox" value="330" checked>ギフトボックス（+330円）</label><label class="row"><input type="checkbox" value="0">のしを付ける（無料）</label><label class="row"><input type="checkbox" value="880" id="name-on">名入れ（+880円、お届けまで3日追加）</label><div id="name-box" hidden><label for="name">名入れの文字（ローマ字10文字まで）</label><input id="name" maxlength="10" autocomplete="off" style="margin-top:.375rem"></div><div><label for="card">メッセージカード（30文字まで、無料）</label><textarea id="card" rows="2" maxlength="30" style="margin-top:.375rem"></textarea><span class="small" id="left" aria-live="polite">残り30文字</span></div><strong id="gift-sum" role="status"></strong></div></form></section>
+</div>
+<section class="demo" aria-labelledby="y4"><header class="label"><h2 id="y4">追従する購入バー</h2><p class="muted">枠内を下にスクロールし、元のボタンが見えなくなると表示されます。</p></header><div class="device" style="--tall:32rem"><div class="fill" id="long" tabindex="0" role="region" aria-label="エプロンの商品ページ"><img class="photo" src="img/apron.svg" alt=""><h3 style="margin-top:.75rem">帆布エプロン</h3><p>6,800円</p><button type="button" class="button primary" id="first" style="width:100%">カートに入れる</button><p style="margin-top:1rem">洗うほど柔らかくなる、厚手の綿生地です。</p><img class="photo" src="img/apron-detail.svg" alt=""><p style="margin-top:1rem">ポケットの端は、金具で補強しています。</p><img class="photo" src="img/workshop.svg" alt=""><p style="margin-top:1rem">油や土の汚れは、ぬるま湯と石けんで落とせます。</p></div><div class="follow" id="follow" hidden><img class="photo" src="img/apron.svg" alt=""><span><strong>6,800円</strong><br><span class="small">青緑・M</span></span><button type="button" class="button primary">カートに入れる</button></div></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const stock = { 0: { S: 12, M: 3, L: 8 }, 200: { S: 5, M: 0, L: 6 }, 90: { S: 0, M: 9, L: 0 } };
+  const pick = (name) => document.querySelector(`[name="${name}"]:checked`);
+  function sizes() {
+    const keep = pick('size')?.value;
+    const now = stock[pick('color').value];
+    by('sizes').innerHTML = Object.entries(now).map(([size, left]) => `<label class="${left ? '' : 'none'}"><input type="radio" name="size" value="${size}" aria-label="${size}${left ? '' : '、在庫切れ'}" ${size === keep ? 'checked' : ''}>${size}</label>`).join('');
+  }
+  function draw() {
+    const size = pick('size')?.value;
+    by('color').textContent = pick('color').getAttribute('aria-label');
+    by('shot').style.filter = `hue-rotate(${pick('color').value}deg)`;
+    by('size').textContent = size ?? '選択してください';
+    const left = size && stock[pick('color').value][size];
+    if (size) by('size-error').textContent = '';
+    by('stock-text').innerHTML = !size ? 'サイズを選択すると、お届け日を表示します' : left === 0 ? '<strong>在庫切れ</strong>・6月中旬に入荷予定です' : `<strong>${left <= 3 ? `残り${left}点` : '在庫あり'}</strong>・14時までのご注文で、明日お届けします`;
+    by('have').hidden = left === 0;
+    by('none').hidden = left !== 0;
+    number(1);
+  }
+  function number(value) { const max = (pick('size') && stock[pick('color').value][pick('size').value]) || 5; const count = Math.min(Math.max(1, value), max, 5); by('count').textContent = count; by('less').disabled = count === 1; by('more').disabled = count === Math.min(max, 5); }
+  by('less').addEventListener('click', () => number(+by('count').textContent - 1));
+  by('more').addEventListener('click', () => number(+by('count').textContent + 1));
+  by('colors').addEventListener('change', () => { sizes(); draw(); });
+  by('sizes').addEventListener('change', draw);
+  by('buy').addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!pick('size')) { by('size-error').textContent = 'サイズを選択してください'; by('sizes').querySelector('input').focus(); return; }
+    if (!by('none').hidden) return;
+    by('done').textContent = `${by('color').textContent}・${pick('size').value}を${by('count').textContent}点、カートに追加しました（サンプル）`;
+  });
+  by('tell').addEventListener('click', () => { const ok = by('mail').value.includes('@'); by('done').textContent = ok ? '再入荷時にお知らせします（サンプル）' : 'メールアドレスを確認してください'; if (!ok) by('mail').focus(); });
+  by('guide-open').addEventListener('click', () => by('guide').showModal());
+  by('guide-close').addEventListener('click', () => by('guide').close());
+  sizes();
+  draw();
+
+  function way() { const keep = pick('way').value === 'keep'; by('cycle').hidden = !keep; const every = +by('every').value; by('way-text').textContent = keep ? `初回・2回目以降ともに1,080円（税込）です。${every}か月ごとにお届けし、1年間で${12 / every}回、${(12 / every * 1080).toLocaleString()}円です。解約は、次回発送日の7日前まで会員ページで承ります。` : '1回のみのお届けです。1,200円（税込）'; }
+  by('way').addEventListener('change', way);
+  by('way').addEventListener('submit', (event) => { event.preventDefault(); say('カートに追加しました（サンプル）'); by('way').querySelector('.primary').textContent = 'カートに追加しました'; });
+  way();
+  function gift() { by('name-box').hidden = !by('name-on').checked; by('left').textContent = `残り${30 - by('card').value.length}文字`; const add = [...by('gift').querySelectorAll('input:checked')].reduce((sum, box) => sum + +box.value, 0); by('gift-sum').textContent = `ギフト設定の追加料金 ${add.toLocaleString()}円・${by('name-on').checked ? '5月18日' : '5月15日'}にお届け予定です`; }
+  by('gift').addEventListener('input', gift);
+  by('gift').addEventListener('submit', (event) => event.preventDefault());
+  gift();
+  new IntersectionObserver(([entry]) => { by('follow').hidden = entry.isIntersecting; }, { root: by('long') }).observe(by('first'));
+</script>
+</body>
+</html>

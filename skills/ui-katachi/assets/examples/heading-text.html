@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja" data-look="inn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>見出しと本文のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .reading { max-width: 38rem; margin-inline: auto; line-height: 1.9; }
+  .reading p { margin-bottom: 1.25rem; }
+  .pairs { display: grid; }
+  .pairs > div { display: grid; grid-template-columns: 16rem 1fr; gap: .5rem 2rem; padding: 1.5rem 0; border-bottom: 1px solid var(--line); }
+  .pairs p { margin: 0; }
+  .points { display: grid; grid-template-columns: 1fr 18rem; gap: 2rem; align-items: start; }
+  .points ul { margin: .5rem 0 0; padding-left: 1.25rem; }
+  .quote { margin: 2rem auto; max-width: 42rem; text-align: center; }
+  .quote blockquote { margin: 0 0 1.25rem; font-size: clamp(1.375rem, 4vw, 2rem); font-weight: 700; line-height: 1.6; word-break: auto-phrase; }
+  @media (max-width: 48rem) { .pairs > div, .points { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>見出しと本文</h1>
+  <p class="muted">架空の学童保育を題材に、画像やカードを使わず文章だけで伝えます。</p>
+  <section class="demo" aria-labelledby="h1"><header class="label"><h2 id="h1">1カラムの読み物</h2></header><div class="reading"><h3>放課後の時間割を、あえて決めない理由</h3><p>ここでは、宿題の時間を一斉に決めていません。学校を終えた子どもたちは、疲れ具合も、やりたいことも、それぞれ違うからです。</p><p>着いた順におやつを食べると、机に向かう子、外へ駆け出す子、寝転ぶ子に分かれます。帰る時刻だけは、全員分を黒板に書いています。</p></div></section>
+  <section class="demo" aria-labelledby="h2"><header class="label"><h2 id="h2">見出しと本文の2カラム</h2></header><div class="pairs"><div><h3>宿題を忘れそうなとき</h3><p>17時に一度だけ声をかけます。取りかかるかどうかは、本人に任せています。</p></div><div><h3>友だちとけんかをしたとき</h3><p>すぐに白黒をつけず、それぞれの話を別々に聞きます。保護者の方には、お迎えの際にお伝えします。</p></div><div><h3>熱が出たとき</h3><p>別室で休んでもらい、登録された連絡先へ順にお電話します。</p></div></div></section>
+  <section class="demo" aria-labelledby="h3"><header class="label"><h2 id="h3">本文と要点</h2></header><div class="points"><div><h3>夏休み期間のお預かりについて</h3><p>夏休み中は、朝8時に開所します。昼食はご持参ください。前日の正午まで、お弁当の注文も承ります。</p><p>8月13日から15日は、お盆のため休所します。この期間のお預かり先にお困りの方は、7月10日までにご相談ください。</p></div><aside class="panel" aria-labelledby="summary"><h4 id="summary" style="margin:0">ご確認いただきたいこと</h4><ul><li>開所時間は8時から18時まで</li><li>昼食は持参、または前日正午までに注文</li><li>8月13日から15日は休所</li></ul></aside></div></section>
+  <section class="demo" aria-labelledby="h4"><header class="label"><h2 id="h4">大きな引用</h2></header><figure class="quote"><blockquote><p style="margin:0">「早くしなさい」と言わずに済む日が、週に2日できました。</p></blockquote><figcaption>小学2年生の保護者（架空）</figcaption></figure></section>
+</main>
+</body>
+</html>

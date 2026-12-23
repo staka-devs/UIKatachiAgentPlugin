@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在庫・貸出管理のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .rent { display: grid; grid-template-columns: 15rem 1fr; gap: 1.5rem; }
+  .rent > div { min-width: 0; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: .375rem; }
+  .days button { display: grid; justify-items: center; align-content: end; gap: .25rem; min-height: 8rem; padding: .375rem .125rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: inherit; font: inherit; font-size: .875rem; cursor: pointer; }
+  .days i { width: 1.5rem; height: calc(var(--n) * .75rem); border-radius: 4px 4px 0 0; background: #2f8f62; } .days .low i { background: #d98500; } .days .none i { height: 2px; background: var(--danger); }
+  .days [aria-pressed="true"] { border: 2px solid var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .mine li { display: grid; grid-template-columns: 5rem 1fr auto; gap: .5rem .875rem; align-items: center; padding-block: .875rem; border-bottom: 1px solid var(--line); }
+  .wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .wrap table { width: 100%; border-collapse: collapse; } .wrap th, .wrap td { padding: .5rem .75rem; border-bottom: 1px solid var(--line); text-align: start; white-space: nowrap; } .wrap .n { text-align: end; }
+  .wrap .late { background: var(--danger-soft); }
+  .wrap .photo { width: 3rem; border-radius: var(--radius-s); }
+  .count { display: inline-flex; align-items: center; border: 1px solid var(--control); border-radius: var(--radius); overflow: hidden; }
+  .count button { width: 2.75rem; height: 2.75rem; border: 0; background: var(--bg); color: inherit; font-size: 1.25rem; cursor: pointer; } .count output { min-width: 3rem; text-align: center; font-weight: 700; }
+  .back li { display: grid; gap: .5rem; padding-block: .75rem; border-bottom: 1px solid var(--line); }
+  .low-list { display: grid; gap: .75rem; }
+  .low-list li { display: grid; grid-template-columns: 1fr auto; gap: .5rem 1rem; align-items: center; padding: .875rem 1rem; }
+  .gauge { grid-column: 1 / -1; position: relative; height: .875rem; border-radius: var(--radius-l); background: linear-gradient(90deg, var(--c) var(--v), var(--line) 0); }
+  .gauge::after { content: ""; position: absolute; left: var(--line-at); top: -.25rem; bottom: -.25rem; width: 3px; background: var(--text); }
+  .move { display: grid; gap: 1rem; }
+  .move .row { justify-content: space-between; }
+  .move .photo { width: 8rem; }
+  .move .big { font-size: 1.5rem; font-weight: 700; }
+  @media (max-width: 40rem) { .rent { grid-template-columns: 1fr; } .days { gap: .1875rem; } .days button { font-size: .75rem; } .mine li { grid-template-columns: 4rem 1fr; } .mine .button { grid-column: 2; justify-self: start; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>在庫・貸出管理</h1>
+<p class="muted">架空の公民館の備品管理画面です。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="k1"><header class="label"><h2 id="k1">日別の在庫から予約</h2><p class="muted">棒の高さは、その日に貸し出せる台数を示します。</p></header><div class="panel rent" style="margin-top:1rem"><div><img class="photo" src="img/projector.svg" alt="壁に映像を投影するプロジェクター"><h3 style="margin-top:.75rem">プロジェクター</h3><p class="small" style="margin:0">全5台</p></div><div><div class="days" id="days" role="group" aria-label="貸出日と返却日"></div><p id="rent-text" role="status" style="margin:1rem 0 .75rem"></p><div class="row"><span class="count"><button type="button" id="minus" aria-label="1台減らす">−</button><output id="rent-n">1</output><button type="button" id="plus" aria-label="1台増やす">＋</button></span><button type="button" class="button primary" id="rent-go"></button></div></div></div></section>
+<div class="pair">
+<section class="demo" aria-labelledby="k2"><header class="label"><h2 id="k2">返却期限と延長</h2></header><ul class="plain panel mine" id="mine"><li><img class="photo" src="img/camera.svg" alt=""><span><strong>カメラ</strong><br><span class="small">5月16日まで・残り2日</span></span><button type="button" class="button" id="longer">3日間延長する</button></li><li><img class="photo" src="img/tent.svg" alt=""><span><strong>テント</strong> <span class="tag tone" style="--h:10">1日超過</span><br><span class="small">次の予約があるため延長できません。1階の窓口へご返却ください（21時まで）</span></span></li></ul></section>
+<section class="demo" aria-labelledby="k3"><header class="label"><h2 id="k3">返却の受付</h2></header><form class="panel" id="back"><strong>里見さん・カメラ一式</strong><ul class="plain back" id="back-list"></ul><button class="button primary" id="back-go" style="margin-top:1rem"></button></form></section>
+</div>
+<section class="demo" aria-labelledby="k4"><header class="label"><h2 id="k4">延滞を優先表示する貸出台帳</h2></header><div class="wrap" tabindex="0" role="region" aria-label="貸出中の備品"><table><thead><tr><th scope="col">備品</th><th scope="col">利用者</th><th scope="col">返却期限</th><th scope="col">督促</th></tr></thead><tbody id="book"><tr class="late"><td><span class="row" style="flex-wrap:nowrap"><img class="photo" src="img/tent.svg" alt=""><strong>テント</strong></span></td><td>森・000-0000-0000</td><td>5月13日 <span class="tag tone" style="--h:10">1日延滞</span></td><td><button type="button" class="button">督促を送る</button></td></tr><tr class="late"><td><span class="row" style="flex-wrap:nowrap"><img class="photo" src="img/bicycle.svg" alt=""><strong>自転車</strong></span></td><td>日野・000-0000-0000</td><td>5月10日 <span class="tag tone" style="--h:10">4日延滞</span></td><td><span class="small">昨日送信済み</span></td></tr><tr><td><span class="row" style="flex-wrap:nowrap"><img class="photo" src="img/camera.svg" alt=""><strong>カメラ</strong></span></td><td>里見・000-0000-0000</td><td>5月16日</td><td></td></tr></tbody></table></div></section>
+<div class="pair">
+<section class="demo" aria-labelledby="k5"><header class="label"><h2 id="k5">在庫不足の一覧</h2><p class="muted">縦線は発注点を示します。</p></header><ul class="plain low-list" id="low" style="margin-top:1rem"></ul></section>
+<section class="demo" aria-labelledby="k6"><header class="label"><h2 id="k6">その場での入出庫</h2></header><form class="panel move" id="move"><div class="row" style="justify-content:start"><img class="photo" src="img/bolts.svg" alt="仕切り箱に入ったねじと部品"><div><strong>木ねじ 4mm</strong><br><span class="small">棚 B-3・D-0412</span></div></div><div class="pills" role="radiogroup" aria-label="入出庫の区分"><label><input type="radio" name="way" value="-1" checked>出庫</label><label><input type="radio" name="way" value="1">入庫</label></div><div class="row"><span class="count"><button type="button" data-step="-10" aria-label="10本減らす">−</button><output id="move-n">20</output><button type="button" data-step="10" aria-label="10本増やす">＋</button></span><span class="big" id="after"></span></div><select aria-label="用途" id="why"><option>ダイニングチェアの修理</option><option>棚づくり教室</option><option>納品</option></select><button class="button primary" id="move-go">記録する</button></form></section>
+</div>
+<section class="demo" aria-labelledby="k7"><header class="label"><h2 id="k7">入出庫履歴と在庫数</h2></header><div class="wrap" tabindex="0" role="region" aria-label="木ねじ 4mmの入出庫履歴"><table><thead><tr><th scope="col">日時</th><th scope="col">担当者・用途</th><th scope="col" class="n">増減</th><th scope="col" class="n">在庫</th></tr></thead><tbody id="history"></tbody></table></div></section>
+<section class="demo" aria-labelledby="k8"><header class="label"><h2 id="k8">棚卸差異の調整</h2></header><form id="check" novalidate><div class="wrap" tabindex="0" role="region" aria-label="棚卸"><table><thead><tr><th scope="col">備品</th><th scope="col" class="n">帳簿</th><th scope="col">実数</th><th scope="col">差異</th><th scope="col">理由</th></tr></thead><tbody id="check-list"></tbody></table></div><p class="error" id="check-error" role="alert"></p><button class="button primary" id="check-go"></button></form></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const left = [3, 4, 1, 2, 5, 5, 0];
+  const names = ['14日（木）', '15日（金）', '16日（土）', '17日（日）', '18日（月）', '19日（火）', '20日（水）'];
+  let range = [0, 1];
+  let picking = false;
+  let need = 1;
+  by('days').innerHTML = left.map((count, i) => `<button type="button" value="${i}" class="${count ? count < 2 ? 'low' : '' : 'none'}"><span><span class="visually-hidden">在庫</span>${count}台</span><i style="--n:${count}"></i><span>${names[i].slice(0, 2)}<br>${names[i][4]}</span></button>`).join('');
+  function rent() {
+    const [from, to] = range;
+    const min = Math.min(...left.slice(from, to + 1));
+    by('days').querySelectorAll('button').forEach((button, i) => button.setAttribute('aria-pressed', String(i >= from && i <= to)));
+    by('rent-n').textContent = need;
+    const ok = !picking && min >= need;
+    by('rent-text').textContent = picking ? '返却日を選択してください' : ok ? `${names[from]}から${names[to]}まで、${need}台を貸し出せます` : `${names[from + left.slice(from, to + 1).indexOf(min)]}の在庫は${min}台なので、${need}台は貸し出せません`;
+    by('rent-go').disabled = !ok;
+    by('rent-go').textContent = `${need}台を${to - from + 1}日間予約する`;
+  }
+  by('days').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; const day = +button.value; if (picking) { range = [Math.min(range[0], day), Math.max(range[0], day)]; picking = false; } else { range = [day, day]; picking = true; } rent(); });
+  by('minus').addEventListener('click', () => { need = Math.max(1, need - 1); rent(); });
+  by('plus').addEventListener('click', () => { need = Math.min(5, need + 1); rent(); });
+  by('rent-go').addEventListener('click', () => say('予約しました（サンプル）'));
+  rent();
+  by('longer').addEventListener('click', () => { by('longer').closest('li').querySelector('.small').textContent = '5月19日まで・残り5日（延長は1回まで）'; by('longer').disabled = true; by('longer').textContent = '✓ 延長済み'; say('5月19日まで延長しました（サンプル）'); });
+  const set = ['カメラ', 'バッテリー 2個', '充電器'];
+  by('back-list').innerHTML = set.map((name, i) => `<li><strong>${name}</strong><div class="pills" role="radiogroup" aria-label="${name}">${['返却済み', '破損あり', '未返却'].map((state, j) => `<label><input type="radio" name="b${i}" value="${state}" ${j === (i === 2 ? 2 : 0) ? 'checked' : ''}>${state}</label>`).join('')}</div></li>`).join('');
+  const back = () => { const list = [...by('back').querySelectorAll(':checked')].map((radio) => radio.value); const wait = list.filter((state) => state === '未返却').length; const broken = list.filter((state) => state === '破損あり').length; by('back-go').textContent = `${wait ? `${wait}点を未返却として受け付ける` : 'すべて返却済みにする'}${broken ? `（${broken}点は修理へ）` : ''}`; };
+  by('back').addEventListener('change', back);
+  by('back').addEventListener('submit', (event) => { event.preventDefault(); say(`${by('back-go').textContent}で記録しました（サンプル）`); });
+  back();
+  by('book').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) { button.parentElement.innerHTML = '<span class="small">送信済み</span>'; say('森さんに督促を送信しました（サンプル）'); } });
+  const low = [['仕上げ用オイル', 2, 5, 12, '本', 0], ['紙やすり', 18, 30, 60, '枚', 100], ['木ねじ 3mm', 90, 100, 400, '本', 0]];
+  by('low').innerHTML = low.map(([name, now, line, max, unit, coming]) => `<li class="panel"><span><strong>${name}</strong><br><span class="small">在庫${now}${unit}・発注点${line}${unit}</span></span>${coming ? `<span class="tag tone" style="--h:205">${coming}${unit}は明日納品予定</span>` : `<button type="button" class="button">${max - now}${unit}を発注</button>`}<span class="gauge" style="--v:${now / max * 100}%;--line-at:${line / max * 100}%;--c:${now / line < .5 ? '#c2362b' : '#d98500'}" aria-hidden="true"></span></li>`).join('');
+  by('low').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) { const tag = document.createElement('span'); tag.className = 'tag tone'; tag.style.setProperty('--h', 205); tag.textContent = '✓ 発注済み'; button.replaceWith(tag); say('発注しました（サンプル）'); } });
+  let moves = [['5月14日 09:10', '里見・ダイニングチェアの修理', -16], ['5月12日 15:30', '森・納品', 200], ['5月12日 10:05', 'みなと・棚づくり教室', -45], ['5月1日', '棚卸', 61]];
+  let step = 20;
+  const now = () => moves.reduce((sum, row) => sum + row[2], 0);
+  const way = () => +by('move').querySelector(':checked').value;
+  function stock() { let rest = now(); by('history').innerHTML = moves.map(([when, who, count]) => { const html = `<tr><td>${when}</td><td>${who}</td><td class="n">${count > 0 ? '＋' : '−'}${Math.abs(count)}</td><td class="n"><strong>${rest}</strong></td></tr>`; rest -= count; return html; }).join(''); by('move-n').textContent = step; const after = now() + way() * step; by('after').textContent = after < 0 ? `${now()}本しか在庫がありません` : `${now()} → ${after}本`; by('move-go').disabled = after < 0; }
+  by('move').addEventListener('click', (event) => { const add = event.target.closest('button')?.dataset.step; if (add) { step = Math.max(10, step + +add); stock(); } });
+  by('move').addEventListener('change', stock);
+  by('move').addEventListener('submit', (event) => { event.preventDefault(); moves = [['たった今', `あなた・${by('why').value}`, way() * step], ...moves]; stock(); say(`記録しました。在庫は${now()}本です（サンプル）`); });
+  stock();
+  const real = [['工具箱', 8, 8], ['延長コード', 12, 10], ['折りたたみ机', 20, 21]];
+  by('check-list').innerHTML = real.map(([name, book, count], i) => `<tr><td><strong>${name}</strong></td><td class="n">${book}</td><td><input type="number" min="0" value="${count}" data-book="${book}" aria-label="${name}の実数" style="width:6rem"></td><td data-gap></td><td><select aria-label="${name}の差異の理由" data-why="${i}"><option value="">選択してください</option><option>破損による廃棄</option><option>貸出の記録漏れ</option><option>不明</option></select></td></tr>`).join('');
+  function gaps() { let count = 0; by('check-list').querySelectorAll('tr').forEach((row) => { const input = row.querySelector('input'); const empty = input.value === ''; const gap = +input.value - +input.dataset.book; if (gap || empty) count += 1; row.querySelector('[data-gap]').innerHTML = empty ? '<span class="tag">未返却</span>' : gap ? `<span class="tag tone" style="--h:${gap < 0 ? 10 : 40}">${gap > 0 ? '＋' : '−'}${Math.abs(gap)}</span>` : '差異なし'; row.querySelector('select').hidden = !gap || empty; }); by('check-go').textContent = count ? `${count}件の差異を調整して完了` : '差異なしで完了'; }
+  by('check').addEventListener('input', gaps);
+  by('check').addEventListener('submit', (event) => { event.preventDefault(); const empty = [...by('check').querySelectorAll('input')].find((input) => input.value === '' || +input.value < 0) ?? [...by('check').querySelectorAll('select')].find((select) => !select.hidden && !select.value); by('check-error').textContent = empty ? empty.tagName === 'INPUT' ? '実数を入力してください' : '差異の理由を選択してください' : ''; if (empty) empty.focus(); else say('在庫数を調整し、差異の理由を記録しました（サンプル）'); });
+  gaps();
+</script>
+</body>
+</html>

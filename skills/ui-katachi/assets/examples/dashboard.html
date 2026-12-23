@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ダッシュボードのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  :root { --s1: light-dark(#257de0, #338ced); --grid: light-dark(#e7e7e7, #35413f); --wash: light-dark(#cce3fd, #0f3563); }
+  .todo { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+  .todo a { display: grid; grid-template-columns: 2.75rem 1fr auto; gap: .75rem; align-items: center; color: inherit; text-decoration: none; }
+  .todo a:hover { border-color: var(--accent); }
+  .todo svg.tone { width: 2.75rem; height: 2.75rem; padding: .625rem; }
+  .todo b { font-size: 1.5rem; }
+  .when { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; margin-block: 1.5rem 1rem; }
+  .when select { width: auto; }
+  .kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+  .kpi b { display: block; font-size: 1.75rem; line-height: 1.4; }
+  .up { color: light-dark(#006c10, #53c556); } .down { color: var(--danger); }
+  .two { display: grid; grid-template-columns: 1.6fr 1fr; gap: .75rem; margin-top: .75rem; }
+  .two > * { min-width: 0; }
+  .plot { position: relative; height: 15rem; margin-top: .75rem; }
+  .plot svg { display: block; overflow: visible; }
+  .plot text { fill: var(--muted); font: .75rem system-ui, sans-serif; }
+  .key { display: inline-block; width: 1.25rem; height: 0; margin-right: .375rem; border-top: 3px solid var(--c); vertical-align: middle; }
+  .tip { position: fixed; z-index: 9; padding: .375rem .625rem; border-radius: var(--radius-s); background: #17211f; color: #fff; font-size: .8125rem; line-height: 1.5; pointer-events: none; white-space: pre; }
+  .rank li { display: grid; grid-template-columns: 2.5rem 1fr auto; gap: .125rem .625rem; align-items: center; padding-block: .5rem; }
+  .rank .photo { grid-row: span 2; aspect-ratio: 1; border-radius: var(--radius-s); }
+  .rank i { grid-column: 2 / -1; height: .625rem; border-radius: 0 4px 4px 0; background: var(--s1); }
+  .goal { display: grid; gap: .5rem; margin-top: .75rem; }
+  .goal .bar { position: relative; height: 1.25rem; margin-top: 1.5rem; border-radius: 4px; background: var(--wash); }
+  .goal .bar i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--s1); }
+  .goal .bar span { position: absolute; bottom: calc(100% + .125rem); translate: -50%; font-size: .75rem; white-space: nowrap; }
+  .goal .bar span::after { content: ""; position: absolute; top: 100%; left: 50%; height: 1.625rem; border-left: 2px dashed var(--text); }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+  .cards li { display: grid; align-content: start; gap: .5rem; min-height: 9rem; }
+  .cards li[draggable="true"] { cursor: grab; outline: 2px dashed var(--control); outline-offset: -2px; }
+  .cards .row { gap: .25rem; margin-top: auto; }
+  .cards b { font-size: 1.5rem; }
+  .out { display: grid; gap: 1rem; max-width: 32rem; }
+  @media (max-width: 46rem) { .todo, .kpi, .two, .cards { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>ダッシュボード</h1>
+<p class="muted">架空の生活道具店のデータです。</p>
+<p id="status" role="status" class="visually-hidden"></p><div class="tip" id="tip" role="status" hidden></div>
+<section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">要対応・期間比較・推移・ランキング・目標</h2><p class="muted">期間を変更すると、下の数値とグラフがすべて切り替わります。</p></header><div class="todo" style="margin-top:1rem"><a class="panel" href="admin-list.html"><svg class="tone" style="--h:10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2zM14 10h4l4 4v2h-8M6 19a2 2 0 100-4 2 2 0 000 4zM18 19a2 2 0 100-4 2 2 0 000 4z"/></svg><span>本日発送期限</span><b>3件</b></a><a class="panel" href="admin-list.html"><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>未返信の問い合わせ</span><b>5件</b></a><a class="panel" href="inventory.html"><svg class="tone" style="--h:40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6a5 5 0 006 6l-9 9-4-4 9-9zM14 6l4-4M20 12l2-4"/></svg><span>在庫僅少</span><b>2点</b></a></div><div class="when"><div class="pills" id="span" role="group" aria-label="期間"><button type="button" class="button" aria-pressed="true" data-days="7">7日</button><button type="button" class="button" aria-pressed="false" data-days="28">28日</button></div><label class="row">比較対象<select id="versus"><option value="prev">前の期間</option><option value="year">前年同期</option></select></label><span class="small muted">5月14日 13:00更新</span></div><div class="kpi" id="kpi"></div><div class="two"><div class="panel"><h3>売上の推移</h3><span class="small"><span class="key" style="--c:var(--s1)"></span>この期間　<span class="key" style="--c:var(--control)"></span><span id="versus-name"></span></span><div class="plot" id="plot" tabindex="0" role="group"></div><details class="small"><summary>表で見る</summary><div style="overflow:auto;max-height:14rem" tabindex="0" role="region" aria-label="売上の表"><table id="data" style="width:100%"></table></div></details></div><div class="panel"><h3>売れ筋商品</h3><ol class="plain rank" id="rank"></ol></div></div><div class="panel goal"><h3>5月の目標 120万円</h3><div class="bar"><i style="width:52%"></i><span style="left:45%">今日までの目安 54万円</span></div><p style="margin:.25rem 0 0"><strong>62.4万円（52%）</strong>・現在のペースでは、月末に138万円の見込みです。</p></div></section>
+<section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">カードの並べ替え</h2><p class="muted">「並べ替える」を押すと、矢印ボタンまたはドラッグで移動できます。</p></header><div class="row" style="margin-block:.75rem"><button type="button" class="button" id="arrange" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5a1 1 0 102 0a1 1 0 10-2 0M14 5a1 1 0 102 0a1 1 0 10-2 0M8 12a1 1 0 102 0a1 1 0 10-2 0M14 12a1 1 0 102 0a1 1 0 10-2 0M8 19a1 1 0 102 0a1 1 0 10-2 0M14 19a1 1 0 102 0a1 1 0 10-2 0"/></svg>並べ替える</button><button type="button" class="button text" id="reset" hidden>初期の配置に戻す</button></div><ul class="plain cards" id="cards"></ul></section>
+<section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">データの書き出し</h2></header><form class="panel out" id="out"><p style="margin:0"><strong id="out-what"></strong></p><fieldset><legend style="margin-bottom:.375rem">形式</legend><div class="pills"><label><input type="radio" name="kind" value="CSV" checked>表（CSV）</label><label><input type="radio" name="kind" value="PDF">レポート（PDF）</label></div></fieldset><label class="row"><input type="checkbox" checked disabled>期間と条件をファイルの先頭に記載する</label><button class="button primary" style="justify-self:start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span id="out-text">CSVを書き出す</span></button></form></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const yen = (value) => `${value.toLocaleString()}円`;
+  let days = 7;
+  const wave = (i, base, seed) => Math.round((base + Math.sin(i * 1.7 + seed) * 7 + (i % 7 > 4 ? 14 : 0) + i * .25) * 1000);
+  const series = () => { const base = by('versus').value === 'prev' ? 38 : 33; return [Array.from({ length: days }, (_, i) => wave(i, 42, 1)), Array.from({ length: days }, (_, i) => wave(i, base, 3))]; };
+  const label = (i) => { const date = new Date(2026, 4, 14 - days + 1 + i); return `${date.getMonth() + 1}/${date.getDate()}`; };
+  const sum = (list) => list.reduce((a, b) => a + b, 0);
+  let points = [];
+  let at = -1;
+  function draw() {
+    const [now, old] = series();
+    const name = by('versus').selectedOptions[0].textContent;
+    by('versus-name').textContent = name;
+    const change = (a, b, unit = '%') => { const value = Math.round((a / b - 1) * 100); return `<span class="small ${value >= 0 ? 'up' : 'down'}">${value >= 0 ? '▲ ＋' : '▼ −'}${Math.abs(value)}${unit}</span> <span class="small muted">${name}より</span>`; };
+    by('kpi').innerHTML = [['売上', yen(sum(now)), change(sum(now), sum(old))], ['注文', `${Math.round(sum(now) / 5200)}件`, change(sum(now) / 5200, sum(old) / 5000)], ['客単価', yen(5200), change(5200, 5400)]].map(([title, value, note]) => `<div class="panel"><span class="small">${title}</span><b>${value}</b>${note}</div>`).join('');
+    by('rank').innerHTML = [['mug', '赤土の湯のみ', .34], ['teapot', '急須', .27], ['tote', '葉柄の布バッグ', .18], ['gift', 'その他 21点', .21]].map(([image, title, share]) => `<li><img class="photo" src="img/${image}.svg" alt=""><span class="small">${title}</span><strong class="small">${yen(Math.round(sum(now) * share / 100) * 100)}</strong><i style="width:${share / .34 * 100}%"></i></li>`).join('');
+    by('data').innerHTML = `<thead><tr><th scope="col">日</th><th scope="col">この期間</th><th scope="col">${name}</th></tr></thead><tbody>${now.map((value, i) => `<tr><td>${label(i)}</td><td>${yen(value)}</td><td>${yen(old[i])}</td></tr>`).join('')}</tbody>`;
+    by('plot').setAttribute('aria-label', `売上の折れ線グラフ。${days}日の合計は${yen(sum(now))}。左右の矢印キーで1日ずつ確認できます`);
+    by('out-what').textContent = `直近${days}日と${name}`;
+    plot(now, old);
+  }
+  function plot(now, old) {
+    const box = by('plot');
+    const w = box.clientWidth;
+    const h = 240;
+    const top = Math.ceil(Math.max(...now, ...old) / 20000) * 20000;
+    const x = (i) => 40 + i * (w - 56) / (days - 1);
+    const y = (value) => 210 - value / top * 195;
+    const path = (list) => list.map((value, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(value).toFixed(1)}`).join('');
+    points = now.map((value, i) => ({ x: x(i), y: y(value), text: `${label(i)}\n${yen(value)}\n前 ${yen(old[i])}` }));
+    const ticks = [0, top / 2, top].map((value) => `<path d="M40 ${y(value)}H${w - 8}" stroke="var(--grid)"/><text x="34" y="${y(value) + 4}" text-anchor="end">${value / 10000}万</text>`).join('');
+    const step = Math.ceil(days / 7);
+    box.innerHTML = `<svg width="${w}" height="${h}" aria-hidden="true">${ticks}${now.map((_, i) => (i % step ? '' : `<text x="${x(i)}" y="232" text-anchor="middle">${label(i)}</text>`)).join('')}<path d="${path(old)}" fill="none" stroke="var(--control)" stroke-width="2"/><path d="${path(now)}V210H40Z" fill="var(--s1)" opacity=".1"/><path d="${path(now)}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/><path id="cross" stroke="var(--muted)"/><circle id="mark" cx="${x(days - 1)}" cy="${y(now.at(-1))}" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></svg>`;
+  }
+  function point(index) {
+    at = Math.max(0, Math.min(days - 1, index));
+    const { x, y, text } = points[at];
+    by('cross').setAttribute('d', `M${x} 12V210`);
+    by('mark').setAttribute('cx', x);
+    by('mark').setAttribute('cy', y);
+    const box = by('plot').getBoundingClientRect();
+    by('tip').hidden = false;
+    by('tip').textContent = text;
+    by('tip').style.left = `${Math.min(box.left + x + 12, innerWidth - by('tip').offsetWidth - 8)}px`;
+    by('tip').style.top = `${box.top + y - 24}px`;
+  }
+  const leave = () => { by('tip').hidden = true; by('cross').removeAttribute('d'); at = -1; };
+  by('plot').addEventListener('pointermove', (event) => { const x = event.clientX - by('plot').getBoundingClientRect().left; point(points.reduce((best, p, i) => (Math.abs(p.x - x) < Math.abs(points[best].x - x) ? i : best), 0)); });
+  by('plot').addEventListener('pointerleave', leave);
+  by('plot').addEventListener('blur', leave);
+  by('plot').addEventListener('keydown', (event) => { const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key]; if (move) { event.preventDefault(); point(at < 0 ? days - 1 : at + move); } });
+  by('span').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; days = +button.dataset.days; [...by('span').children].forEach((one) => one.setAttribute('aria-pressed', String(one === button))); draw(); say(`直近${days}日間に切り替えました`); });
+  by('versus').addEventListener('change', draw);
+  new ResizeObserver(() => plot(...series())).observe(by('plot'));
+  draw();
+
+  const first = [['sale', '本日の売上', '48,200円'], ['ship', '発送待ち', '12個'], ['mail', '問い合わせ', '5件'], ['star', '新着レビュー', '4.6'], ['stock', '在庫僅少', '2点'], ['book', '明日の予約', '7組']];
+  let cards = [...first];
+  let edit = false;
+  function board(focus) {
+    by('cards').innerHTML = cards.map(([id, title, value], index) => `<li class="panel" draggable="${edit}" data-index="${index}"><span class="small">${title}</span><b>${value}</b>${edit ? `<span class="row"><button type="button" class="button icon" data-id="${id}" data-move="-1" aria-label="${title}を前へ" ${index ? '' : 'disabled'}>←</button><button type="button" class="button icon" data-id="${id}" data-move="1" aria-label="${title}を後ろへ" ${index < cards.length - 1 ? '' : 'disabled'}>→</button></span>` : ''}</li>`).join('');
+    if (focus) (by('cards').querySelector(`${focus}:not(:disabled)`) ?? by('cards').querySelector(`${focus.split('[data-move')[0]}:not(:disabled)`))?.focus();
+  }
+  const shift = (from, to) => { cards.splice(to, 0, ...cards.splice(from, 1)); say(`${cards[to][1]}を${to + 1}番目に移動しました`); };
+  by('arrange').addEventListener('click', () => { edit = !edit; by('arrange').setAttribute('aria-pressed', String(edit)); by('arrange').lastChild.textContent = edit ? '並べ替えを終える' : '並べ替える'; by('reset').hidden = !edit; board(); });
+  by('reset').addEventListener('click', () => { cards = [...first]; board(); say('初期の配置に戻しました'); });
+  by('cards').addEventListener('click', (event) => { const { id, move } = event.target.closest('button')?.dataset ?? {}; if (!id) return; const from = cards.findIndex((card) => card[0] === id); shift(from, from + +move); board(`[data-id="${id}"][data-move="${move}"]`); });
+  let held;
+  by('cards').addEventListener('dragstart', (event) => { held = +event.target.dataset.index; });
+  by('cards').addEventListener('dragover', (event) => event.preventDefault());
+  by('cards').addEventListener('drop', (event) => { event.preventDefault(); const to = event.target.closest('li'); if (to && held !== undefined) { shift(held, +to.dataset.index); board(); } held = undefined; });
+  board();
+  by('out').addEventListener('change', () => { by('out-text').textContent = `${by('out').querySelector(':checked').value}を書き出す`; });
+  by('out').addEventListener('submit', (event) => { event.preventDefault(); say(`${by('out-what').textContent}を書き出しました（サンプル）`); by('out-text').textContent = '✓ 書き出しました'; });
+</script>
+</body>
+</html>

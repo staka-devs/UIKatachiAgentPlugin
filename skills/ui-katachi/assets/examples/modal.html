@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja" data-look="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>モーダルのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  dialog {
+    width: min(30rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.5rem; overflow: auto;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text);
+  }
+  dialog::backdrop { background: rgb(0 0 0 / .55); }
+  dialog h2 { margin-bottom: .75rem; }
+  dialog .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .75rem; margin-top: 1.5rem; }
+  .booking { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+  .booking p { margin: 0; }
+  .choice { display: flex; gap: .625rem; align-items: center; min-height: 2.75rem; font-weight: 400; }
+  @media (max-width: 40rem) {
+    dialog.sheet { width: 100%; max-width: none; margin: auto 0 0; border-radius: 16px 16px 0 0; padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+    dialog.sheet[open] { animation: rise .2s ease-out; }
+  }
+  @keyframes rise { from { translate: 0 2rem; opacity: 0; } }
+  #x-side { width: min(26rem, 100%); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; border-radius: 0; }
+  #x-image { width: min(50rem, calc(100% - 1.5rem)); }
+</style>
+</head>
+<body>
+<main>
+  <h1>モーダル</h1>
+  <p class="muted">HTML標準の <code>dialog</code> を使っています。Escキーでも閉じられます。</p>
+
+  <section class="demo" aria-labelledby="confirm-demo"><header class="label"><h2 id="confirm-demo" tabindex="-1">確認ダイアログ</h2><p class="muted">最初のフォーカスは、安全な選択肢である「予約を維持」に置きます。</p></header>
+    <div class="panel booking" id="booking">
+      <p><strong>会議室A</strong><br>4月10日（金）10:00〜11:00</p>
+      <button type="button" class="button" data-open="cancel-dialog">予約を取り消す</button>
+    </div>
+    <p id="booking-status" role="status"></p>
+  </section>
+
+  <section class="demo" aria-labelledby="form-demo"><header class="label"><h2 id="form-demo">短い入力フォーム</h2><p class="muted">項目が1つだけなので、元の画面を離れずに編集できます。</p></header>
+    <p>予約名: <strong id="current-name">定例会議</strong></p>
+    <button type="button" class="button" data-open="name-dialog">予約名を変更する</button>
+  </section>
+
+  <section class="demo" aria-labelledby="sheet-demo"><header class="label"><h2 id="sheet-demo">ボトムシート</h2><p class="muted">狭い画面では下端から、広い画面では中央に表示します。</p></header>
+    <button type="button" class="button" data-open="filter-dialog">設備で絞り込む</button>
+    <p id="filter-status" role="status"></p>
+  </section>
+  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">画像の拡大・補足情報</h2></header><div class="row"><button type="button" class="button" data-x-open="x-image">間取り図を拡大する</button><button type="button" class="button" data-x-open="x-note">連泊割引の条件を見る</button></div></section>
+  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">サイドパネル</h2></header><button type="button" class="button" data-x-open="x-side">4月18日の予約を開く</button></section>
+  <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">タイムアウトの警告</h2><p class="muted">このサンプルでは、20秒後に自動で画面を閉じます。</p></header><button type="button" class="button" id="x-start">警告を表示する</button><p id="x-status" role="status"></p></section>
+  <section class="demo" aria-labelledby="x4"><header class="label"><h2 id="x4">年齢確認</h2></header><button type="button" class="button" data-x-open="x-age">酒類売り場へ進む</button></section>
+</main>
+<dialog id="x-image" aria-label="間取り図"><img class="photo" src="img/floorplan.svg" alt="入口の右に客室、左に浴場がある間取り図"><button type="button" class="button" data-x-close style="margin-top:1rem">閉じる</button></dialog>
+<dialog id="x-note" aria-labelledby="x-note-title"><h2 id="x-note-title">連泊割引の条件</h2><p>同じ客室に3泊以上ご宿泊の場合、3泊目から10%割引します。ほかの割引との併用はできません。</p><button type="button" class="button" data-x-close>閉じる</button></dialog>
+<dialog id="x-side" aria-labelledby="x-side-title"><h2 id="x-side-title">4月18日の予約</h2><dl><dt>お客様</dt><dd>山本様・2名</dd><dt>客室</dt><dd>湖側の和室</dd><dt>お食事</dt><dd>夕食・朝食（えびアレルギー対応）</dd></dl><button type="button" class="button" data-x-close>一覧に戻る</button></dialog>
+<dialog id="x-time" role="alertdialog" aria-labelledby="x-time-title" aria-describedby="x-time-text"><h2 id="x-time-title">まもなくログアウトします</h2><p id="x-time-text">操作がないため、20秒後にログアウトします。入力内容は保存されています。</p><p aria-hidden="true">残り <strong id="x-left">20</strong>秒</p><button type="button" class="button primary" id="x-keep">ログインを続ける</button></dialog>
+<dialog id="x-age" aria-labelledby="x-age-title"><h2 id="x-age-title">20歳以上ですか</h2><p>20歳未満の方への酒類の販売はいたしません。ご購入時にも年齢を確認します。</p><div class="row"><button type="button" class="button primary" data-x-close>20歳以上です</button><button type="button" class="button" data-x-close>20歳未満です</button></div></dialog>
+
+<dialog id="cancel-dialog" role="alertdialog" aria-labelledby="cancel-title" aria-describedby="cancel-text">
+  <form method="dialog">
+    <h2 id="cancel-title">この予約を取り消しますか</h2>
+    <p id="cancel-text">会議室A・4月10日 10:00〜11:00の予約を取り消します。この操作は元に戻せません。</p>
+    <div class="actions">
+      <button class="button" value="keep" autofocus>予約を維持</button>
+      <button class="button danger" value="cancel">予約を取り消す</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="name-dialog" aria-labelledby="name-title">
+  <form method="dialog">
+    <h2 id="name-title">予約名を変更する</h2>
+    <label for="booking-name">予約名</label>
+    <input id="booking-name" required maxlength="30" autocomplete="off" autofocus>
+    <div class="actions">
+      <button class="button" value="close" formnovalidate>変更せずに閉じる</button>
+      <button class="button primary" value="save">予約名を保存する</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="filter-dialog" class="sheet" aria-labelledby="filter-title">
+  <form method="dialog">
+    <h2 id="filter-title">設備で絞り込む</h2>
+    <label class="choice"><input type="checkbox" name="equipment" value="モニター" autofocus> モニター</label>
+    <label class="choice"><input type="checkbox" name="equipment" value="ホワイトボード"> ホワイトボード</label>
+    <label class="choice"><input type="checkbox" name="equipment" value="Web会議用カメラ"> Web会議用カメラ</label>
+    <div class="actions">
+      <button class="button" value="close">変更せずに閉じる</button>
+      <button class="button primary" value="apply">この条件で絞り込む</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  const byId = (id) => document.getElementById(id);
+  const equipment = [...document.querySelectorAll('[name="equipment"]')];
+  let applied = [];
+
+  for (const opener of document.querySelectorAll('[data-open]')) {
+    opener.addEventListener('click', () => {
+      const dialog = byId(opener.dataset.open);
+      dialog.returnValue = ''; // Escで閉じたときに、前回の選択を引き継がない
+      if (dialog.id === 'name-dialog') byId('booking-name').value = byId('current-name').textContent;
+      if (dialog.id === 'filter-dialog') equipment.forEach((box) => { box.checked = applied.includes(box.value); });
+      dialog.showModal();
+    });
+  }
+
+  // 1つ目の送信ボタンがEnterで選ばれるため、入力欄では保存ボタンを明示する
+  byId('booking-name').addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    event.target.form.requestSubmit(event.target.form.querySelector('[value="save"]'));
+  });
+
+  byId('cancel-dialog').addEventListener('close', ({ target }) => {
+    if (target.returnValue !== 'cancel') return;
+    byId('booking').hidden = true;
+    byId('booking-status').textContent = '会議室Aの予約を取り消しました';
+    byId('confirm-demo').focus(); // 開いたボタンが消えるため、見出しへ移す
+  });
+  byId('name-dialog').addEventListener('close', ({ target }) => {
+    if (target.returnValue === 'save') byId('current-name').textContent = byId('booking-name').value;
+  });
+  byId('filter-dialog').addEventListener('close', ({ target }) => {
+    if (target.returnValue !== 'apply') return;
+    applied = equipment.filter((box) => box.checked).map((box) => box.value);
+    byId('filter-status').textContent = applied.length ? `絞り込み中: ${applied.join('、')}` : '絞り込みを解除しました';
+  });
+  {
+    const by = (id) => document.getElementById(id);
+    document.querySelectorAll('[data-x-open]').forEach((button) => button.addEventListener('click', () => by(button.dataset.xOpen).showModal()));
+    document.querySelectorAll('[data-x-close]').forEach((button) => button.addEventListener('click', () => button.closest('dialog').close()));
+    const time = by('x-time');
+    let timer;
+    by('x-start').addEventListener('click', () => {
+      const end = Date.now() + 20000;
+      by('x-left').textContent = '20';
+      by('x-status').textContent = '';
+      time.showModal();
+      timer = setInterval(() => {
+        const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+        by('x-left').textContent = left;
+        if (left === 0) { time.close(); by('x-status').textContent = 'タイムアウトしました。入力内容は保存されています（サンプル）'; }
+      }, 250);
+    });
+    by('x-keep').addEventListener('click', () => { time.close(); by('x-status').textContent = '引き続きご利用いただけます'; });
+    time.addEventListener('close', () => clearInterval(timer));
+  }
+</script>
+</body>
+</html>

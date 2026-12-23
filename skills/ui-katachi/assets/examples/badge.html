@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja" data-look="shop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>バッジ・ラベルのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .list { display: grid; gap: .75rem; }
+  .new { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .item { position: relative; }
+  .item .tag { position: absolute; top: .75rem; left: 0; border-radius: 0 4px 4px 0; }
+  .pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .pills a { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 .875rem; border: 1px solid var(--control); border-radius: 2rem; background: var(--surface); }
+  .state { display: inline-flex; align-items: center; gap: .375rem; font-weight: 600; }
+  .state svg { width: 1rem; height: 1rem; }
+  .end { color: var(--muted); }
+  .hash { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+  .hash a { display: inline-block; min-height: 1.75rem; }
+  .count { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding: 0 .375rem; border-radius: var(--radius-l); background: var(--danger); color: var(--on-danger); font-size: .8125rem; font-weight: 700; }
+  .dot { width: .625rem; height: .625rem; border-radius: 50%; background: var(--danger); }
+  .state { padding: .25rem .75rem; border-radius: 2rem; }
+  .product { display: grid; grid-template-columns: 12rem 1fr; gap: 1.25rem; align-items: center; }
+  @media (max-width: 40rem) { .product { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>バッジ・ラベル</h1>
+  <p class="muted">操作できないラベルは四角、選択できるタグは枠つきのボタンにしています。</p>
+  <section class="demo" aria-labelledby="b1"><header class="label"><h2 id="b1">塗りつぶしのラベル</h2></header><ul class="plain list"><li><span class="tag new">新着</span> <a href="#main">春の植え替え相談会</a></li><li><span class="tag tone" style="--h:265">変更</span> <a href="#main">道具の貸し出しについて</a></li><li><span class="tag tone" style="--h:5">重要</span> <a href="#main">土の回収日のお知らせ</a></li></ul></section>
+  <section class="demo" aria-labelledby="b2"><header class="label"><h2 id="b2">写真に重ねるラベル</h2></header><ul class="plain grid"><li class="item"><img class="photo" src="img/pot.svg" alt=""><span class="tag new">20%OFF</span><a href="#main">素焼きの鉢</a></li><li class="item"><img class="photo" src="img/olive.svg" alt=""><span class="tag">売り切れ</span><a href="#main">オリーブの苗</a></li></ul></section>
+  <section class="demo" aria-labelledby="b3"><header class="label"><h2 id="b3">カテゴリーの絞り込み</h2></header><ul class="plain pills"><li><a href="#main">育て方</a></li><li><a href="#main">道具</a></li><li><a href="#main">季節の花</a></li></ul></section>
+  <section class="demo" aria-labelledby="b4"><header class="label"><h2 id="b4">受付状況</h2></header>
+    <ul class="plain list">
+      <li><span style="--h:150" class="tone state"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="currentColor"/></svg>受付中</span> 寄せ植え教室</li>
+      <li><span style="--h:38" class="tone state"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l7 12H1z" fill="currentColor"/></svg>残り2席</span> 盆栽の手入れ講座</li>
+      <li><span style="--h:210" class="tone state end"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.5"/></svg>受付終了</span> 種まき体験会</li>
+    </ul></section>
+  <section class="demo" aria-labelledby="b5"><header class="label"><h2 id="b5">特典・配送情報</h2></header><div class="panel product"><img class="photo" src="img/shears.svg" alt=""><div><h3>剪定ばさみ</h3><p style="margin:0">1,480円（税込）</p><ul class="plain row" style="gap:.375rem"><li class="tag tone" style="--h:150">送料無料</li><li class="tag tone" style="--h:210">翌日発送</li><li class="tag tone" style="--h:40">15ポイント進呈</li></ul><p class="small muted" style="margin:.5rem 0 0">送料無料は離島を除きます。</p></div></div></section>
+  <section class="demo" aria-labelledby="b6"><header class="label"><h2 id="b6">ハッシュタグ</h2></header><ul class="plain hash"><li><a href="#main">#ベランダガーデン</a></li><li><a href="#main">#日陰でも育つ</a></li><li><a href="#main">#水やり少なめ</a></li></ul></section>
+  <section class="demo" aria-labelledby="b7"><header class="label"><h2 id="b7">件数の表示</h2></header>
+    <div class="row"><button type="button" class="button" id="inbox">お知らせ <span class="count" id="count">99+</span><span class="visually-hidden">件の未読</span></button><button type="button" class="button">更新情報 <span class="dot" aria-hidden="true"></span><span class="visually-hidden">未読あり</span></button><button type="button" class="button text" id="read">すべて既読にする</button></div>
+    <p id="status" role="status"></p></section>
+</main>
+<script>
+  document.getElementById('read').addEventListener('click', () => {
+    document.getElementById('inbox').textContent = 'お知らせ';
+    document.getElementById('status').textContent = '未読のお知らせはありません';
+  });
+</script>
+</body>
+</html>

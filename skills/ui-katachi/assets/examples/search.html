@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ja" data-look="shop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>サイト内検索のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .field { display: flex; gap: .5rem; align-items: start; max-width: 36rem; }
+  .combo { position: relative; flex: 1; min-width: 0; }
+  #options { position: absolute; z-index: 1; inset: calc(100% + .25rem) 0 auto; margin: 0; padding: .375rem; list-style: none; background: var(--surface); border: 1px solid var(--control); border-radius: var(--radius); }
+  #options li { padding: .5rem .75rem; min-height: 2.75rem; border-radius: 4px; cursor: pointer; }
+  #options li:hover, #options [aria-selected="true"] { background: var(--accent-soft); }
+  #options [aria-selected="true"] { box-shadow: inset 3px 0 var(--accent); }
+  #results { padding: 0; list-style: none; }
+  #results li { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  #results p { margin: .25rem 0 0; }
+  mark { background: #ffe58a; color: #17211f; }
+  .x-field { display: grid; grid-template-columns: 9rem 1fr auto; gap: .5rem; align-items: end; max-width: 40rem; }
+  #x-full { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 1.5rem; border: 0; background: var(--bg); color: var(--text); }
+  #x-full > div { max-width: 40rem; margin-inline: auto; }
+  #x-command { width: min(34rem, calc(100% - 2rem)); margin-top: 12vh; padding: 1rem; border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); }
+  #x-command::backdrop { background: rgb(0 0 0 / .55); }
+  #x-commands { margin: .5rem 0 0; padding: 0; list-style: none; }
+  #x-commands li { min-height: 2.75rem; padding: .5rem .75rem; border-radius: 4px; cursor: pointer; }
+  #x-commands [aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+  .x-history li { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); }
+  @media (max-width: 40rem) { .x-field { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>サイト内検索</h1>
+  <p class="muted">「予約」「カード」や、該当のない言葉で試せます。候補は上下の矢印キーでも選べます。</p>
+  <form role="search">
+    <label for="query">サイト内を検索</label>
+    <div class="field">
+      <div class="combo">
+        <input id="query" name="q" type="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="options">
+        <ul id="options" role="listbox" aria-label="検索候補" hidden></ul>
+      </div>
+      <button class="button primary">検索する</button>
+    </div>
+  </form>
+  <section class="demo" id="output" aria-labelledby="count" hidden><header class="label"><h2 id="count" role="status"></h2></header>
+    <ul id="results"></ul>
+    <div id="none" class="panel" hidden>
+      <p>短いキーワードや別の表現でお試しください。</p>
+      <div class="row"><a href="#main">利用案内を見る</a><a href="#main">窓口にお問い合わせ</a></div>
+    </div>
+  </section>
+  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">検索対象の選択</h2></header><form class="x-field" id="x-scope"><div><label for="x-where">検索対象</label><select id="x-where"><option>すべて</option><option>本</option><option>イベント</option></select></div><div><label for="x-word">キーワード</label><input id="x-word" type="search" required></div><button class="button">検索する</button></form><p id="x-result" role="status"></p></section>
+  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">全画面検索・検索履歴</h2></header><button type="button" class="button icon" id="x-open" aria-label="検索を開く" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg></button></section>
+  <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">コマンドパレット</h2><p class="muted">日常的に使う業務画面向けです。Ctrl + K（Macはcommand + K）でも開きます。</p></header><button type="button" class="button" id="x-command-open" aria-haspopup="dialog">コマンドを検索 <kbd>Ctrl K</kbd></button><p id="x-done" role="status"></p></section>
+</main>
+<dialog id="x-full" aria-labelledby="x-full-title"><div><div class="row" style="justify-content:space-between"><h2 id="x-full-title">検索</h2><button type="button" class="button" data-x-close>閉じる</button></div><label for="x-full-q">サイト内を検索</label><input id="x-full-q" type="search"><h3 style="margin-top:1.5rem">最近の検索</h3><ul class="plain x-history" id="x-history"><li><a href="#x2">学習室の予約</a><button type="button" class="button text" aria-label="「学習室の予約」を履歴から削除">削除</button></li><li><a href="#x2">絵本の読み聞かせ</a><button type="button" class="button text" aria-label="「絵本の読み聞かせ」を履歴から削除">削除</button></li></ul><p id="x-empty" hidden>検索履歴はありません</p></div></dialog>
+<dialog id="x-command" aria-label="コマンドを検索"><label for="x-command-q">コマンド名</label><input id="x-command-q" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="x-commands"><ul id="x-commands" role="listbox" aria-label="コマンド"></ul><p id="x-none" role="status" class="small" style="margin:.5rem 0 0"></p></dialog>
+<script>
+  const pages = [
+    { title: '本を予約する', text: '貸出中の本も、利用者カードがあれば予約できます。' },
+    { title: '学習室の予約', text: '学習室は、利用日の7日前から予約できます。' },
+    { title: '利用者カードの作り方', text: '氏名と住所を確認できるものを窓口にお持ちください。' },
+    { title: '開館時間', text: '火曜から日曜の9時から19時まで開館しています。' },
+  ];
+  const query = document.getElementById('query');
+  const list = document.getElementById('options');
+  const normalize = (text) => text.normalize('NFKC').toLowerCase().trim();
+  const find = (word) => pages.filter((page) => normalize(page.title + page.text).includes(word));
+  let active = -1;
+
+  function close() {
+    list.hidden = true;
+    active = -1;
+    query.setAttribute('aria-expanded', 'false');
+    query.removeAttribute('aria-activedescendant');
+  }
+  function suggest() {
+    const word = normalize(query.value);
+    const found = word ? find(word) : [];
+    close();
+    list.replaceChildren(...found.map((page, index) => {
+      const option = document.createElement('li');
+      option.id = 'option-' + index;
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', 'false');
+      option.textContent = page.title;
+      option.addEventListener('mousedown', (event) => event.preventDefault());
+      option.addEventListener('click', () => choose(page.title));
+      return option;
+    }));
+    list.hidden = found.length === 0;
+    query.setAttribute('aria-expanded', String(found.length > 0));
+  }
+  function choose(title) { query.value = title; search(); }
+
+  // 一致した部分だけをmarkで包む。検索語をHTMLとして挿入しない
+  function highlight(element, text, word) {
+    const start = text.toLowerCase().indexOf(word);
+    if (start < 0) return element.append(text);
+    const mark = document.createElement('mark');
+    mark.textContent = text.slice(start, start + word.length);
+    element.append(text.slice(0, start), mark, text.slice(start + word.length));
+  }
+  function search() {
+    close();
+    const word = normalize(query.value);
+    if (!word) return query.focus();
+    const found = find(word);
+    document.getElementById('output').hidden = false;
+    document.getElementById('count').textContent = `「${query.value.trim()}」の検索結果 ${found.length}件`;
+    document.getElementById('none').hidden = found.length > 0;
+    document.getElementById('results').replaceChildren(...found.map((page) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      const text = document.createElement('p');
+      link.href = '#main';
+      highlight(link, page.title, word);
+      highlight(text, page.text, word);
+      item.append(link, text);
+      return item;
+    }));
+  }
+  query.addEventListener('input', suggest);
+  query.addEventListener('blur', close);
+  query.addEventListener('keydown', (event) => {
+    if (event.isComposing) return;
+    const options = [...list.children];
+    if (event.key === 'Escape' && !list.hidden) { event.preventDefault(); close(); }
+    if (event.key === 'Enter' && active >= 0) { event.preventDefault(); choose(options[active].textContent); }
+    if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && options.length && !list.hidden) {
+      event.preventDefault();
+      active = event.key === 'ArrowDown' ? (active + 1) % options.length : (active <= 0 ? options.length : active) - 1;
+      options.forEach((option, index) => option.setAttribute('aria-selected', String(index === active)));
+      query.setAttribute('aria-activedescendant', options[active].id);
+    }
+  });
+  document.querySelector('form').addEventListener('submit', (event) => { event.preventDefault(); search(); });
+  {
+    const by = (id) => document.getElementById(id);
+    by('x-scope').addEventListener('submit', (event) => { event.preventDefault(); by('x-result').textContent = `「${by('x-where').value}」から「${by('x-word').value}」を検索します（サンプル）`; });
+
+    const full = by('x-full');
+    by('x-open').addEventListener('click', () => { full.showModal(); by('x-full-q').focus(); });
+    full.addEventListener('click', (event) => {
+      if (event.target.closest('[data-x-close], a')) full.close();
+      const remove = event.target.closest('#x-history button');
+      if (!remove) return;
+      remove.closest('li').remove();
+      by('x-empty').hidden = by('x-history').children.length > 0;
+      by('x-full-q').focus();
+    });
+
+    const command = by('x-command');
+    const input = by('x-command-q');
+    const names = ['予約を新規作成', '本日の予約を印刷', '顧客を登録', '休館日を設定'];
+    let selected = 0;
+    const run = (name) => { command.close(); by('x-done').textContent = `「${name}」を選択しました（サンプル）`; };
+    const draw = () => {
+      const found = names.filter((name) => name.includes(input.value.trim()));
+      selected = Math.min(selected, Math.max(found.length - 1, 0));
+      by('x-commands').replaceChildren(...found.map((name, index) => {
+        const item = Object.assign(document.createElement('li'), { id: `x-c${index}`, textContent: name });
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', String(index === selected));
+        item.addEventListener('click', () => run(name));
+        return item;
+      }));
+      if (found.length) input.setAttribute('aria-activedescendant', `x-c${selected}`); else input.removeAttribute('aria-activedescendant');
+      input.setAttribute('aria-expanded', String(found.length > 0));
+      by('x-none').textContent = found.length ? '' : '該当するコマンドはありません';
+      return found;
+    };
+    const openCommand = () => { if (command.open) return; input.value = ''; selected = 0; draw(); command.showModal(); input.focus(); };
+    by('x-command-open').addEventListener('click', openCommand);
+    addEventListener('keydown', (event) => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); openCommand(); } });
+    input.addEventListener('input', () => { selected = 0; draw(); });
+    input.addEventListener('keydown', (event) => {
+      if (event.isComposing) return;
+      const found = draw();
+      if (!found.length) return;
+      if (event.key === 'Enter') { event.preventDefault(); run(found[selected]); }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); selected = (selected + (event.key === 'ArrowDown' ? 1 : -1) + found.length) % found.length; draw(); }
+    });
+  }
+</script>
+</body>
+</html>

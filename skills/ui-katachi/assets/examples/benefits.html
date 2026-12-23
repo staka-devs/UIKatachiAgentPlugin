@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja" data-look="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>福利厚生・制度のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .jump { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
+  .icons h3 { margin-top: .75rem; }
+  .icons p, .thing p { margin: .25rem 0 0; }
+  [id] { scroll-margin-top: 1.5rem; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: .875rem .5rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .places li { display: grid; grid-template-columns: 14rem 1fr; gap: 1.5rem; align-items: center; margin-bottom: 1.25rem; }
+  .rate { margin: 0; font-size: 2rem; font-weight: 700; color: var(--accent); }
+  .long { display: grid; grid-template-columns: 13rem 1fr; gap: 2rem; align-items: start; }
+  .toc { position: sticky; top: 1rem; }
+  .toc a { display: block; padding: .375rem 0; }
+  .toc ul { padding-left: 1rem; list-style: none; }
+  .who { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+  .who label { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; font-weight: 400; }
+  .read { max-width: 40rem; line-height: 1.85; }
+  @media (max-width: 40rem) { .places li, .long { grid-template-columns: 1fr; gap: .75rem; } .toc { position: static; } }
+  .thing .photo { margin-bottom: .75rem; aspect-ratio: 16 / 9; }
+  .ring { display: grid; place-items: center; width: 6rem; height: 6rem; margin-bottom: .75rem; border-radius: 50%; background: radial-gradient(var(--surface) 58%, transparent 60%), conic-gradient(var(--accent) var(--w), var(--line) 0); font-weight: 700; }
+  .men { display: flex; gap: .5rem; align-items: center; height: 6rem; margin-bottom: .75rem; color: var(--accent); }
+  .men .off { color: var(--line); }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>福利厚生・制度</h1>
+  <p class="muted">架空の食品会社の制度です。法定の休業などとは分け、独自の制度を紹介しています。</p>
+  <section class="demo" aria-labelledby="b1"><header class="label"><h2 id="b1">アイコンつき一覧</h2></header><ul class="plain grid icons"><li class="panel"><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><h3>連続5日間の休暇</h3><p>年に1度、有給休暇とは別に3日間を追加できます。</p></li><li class="panel"><svg class="tone" style="--h:265" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/></svg><h3>書籍購入の補助</h3><p>月3,000円まで。業務に関係のない本も対象です。</p></li><li class="panel"><svg class="tone" style="--h:25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 11h16a8 8 0 01-16 0zM9 7V3M14 7V3"/></svg><h3>工場の食堂</h3><p>1食250円。食物アレルギーにも対応しています。</p></li></ul></section>
+  <section class="demo" aria-labelledby="b2"><header class="label"><h2 id="b2">カテゴリー別の表示</h2></header><nav class="jump" aria-label="制度のカテゴリー"><a class="button" href="#rest">休暇</a><a class="button" href="#money">手当</a><a class="button" href="#learn">学習支援</a></nav><h3 id="rest">休暇</h3><div class="grid" style="margin:.5rem 0 1.5rem"><div class="panel thing"><img class="photo" src="img/beach.svg" alt=""><strong>バースデー休暇</strong><br>誕生日の前後2週間以内に1日</div><div class="panel thing"><img class="photo" src="img/lounge.svg" alt=""><strong>時間単位の有給休暇</strong><br>1時間単位、年40時間まで</div></div><h3 id="money">手当</h3><div class="grid" style="margin:.5rem 0 1.5rem"><div class="panel thing"><img class="photo" src="img/apartment.svg" alt=""><strong>住宅手当</strong><br>月15,000円（工場から3km以内）</div></div><h3 id="learn">学習支援</h3><div class="grid" style="margin-top:.5rem"><div class="panel thing"><img class="photo" src="img/books.svg" alt=""><strong>資格取得支援</strong><br>合格時に受験料を全額支給</div></div></section>
+  <section class="demo" aria-labelledby="b3"><header class="label"><h2 id="b3">制度の一覧表（雇用形態で切り替え）</h2></header><fieldset><legend>雇用形態</legend><div class="who"><label><input type="radio" name="who" value="" checked> すべて</label><label><input type="radio" name="who" value="正社員"> 正社員</label><label><input type="radio" name="who" value="パート"> パート</label></div></fieldset><p id="count" role="status"></p><table><thead><tr><th scope="col">制度</th><th scope="col">内容</th><th scope="col">対象</th></tr></thead><tbody id="rows"><tr data-who="正社員 パート"><th scope="row">昼食補助</th><td>勤務日に1食250円</td><td>正社員・パート</td></tr><tr data-who="正社員"><th scope="row">住宅手当</th><td>月15,000円（課税対象）</td><td>正社員</td></tr><tr data-who="パート"><th scope="row">勤務時間の変更</th><td>3か月ごとに相談可</td><td>パート</td></tr></tbody></table></section>
+  <section class="demo" aria-labelledby="b4"><header class="label"><h2 id="b4">写真つきの紹介</h2></header><ul class="plain places"><li><img class="photo" src="img/lounge.svg" alt="長机とケトルのある休憩室"><div class="thing"><h3>静かに過ごせる休憩室</h3><p>会話を控える部屋を1室用意しています。12時から14時は予約できません。</p></div></li><li><img class="photo" src="img/nursery.svg" alt="低い棚と小さな椅子のある保育室"><div class="thing"><h3>土曜保育室</h3><p>1歳から小学2年生までが対象。土曜に出勤する社員は、1日500円で利用できます。</p></div></li></ul></section>
+  <section class="demo" aria-labelledby="b5"><header class="label"><h2 id="b5">テーマ別の一覧</h2></header><div class="grid"><div><h3>健康</h3><ul><li>腰痛の相談会（月1回）</li><li>予防接種の費用補助</li></ul></div><div><h3>家族</h3><ul><li>入学祝い金</li><li>介護の相談窓口</li></ul></div><div><h3>成長</h3><ul><li>ほかの工場での就業体験</li><li>外国語教室</li></ul></div></div></section>
+  <section class="demo" aria-labelledby="b6"><header class="label"><h2 id="b6">利用実績</h2></header><div class="grid"><div class="panel"><span class="ring" style="--w:65%" aria-hidden="true">65%</span><p class="rate">31人</p><h3>連続5日間の休暇を取得した社員</h3><span class="small muted">2025年度・対象者48人</span></div><div class="panel"><div class="men" aria-hidden="true"><svg viewBox="0 0 40 56" width="40" height="56"><circle cx="20" cy="13" r="11" fill="currentColor"/><path d="M2 56q0-28 18-28t18 28z" fill="currentColor"/></svg><svg viewBox="0 0 40 56" width="40" height="56"><circle cx="20" cy="13" r="11" fill="currentColor"/><path d="M2 56q0-28 18-28t18 28z" fill="currentColor"/></svg><svg viewBox="0 0 40 56" width="40" height="56" class="off"><circle cx="20" cy="13" r="11" fill="currentColor"/><path d="M2 56q0-28 18-28t18 28z" fill="currentColor"/></svg></div><p class="rate">3人中2人</p><h3>育児休業を取得した男性社員</h3><span class="small muted">2025年度に子どもが生まれた男性社員3人のうち。取得期間は28日と90日</span></div></div></section>
+  <section class="demo" aria-labelledby="b7"><header class="label"><h2 id="b7">目次つきの一覧</h2></header><div class="long"><nav class="toc panel" aria-label="制度の目次"><strong>目次</strong><ul style="padding:0"><li><a href="#move">引っ越し費用</a></li><li><a href="#clothes">作業着</a></li><li><a href="#event">社内イベント</a></li></ul></nav><div><h3 id="move">引っ越し費用</h3><p>会社都合で勤務地が変わる場合、費用を全額支給します。家具の買い替えは5万円までが対象です。</p><h3 id="clothes">作業着</h3><p>上下3組と靴を貸与します。洗濯は会社が行い、傷んだものはすぐに交換します。</p><h3 id="event">社内イベント</h3><p>春の試食会と秋の工場見学があります。参加は任意で、勤務時間に含みます。</p></div></div></section>
+  <section class="demo" aria-labelledby="b8"><header class="label"><h2 id="b8">制度の背景を伝える読み物</h2></header><div class="read"><h3>休む理由を聞くのを、やめました</h3><p>以前は、申請書に理由の欄がありました。書きにくいという声が多く、2024年に廃止しています。</p><p>代わりに共有するのは、引き継ぐ業務だけです。急な休みに備え、どの作業も2人以上で担当できるようにしています。</p><a href="#b3">休暇制度を表で見る</a></div></section>
+</main>
+<script>
+  const rows = [...document.querySelectorAll('#rows tr')];
+  function filter() {
+    const who = document.querySelector('[name="who"]:checked').value;
+    rows.forEach((row) => { row.hidden = !row.dataset.who.includes(who); });
+    document.getElementById('count').textContent = `${who || 'すべて'}: ${rows.filter((row) => !row.hidden).length}件`;
+  }
+  document.querySelector('.who').addEventListener('change', filter);
+  filter();
+</script>
+</body>
+</html>

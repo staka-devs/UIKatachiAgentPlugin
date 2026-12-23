@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja" data-look="public">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>パンくずリストのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .crumbs ol { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+  .crumbs li { display: flex; align-items: center; min-height: 2.75rem; }
+  .crumbs li + li::before { content: "/" / ""; margin-inline: .625rem; color: var(--muted); }
+  .crumbs .button { min-height: 2rem; padding: 0 .625rem; }
+  .crumbs a { display: inline-flex; align-items: center; min-height: 1.75rem; }
+  @media (min-width: 40.01rem) { .narrow { display: none; } }
+  @media (max-width: 40rem) { .crumbs .wide { display: none; } }
+  .x-scroll ol { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
+  .x-same { position: relative; }
+  .x-same ul { position: absolute; top: 100%; left: 0; z-index: 1; min-width: 12rem; margin: 0; padding: .75rem 1rem; list-style: none; background: var(--surface); border: 1px solid var(--control); border-radius: var(--radius); }
+  .x-band { padding: 1.5rem; border-radius: var(--radius); background: var(--accent-soft); }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>パンくずリスト</h1>
+  <p class="muted">架空の園芸店の階層を題材にしています。</p>
+  <section class="demo" aria-labelledby="row-title"><header class="label"><h2 id="row-title">1行表示</h2></header>
+    <nav class="crumbs" aria-label="パンくずリスト">
+      <ol><li><a href="#main">ホーム</a></li><li><a href="#main">育て方</a></li><li><a href="#main" aria-current="page">バラの水やり</a></li></ol>
+    </nav>
+  </section>
+  <section class="demo" aria-labelledby="omit-title"><header class="label"><h2 id="omit-title">中間階層の省略</h2><p class="muted">ボタンを押すと、省略した階層をその場で表示します。</p></header>
+    <nav class="crumbs" aria-label="省略つきのパンくずリスト">
+      <ol>
+        <li><a href="#main">ホーム</a></li>
+        <li id="omitted"><button type="button" class="button" aria-label="省略した2つの階層を表示">…</button></li>
+        <li hidden><a href="#main">植物</a></li>
+        <li hidden><a href="#main">花苗</a></li>
+        <li><a href="#main">バラ</a></li>
+        <li><a href="#main" aria-current="page">白のつるバラ</a></li>
+      </ol>
+    </nav>
+  </section>
+  <section class="demo" aria-labelledby="parent-title"><header class="label"><h2 id="parent-title">モバイルでは親階層のみ</h2><p class="muted">画面幅が狭いときは、1つ上の階層へのリンクだけを表示します。</p></header>
+    <nav class="crumbs" aria-label="画面幅で変わるパンくずリスト">
+      <ol class="wide"><li><a href="#main">ホーム</a></li><li><a href="#main">教室</a></li><li><a href="#main" aria-current="page">寄せ植え入門</a></li></ol>
+      <a class="narrow" href="#main">← 教室一覧へ</a>
+    </nav>
+  </section>
+  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">横スクロール</h2></header><nav class="crumbs x-scroll" aria-label="横スクロールできるパンくずリスト"><ol tabindex="0" id="x-end"><li><a href="#x1">ホーム</a></li><li><a href="#x1">園芸用品</a></li><li><a href="#x1">水やり</a></li><li><a href="#x1">ホース・部品</a></li><li><a href="#x1">接続パーツ</a></li><li><a href="#x1" aria-current="page">内径15mm用ジョイント</a></li></ol></nav></section>
+  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">同階層のメニュー</h2></header><nav class="crumbs" aria-label="同階層へ移動できるパンくずリスト"><ol><li><a href="#x2">ホーム</a></li><li class="x-same"><a href="#x2">野菜</a>&nbsp;<button type="button" class="button" aria-expanded="false" aria-controls="x-same" aria-label="野菜と同じ階層を表示">▾</button><ul id="x-same" hidden><li><a href="#x2">果樹</a></li><li><a href="#x2">花</a></li><li><a href="#x2">ハーブ</a></li></ul></li><li><a href="#x2" aria-current="page">トマト</a></li></ol></nav></section>
+  <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">見出しとの組み合わせ・検索結果へ戻るリンク</h2></header><div class="x-band"><p><a href="#x3">← 「日陰 花」の検索結果（12件）へ戻る</a></p><nav class="crumbs" aria-label="ページ見出し内のパンくずリスト"><ol><li><a href="#x3">ホーム</a></li><li><a href="#x3">花</a></li><li><a href="#x3" aria-current="page">シュウメイギク</a></li></ol></nav><h3 style="font-size:1.5rem">シュウメイギク</h3></div></section>
+</main>
+<script>
+  document.querySelector('#omitted button').addEventListener('click', () => {
+    const omitted = document.getElementById('omitted');
+    const levels = [...omitted.parentElement.querySelectorAll('[hidden]')];
+    levels.forEach((level) => { level.hidden = false; });
+    omitted.remove();
+    levels[0].querySelector('a').focus(); // 押したボタンが消えるため、最初の階層へ移す
+  });
+  {
+    // 現在地が見えるよう、最初は右端まで送る
+    const trail = document.getElementById('x-end');
+    trail.scrollLeft = trail.scrollWidth;
+    const list = document.getElementById('x-same');
+    const button = list.previousElementSibling;
+    const set = (open) => { list.hidden = !open; button.setAttribute('aria-expanded', String(open)); };
+    button.addEventListener('click', () => set(list.hidden));
+    list.parentElement.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !list.hidden) { set(false); button.focus(); } });
+  }
+</script>
+</body>
+</html>

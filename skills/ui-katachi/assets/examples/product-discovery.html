@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja" data-look="shop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商品の発見・比較のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .goods li { position: relative; }
+  .heart { position: absolute; top: .5rem; right: .5rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: #ffffffe6; color: #7a2a24; box-shadow: 0 1px 5px rgb(0 0 0 / .25); cursor: pointer; }
+  .heart svg { width: 1.5rem; height: 1.5rem; }
+  .heart[aria-pressed="true"] { background: #c2362b; color: #fff; }
+  .heart[aria-pressed="true"] svg { fill: currentColor; }
+  .goods .photo { margin-bottom: .5rem; }
+  .goods label { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; }
+  .bar { position: sticky; bottom: .5rem; z-index: 2; display: flex; align-items: center; gap: .75rem; margin-top: 1rem; padding: .625rem .875rem; border-radius: var(--radius); background: var(--deep); color: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / .35); }
+  .bar .slots { display: flex; gap: .5rem; flex: 1; }
+  .slot { width: 3.5rem; height: 3rem; border: 2px dashed #ffffff80; border-radius: var(--radius-s); overflow: hidden; }
+  .slot .photo { height: 100%; aspect-ratio: auto; border-radius: 0; }
+  .wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .wrap table { width: 100%; min-width: 34rem; border-collapse: collapse; }
+  .wrap th, .wrap td { padding: .75rem; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+  .wrap tbody th { position: sticky; left: 0; background: var(--surface); }
+  .wrap .diff > * { background: light-dark(#fff6dc, #3a3016); }
+  .wrap thead .photo { max-width: 9rem; margin-bottom: .375rem; }
+  .keep li { display: grid; grid-template-columns: 6rem 1fr auto; gap: 1rem; align-items: center; padding-block: .75rem; border-bottom: 1px solid var(--line); }
+  .down { color: #b3261e; font-weight: 700; }
+  @media (prefers-color-scheme: dark) { .down { color: #ffb4ab; } }
+  .out .photo { filter: grayscale(1); opacity: .6; }
+  .set { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto; gap: .75rem; align-items: center; }
+  .set .plus { font-size: 1.75rem; }
+  .set label { display: grid; justify-items: start; gap: .25rem; cursor: pointer; }
+  .set label:not(:has(:checked)) .photo { opacity: .35; }
+  .line { display: flex; gap: .75rem; overflow-x: auto; padding-bottom: .5rem; }
+  .line li { flex: 0 0 8.5rem; }
+  .rank li { position: relative; }
+  .rank .no { position: absolute; top: -.5rem; left: -.375rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #5a6865; color: #fff; font-weight: 800; }
+  .rank li:nth-child(1) .no { background: #8a6200; } .rank li:nth-child(3) .no { background: #8c4a26; }
+  @media (max-width: 40rem) { .set { grid-template-columns: 1fr auto; } .set .plus { grid-column: 1 / -1; justify-self: center; line-height: 1; } .set label { grid-template-columns: 1.5rem 6rem 1fr; align-items: center; grid-column: 1 / -1; } .set label .photo { order: 0; } .keep li { grid-template-columns: 5rem 1fr; } .keep .button { grid-column: 2; justify-self: start; } .bar { flex-wrap: wrap; } .bar .slots { flex: 1 0 100%; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>商品の発見・比較</h1>
+<p class="muted">架空の生活道具店です。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="d1"><header class="label"><h2 id="d1">お気に入り・比較リスト</h2></header><ul class="plain grid goods" id="goods" style="--min:11rem"></ul><div class="bar" id="bar" role="region" aria-label="比較する商品"><div class="slots" id="slots" aria-hidden="true"></div><span class="small" id="picked" role="status"></span><a class="button" id="go" href="#d2">比較する</a></div></section>
+<section class="demo" aria-labelledby="d2"><header class="label"><h2 id="d2">仕様の比較表</h2></header><label class="row" style="margin-bottom:.75rem"><input type="checkbox" id="only">異なる項目だけを表示</label><div class="wrap" tabindex="0" role="region" aria-label="湯沸かし道具の比較"><table><thead><tr><th scope="col"><span class="visually-hidden">項目</span></th><th scope="col"><img class="photo" src="img/teapot.svg" alt="">急須</th><th scope="col"><img class="photo" src="img/kettle.svg" alt="">鉄瓶</th></tr></thead><tbody id="spec"><tr class="diff"><th scope="row">価格</th><td>5,400円</td><td>8,900円</td></tr><tr class="diff"><th scope="row">容量</th><td>360ml（2杯）</td><td>1.6L（8杯）</td></tr><tr class="diff"><th scope="row">直火</th><td>不可</td><td>ガス・IH対応</td></tr><tr><th scope="row">産地</th><td>湖口市</td><td>湖口市</td></tr><tr class="diff"><th scope="row">評価</th><td><span class="stars" style="--score:4.7" aria-hidden="true"></span> 4.7</td><td><span class="stars" style="--score:4.3" aria-hidden="true"></span> 4.3</td></tr></tbody></table></div></section>
+<section class="demo" aria-labelledby="d3"><header class="label"><h2 id="d3">セットでの購入</h2></header><div class="panel set" id="set"><label><input type="checkbox" checked data-yen="5400" disabled><img class="photo" src="img/teapot.svg" alt=""><span>急須<br><span class="small">この商品・5,400円</span></span></label><span class="plus" aria-hidden="true">＋</span><label><input type="checkbox" checked data-yen="1800"><img class="photo" src="img/mug.svg" alt=""><span>赤土の湯のみ<br><span class="small">1,800円</span></span></label><span class="plus" aria-hidden="true">＋</span><label><input type="checkbox" data-yen="1200"><img class="photo" src="img/fabric.svg" alt=""><span>桜色の茶巾<br><span class="small">1,200円</span></span></label><div><strong id="sum" role="status"></strong><br><button type="button" class="button primary" id="set-add" style="margin-top:.5rem">まとめてカートに入れる</button></div></div></section>
+<section class="demo" aria-labelledby="d4"><header class="label"><h2 id="d4">お気に入り一覧</h2></header><ul class="plain keep" id="keep"><li><img class="photo" src="img/chair.svg" alt=""><span><strong>ダイニングチェア</strong><br><span class="down">9,800円 → 8,300円</span><br><span class="small">在庫あり・5月2日に保存</span></span><button type="button" class="button">カートに入れる</button></li><li class="out"><img class="photo" src="img/tote.svg" alt=""><span><strong>葉柄の布バッグ</strong><br>3,200円<br><span class="small">在庫切れ・6月中旬に入荷予定</span></span><button type="button" class="button">再入荷通知を受け取る</button></li></ul></section>
+<section class="demo" aria-labelledby="d5"><header class="label"><h2 id="d5">人気ランキング</h2></header><p class="small muted">5月4日から10日までの販売数に基づく順位です。</p><ol class="plain grid rank" style="--min:10rem;margin-top:1rem"><li><span class="no">1</span><img class="photo" src="img/mug.svg" alt=""><strong>赤土の湯のみ</strong><br>1,800円<br><span class="small"><span class="stars" style="--score:4.6" aria-hidden="true"></span> 4.6</span></li><li><span class="no">2</span><img class="photo" src="img/teapot.svg" alt=""><strong>急須</strong><br>5,400円<br><span class="small"><span class="stars" style="--score:4.7" aria-hidden="true"></span> 4.7</span></li><li><span class="no">3</span><img class="photo" src="img/tote.svg" alt=""><strong>葉柄の布バッグ</strong><br>3,200円<br><span class="small"><span class="stars" style="--score:4.2" aria-hidden="true"></span> 4.2</span></li><li><span class="no">4</span><img class="photo" src="img/kettle.svg" alt=""><strong>鉄瓶</strong><br>8,900円<br><span class="small"><span class="stars" style="--score:4.3" aria-hidden="true"></span> 4.3</span></li></ol></section>
+<section class="demo" aria-labelledby="d6"><header class="label"><h2 id="d6">関連商品・最近見た商品</h2></header><h3 style="margin-block:.5rem">同じ窯元の器</h3><ul class="plain line" tabindex="0" aria-label="同じ窯元の器"><li><img class="photo" src="img/plate.svg" alt="">藍色の大皿<br>4,200円</li><li><img class="photo" src="img/pot.svg" alt="">素焼きの鉢<br>900円</li><li><img class="photo" src="img/mug.svg" alt="">湯のみ<br>1,800円</li><li><img class="photo" src="img/teapot.svg" alt="">急須<br>5,400円</li></ul><div class="row" style="justify-content:space-between;margin-top:1.25rem"><h3>最近見た商品</h3><button type="button" class="button text" id="forget">閲覧履歴を削除</button></div><ul class="plain line" id="seen" tabindex="0" aria-label="最近見た商品"><li><img class="photo" src="img/shears.svg" alt="">剪定ばさみ<br>3,600円</li><li><img class="photo" src="img/olive.svg" alt="">オリーブの苗<br>2,800円</li><li><img class="photo" src="img/kettle.svg" alt="">鉄瓶<br>8,900円</li></ul><p id="seen-text" class="small"></p></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const goods = [['teapot', '急須', '5,400円', 4.7], ['kettle', '鉄瓶', '8,900円', 4.3], ['mug', '赤土の湯のみ', '1,800円', 4.6], ['tote', '葉柄の布バッグ', '3,200円', 4.2], ['plate', '藍色の大皿', '4,200円', 4.8]];
+  by('goods').innerHTML = goods.map(([image, title, price, score], index) => `<li><img class="photo" src="img/${image}.svg" alt=""><button type="button" class="heart" aria-pressed="${index === 0}" aria-label="${title}をお気に入りに追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S3 14 3 8a4.500 4.500 0 019-1 4.500 4.500 0 019 1c0 6-9 12-9 12z"/></svg></button><strong>${title}</strong><br>${price}<br><span class="small"><span class="stars" style="--score:${score}" aria-hidden="true"></span> ${score}</span><label><input type="checkbox" value="${image}" ${index < 2 ? 'checked' : ''}><span>比較する<span class="visually-hidden"> ${title}</span></span></label></li>`).join('');
+  by('goods').addEventListener('click', (event) => { const heart = event.target.closest('.heart'); if (!heart) return; const on = heart.getAttribute('aria-pressed') !== 'true'; heart.setAttribute('aria-pressed', String(on)); say(on ? 'お気に入りに追加しました' : 'お気に入りから削除しました'); });
+  function compare() {
+    const picked = [...by('goods').querySelectorAll('input:checked')].map((box) => box.value);
+    by('slots').innerHTML = [0, 1, 2].map((i) => `<div class="slot">${picked[i] ? `<img class="photo" src="img/${picked[i]}.svg" alt="">` : ''}</div>`).join('');
+    by('picked').textContent = `${picked.length} / 3点${picked.length === 1 ? '。あと1点選ぶと比較できます' : ''}`;
+    by('bar').hidden = !picked.length;
+    by('go').hidden = picked.length < 2;
+  }
+  by('goods').addEventListener('change', (event) => { if (by('goods').querySelectorAll('input:checked').length > 3) { event.target.checked = false; compare(); by('picked').textContent = '比較できるのは3点までです。1つ解除してから選択してください'; } else compare(); });
+  compare();
+  by('only').addEventListener('change', () => by('spec').querySelectorAll('tr:not(.diff)').forEach((row) => { row.hidden = by('only').checked; }));
+  function total() { const picked = [...by('set').querySelectorAll('input:checked')]; by('sum').textContent = `${picked.length}点 ${picked.reduce((sum, box) => sum + +box.dataset.yen, 0).toLocaleString()}円`; }
+  by('set').addEventListener('change', total);
+  by('set-add').addEventListener('click', () => { by('set-add').textContent = 'カートに追加しました'; say(`${by('sum').textContent}をカートに追加しました（サンプル）`); });
+  total();
+  by('keep').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) { const wait = button.textContent.startsWith('再入荷通知'); button.textContent = wait ? '再入荷通知を受け付けました' : '追加済み'; say(button.textContent); } });
+  by('forget').addEventListener('click', () => { by('seen').remove(); by('forget').remove(); by('seen-text').textContent = '閲覧履歴を削除しました。'; say('閲覧履歴を削除しました'); });
+</script>
+</body>
+</html>

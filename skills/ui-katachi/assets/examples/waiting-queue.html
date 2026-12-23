@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja" data-look="shop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>順番待ちのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .board { display: grid; grid-template-columns: 1fr 1fr 1fr; border-radius: var(--radius); background: #14262b; color: #fff; text-align: center; overflow: hidden; }
+  .board > div { padding: 1.5rem .5rem; }
+  .board div + div { border-left: 1px solid #ffffff33; }
+  .board b { display: block; font-size: clamp(1.75rem, 8vw, 4rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .board .call { background: #a83224; }
+  .people { display: flex; flex-wrap: wrap; gap: .125rem; min-height: 1.75rem; color: var(--accent); }
+  .people svg { width: 1.5rem; height: 1.5rem; }
+  .desk { display: grid; gap: .5rem; }
+  .desk h3, .desk p { margin: 0; }
+  .place li { display: grid; grid-template-columns: 7rem 1fr 6rem; gap: 1rem; align-items: center; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  .place p { margin: 0; }
+  .place meter { width: 100%; height: 1rem; }
+  .place b { font-size: 1.25rem; text-align: right; }
+  .take { display: grid; grid-template-columns: 1fr 15rem; gap: 2rem; align-items: center; }
+  .ticket { position: relative; padding: 1.5rem; background: light-dark(#fffdf6, #2b2a22); text-align: center; filter: drop-shadow(0 6px 12px rgb(0 0 0 / .18)); mask: radial-gradient(circle .5rem at 0 50%, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle .5rem at 100% 50%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat; }
+  .ticket b { display: block; font-size: 3.5rem; line-height: 1.2; }
+  .ticket p { margin: 0; }
+  .slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .75rem; }
+  .slots button { display: grid; gap: .25rem; padding: .875rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .slots button[aria-pressed="true"] { outline: 3px solid var(--accent); background: var(--accent-soft); }
+  .slots button:disabled { border-style: dashed; color: var(--muted); background: none; cursor: default; }
+  .slots progress { width: 100%; height: .5rem; accent-color: var(--accent); }
+  .closed { display: grid; grid-template-columns: 11rem 1fr; gap: 1.5rem; align-items: center; }
+  .mine { display: grid; grid-template-columns: 13rem 1fr; gap: 1.5rem; align-items: center; }
+  .ring { display: grid; place-content: center; width: 12rem; aspect-ratio: 1; margin: auto; border-radius: 50%; background: radial-gradient(var(--surface) 62%, transparent 63%), conic-gradient(var(--accent) var(--done), var(--line) 0); text-align: center; }
+  .ring b { font-size: 3rem; line-height: 1.1; }
+  .called { margin-top: 1rem; padding: 1.25rem; border-radius: var(--radius); background: #a83224; color: #fff; }
+  .called h3 { color: #fff; }
+  .site p { margin-inline: auto; }
+  .site { position: relative; padding: 2rem 1.5rem 1.5rem; text-align: center; overflow: hidden; }
+  .lane { position: relative; height: 5rem; margin: 1rem 0; border-bottom: 5px solid var(--line); }
+  .lane .avatar { position: absolute; bottom: .25rem; left: var(--x); transition: left .8s; }
+  .lane svg { position: absolute; right: 0; bottom: .25rem; }
+  @media (max-width: 40rem) { .take, .closed, .mine { grid-template-columns: 1fr; } .closed .photo { max-width: 10rem; } .place li { grid-template-columns: 5rem 1fr; } .place b { grid-column: 2; text-align: left; } }
+  @media (prefers-reduced-motion: reduce) { .lane .avatar { transition: none; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>順番待ち</h1>
+<p class="muted">架空の町の診療所と窓口を題材にしています。</p>
+<section class="demo" aria-labelledby="q1"><header class="label"><h2 id="q1">現在の待ち状況</h2></header><div class="board"><div class="call">現在の呼び出し番号<b>A-27</b></div><div>お待ちの人数<b>12</b>人</div><div>待ち時間の目安<b>35</b>分</div></div><p class="small">14:20更新・1分ごとに自動更新</p></section>
+<section class="demo" aria-labelledby="q2"><header class="label"><h2 id="q2">窓口別の待ち人数</h2></header><ul class="plain grid" id="desks"><li class="panel desk"><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5"/></svg><h3>1番 住所変更</h3><div class="people" data-people="4" aria-hidden="true"></div><p><strong>4人</strong>・約20分</p></li><li class="panel desk"><svg class="tone" style="--h:340" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S3 14 3 8a4.500 4.500 0 019-1 4.500 4.500 0 019 1c0 6-9 12-9 12z"/></svg><h3>2番 児童手当</h3><div class="people" data-people="1" aria-hidden="true"></div><p><strong>1人</strong>・約5分</p></li><li class="panel desk"><svg class="tone" style="--h:45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l6 8 6-8M12 12v8M7 13h10M7 17h10"/></svg><h3>3番 税務相談</h3><div class="people" data-people="9" aria-hidden="true"></div><p><strong>9人</strong>・約60分</p></li></ul></section>
+<section class="demo" aria-labelledby="q3"><header class="label"><h2 id="q3">窓口の比較</h2></header><div class="pills" role="group" aria-label="並べる順" id="sort"><button type="button" class="button" aria-pressed="true">待ち時間の短い順</button><button type="button" class="button" aria-pressed="false">近い順</button></div><ul class="plain place" id="places" style="margin-top:.5rem"></ul></section>
+<section class="demo" aria-labelledby="q4"><header class="label"><h2 id="q4">受付から呼び出しまで</h2></header><div class="take"><form id="take" class="panel"><h3>受付をする</h3><p>現在6組待ち、待ち時間は約30分です。</p><fieldset><legend>人数</legend><div class="pills"><label><input type="radio" name="n" checked>1〜2人</label><label><input type="radio" name="n">3〜4人</label></div></fieldset><fieldset style="margin-top:1rem"><legend>呼び出し方法</legend><div class="pills"><label><input type="radio" name="how" checked>画面と音</label><label><input type="radio" name="how">電話</label></div></fieldset><button class="button primary" style="margin-top:1rem">受付をする</button></form><div class="ticket" id="ticket" hidden><p>受付番号</p><b>B-18</b><p class="small">5月12日 14:21受付</p></div></div><div id="mine" hidden style="margin-top:1.5rem"><div class="panel mine"><div class="ring" id="ring"><span>あと</span><b id="ahead"></b><span>組</span></div><div><h3 id="wait" role="status" tabindex="-1"></h3><p id="away">外出してお待ちいただけます。残り2組になりましたら、お戻りください。</p><div class="row"><button type="button" class="button" id="forward">時間を進める（サンプル）</button><button type="button" class="button text" id="leave">受付を取り消す</button></div></div></div><div class="called" id="called" role="alert" hidden><h3>B-18の方、お入りください</h3><p id="limit">14:58までに、入口の係員にこの画面をご提示ください。</p><button type="button" class="button" id="later">10分後に変更する</button></div></div><p id="left" role="status"></p></section>
+<section class="demo" aria-labelledby="q5"><header class="label"><h2 id="q5">時間指定の整理券</h2></header><p>朝市の焼きたてパン。指定時刻の10分前からお並びいただけます。</p><div class="slots" id="passes"><button type="button" aria-pressed="false" disabled><strong>9:00〜9:20</strong><span>配布終了</span><progress max="30" value="30" aria-label="9時の整理券">30 / 30</progress></button><button type="button" aria-pressed="false"><strong>9:20〜9:40</strong><span>残り4枚</span><progress max="30" value="26" aria-label="9時20分の整理券">26 / 30</progress></button><button type="button" aria-pressed="false"><strong>9:40〜10:00</strong><span>残り19枚</span><progress max="30" value="11" aria-label="9時40分の整理券">11 / 30</progress></button></div><p id="pass" role="status"></p></section>
+<section class="demo" aria-labelledby="q6"><header class="label"><h2 id="q6">受付の一時停止・終了</h2></header><div class="panel closed"><img class="photo" src="img/empty-lock.svg" alt=""><div><h3>本日の受付は終了しました</h3><p>お待ちの方を受付時間内にご案内するため、新規の受付を終了しました。明日は8時30分から受け付けます。</p><div class="row"><a class="button primary" href="#q3">ほかの窓口を見る</a><a class="button" href="#q5">明日の整理券を見る</a></div></div></div></section>
+<section class="demo" aria-labelledby="q7"><header class="label"><h2 id="q7">アクセス集中時の待機画面</h2></header><div class="panel site"><h3>順番にご案内しています</h3><p id="site-text" role="status">あなたの前に1,240人がお待ちです。待ち時間は約6分です。</p><div class="lane" aria-hidden="true"><img class="avatar" src="img/person-6.svg" alt="" id="runner" style="--size:3rem;--x:10%"><svg class="tone" style="--h:25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/></svg></div><p class="small">この画面を閉じても、順番は1時間保持されます。再読み込みの必要はありません。</p><button type="button" class="button" id="advance">列を進める（サンプル）</button></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  document.querySelectorAll('[data-people]').forEach((box) => { box.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0116 0z"/></svg>'.repeat(Number(box.dataset.people)); });
+
+  const places = [['中央窓口', 'apartment', 45, 0.6], ['みなと窓口', 'warehouse', 10, 4.2], ['山手の窓口', 'house', 20, 2.1]];
+  const sorts = [...by('sort').children];
+  function sort(index) {
+    sorts.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    by('places').innerHTML = [...places].sort((a, b) => a[index + 2] - b[index + 2]).map(([name, image, wait, distance]) => `<li><img class="photo" src="img/${image}.svg" alt=""><div><p><strong>${name}</strong> <span class="small">${distance}km</span></p><meter min="0" max="60" low="20" high="40" optimum="0" value="${wait}" aria-label="${name}の待ち時間">${wait}分</meter></div><b>約${wait}分</b></li>`).join('');
+  }
+  sorts.forEach((button, index) => button.addEventListener('click', () => sort(index)));
+  sort(0);
+
+  let ahead = 6;
+  function turn() {
+    by('ahead').textContent = ahead;
+    by('ring').style.setProperty('--done', `${(6 - ahead) / 6 * 100}%`);
+    by('wait').textContent = ahead === 0 ? 'お客様の番です' : ahead <= 2 ? `まもなくお呼びします。お近くへお戻りください（約${ahead * 5}分）` : `約${ahead * 5}分お待ちください`;
+    by('called').hidden = ahead > 0;
+    by('away').hidden = ahead <= 2;
+    by('forward').setAttribute('aria-disabled', String(ahead === 0));
+  }
+  by('take').addEventListener('submit', (event) => { event.preventDefault(); if (!by('mine').hidden) return; ahead = 6; by('ticket').hidden = false; by('mine').hidden = false; by('left').textContent = ''; turn(); by('wait').focus(); });
+  by('forward').addEventListener('click', () => { if (ahead > 0) { ahead -= 2; turn(); } });
+  by('later').addEventListener('click', () => { by('limit').textContent = '15:08までお待ちします。次の方を先にご案内します。'; by('later').hidden = true; by('wait').focus(); });
+  by('leave').addEventListener('click', () => { by('mine').hidden = true; by('ticket').hidden = true; by('left').textContent = '受付を取り消しました。'; by('take').querySelector('.primary').focus(); });
+
+  by('passes').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; [...by('passes').children].forEach((other) => other.setAttribute('aria-pressed', String(other === button))); by('pass').textContent = `${button.firstElementChild.textContent}の整理券を取得しました（サンプル）`; });
+
+  let line = 1240;
+  by('advance').addEventListener('click', () => { line = Math.max(0, line - 620); by('runner').style.setProperty('--x', line ? '45%' : '78%'); by('site-text').textContent = line ? `あなたの前に${line}人がお待ちです。待ち時間は約3分です。` : '順番になりました。ページを開きます（サンプル）'; });
+</script>
+</body>
+</html>

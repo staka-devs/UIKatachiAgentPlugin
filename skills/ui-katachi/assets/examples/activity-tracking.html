@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>記録・目標管理のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  :root { --s1: light-dark(#257de0, #338ced); --s2: light-dark(#f47230, #e76624); --s3: light-dark(#00b894, #00a888); }
+  .phones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0 2rem; }
+  .phones > * { min-width: 0; }
+  .page { display: grid; gap: 1rem; align-content: start; height: 100%; overflow: auto; padding: 1.25rem 1.125rem; } .page h3 { font-size: 1.25rem; } .page p { margin: 0; }
+  .rings { width: 12rem; margin: auto; } .rings circle { fill: none; stroke-width: 11; stroke: var(--c); stroke-linecap: round; transition: stroke-dasharray .5s; } .rings .base { opacity: .2; }
+  .key { display: grid; gap: .5rem; } .key li { display: grid; grid-template-columns: .875rem 1fr auto auto; gap: .625rem; align-items: center; } .key i { height: .875rem; border-radius: 50%; background: var(--c); } .key .button { width: 2.75rem; padding: 0; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: .25rem; text-align: center; font-size: .75rem; } .days b { display: grid; place-items: center; aspect-ratio: 1; margin-top: .25rem; border-radius: 50%; font-size: 1rem; } .days .ok { background: var(--accent); color: var(--on-accent); } .days .rest { border: 2px solid var(--accent); color: var(--accent); font-size: .75rem; } .days .none { border: 2px dashed var(--control); }
+  .fire { display: grid; justify-items: center; gap: .25rem; text-align: center; } .fire strong { font-size: 2.25rem; line-height: 1.1; }
+  .run { display: grid; grid-template-rows: 1fr auto; height: 100%; background: #10201e; color: #fff; text-align: center; }
+  .run .big { font-size: 4rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; } .run dl { display: grid; grid-template-columns: 1fr 1fr; margin: 0; } .run dd { margin: 0; font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .hold { position: relative; overflow: hidden; width: 7rem; height: 7rem; border: 0; border-radius: 50%; background: #ffd36b; color: #17211f; font: 700 1rem system-ui; cursor: pointer; touch-action: none; } .hold::before { content: ""; position: absolute; inset: 0; background: #e36a3c; transform: scaleY(var(--p, 0)); transform-origin: bottom; } .hold span { position: relative; }
+  .chart { display: grid; grid-template-columns: repeat(7, 1fr); align-items: end; gap: .375rem; height: 11rem; position: relative; border-bottom: 1px solid var(--control); } .chart button { position: relative; align-self: end; width: 100%; height: calc(var(--v) * 1%); padding: 0; border: 0; border-radius: 4px 4px 0 0; background: var(--s1); cursor: pointer; } .chart::before { content: ""; position: absolute; inset: auto 0 calc(var(--mid) * 1%); z-index: 1; border-top: 2px dashed var(--text); pointer-events: none; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: .375rem; text-align: center; font-size: .75rem; }
+  .small-table { width: 100%; border-collapse: collapse; } .small-table th, .small-table td { padding: .25rem .5rem; border-bottom: 1px solid var(--line); text-align: start; }
+  .goal { display: grid; gap: .5rem; } .goal label { display: grid; grid-template-columns: auto 1fr; gap: .125rem .75rem; padding: .875rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); cursor: pointer; } .goal .small { grid-column: 2; font-weight: 400; } .goal label:has(:checked) { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .party { position: relative; display: grid; justify-items: center; gap: .625rem; padding-top: 1rem; text-align: center; overflow: hidden; } .party i { position: absolute; left: var(--x); top: -1rem; width: .5rem; height: .75rem; border-radius: 2px; background: var(--c); animation: fall 2.2s ease-in var(--d) both; } @keyframes fall { to { translate: 0 18rem; rotate: 540deg; opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .party i { display: none; } .rings circle { transition: none; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>記録・目標管理</h1>
+<p class="muted">記録はすべて架空です。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<div class="phones">
+<section class="demo" aria-labelledby="g1"><header class="label"><h2 id="g1">進捗リング・ワンタップ記録</h2></header><div class="device" style="--tall:37rem"><div class="page"><h3>今日・5月14日</h3><svg class="rings" id="rings" viewBox="0 0 120 120" role="img"></svg><ul class="plain key" id="key"></ul><button type="button" class="button text" id="undo" disabled>元に戻す</button></div></div></section>
+<section class="demo" aria-labelledby="g2"><header class="label"><h2 id="g2">連続記録・休息日</h2></header><div class="device" style="--tall:37rem"><div class="page"><div class="fire"><svg viewBox="0 0 48 48" width="88" height="88" aria-hidden="true"><path d="M25 3C28 13 39 17 39 30A15 15 0 019 30C9 22 14 19 16 12 20 15 21 18 21 20 25 16 26 10 25 3Z" fill="#f47230"/><path d="M24 24C26 29 31 31 31 36A7 7 0 0117 36C17 31 22 30 24 24Z" fill="#ffd36b"/></svg><strong id="streak">12日</strong>連続達成中<span class="small">最長記録は31日です</span></div><div class="days" id="days"></div><label class="row"><input type="checkbox" id="rest">今日は休息日にする（連続記録は途切れません）</label><p class="small">休息日は週2日まで設定できます。途切れても、これまでの84日分の記録は残ります。</p></div></div></section>
+<section class="demo" aria-labelledby="g3"><header class="label"><h2 id="g3">計測中の画面</h2></header><div class="device" style="--tall:37rem"><div class="run"><div style="display:grid;align-content:center;gap:1.5rem"><div>時間<div class="big" id="clock">0:00</div></div><dl><div><dt>距離</dt><dd id="far">0.00km</dd></div><div><dt>心拍数</dt><dd>92</dd></div></dl></div><div style="padding:1.5rem;display:grid;justify-items:center;gap:.75rem"><button type="button" class="hold" id="hold"><span>開始</span></button><span id="hold-text" role="status">ボタンを押すと計測を始めます</span></div></div></div></section>
+<section class="demo" aria-labelledby="g4"><header class="label"><h2 id="g4">週間グラフ・記録の追加</h2></header><div class="device" style="--tall:37rem"><div class="page"><h3 id="chart-title">歩いた距離（km）</h3><p class="small" id="chart-text" role="status">点線はふだんの平均（3.1km）です</p><div><div class="chart" id="chart" role="group" aria-labelledby="chart-title"></div><div class="week" id="week" aria-hidden="true"></div></div><details><summary>表で見る</summary><table class="small-table"><thead><tr><th scope="col">日付</th><th scope="col">距離</th></tr></thead><tbody id="rows"></tbody></table></details><form id="add" style="display:grid;grid-template-columns:1fr 1fr auto;gap:.5rem;align-items:end"><label>日付<select id="add-day"></select></label><label>km<input type="number" id="add-far" min="0.1" max="50" step="0.1" value="2"></label><button class="button">追加</button></form></div></div></section>
+<section class="demo" aria-labelledby="g5"><header class="label"><h2 id="g5">目標の設定</h2></header><div class="device" style="--tall:37rem"><form class="page" id="goal"><h3>1日の目標距離を選んでください</h3><p class="small">先週の平均は1日3.1kmでした。</p><div class="goal"><label><input type="radio" name="goal" value="2">2km<span class="small">忙しい日も続けやすい距離</span></label><label><input type="radio" name="goal" value="3.5" checked>3.5km<span class="small">先週より少し長め・おすすめ</span></label><label><input type="radio" name="goal" value="6">6km<span class="small">約1時間半</span></label></div><button class="button primary">この目標にする</button><p class="small">目標はいつでも変更できます。</p></form></div></section>
+<section class="demo" aria-labelledby="g6"><header class="label"><h2 id="g6">達成のお祝い</h2></header><div class="device" style="--tall:37rem"><div class="page"><div class="party" id="party"><img class="photo" src="img/sunset.svg" alt="夕焼けの湖"><h3>累計100km達成</h3><p>3月2日から38回のウォーキングで達成しました。</p></div><button type="button" class="button" id="again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg>もう一度見る</button><button type="button" class="button text" id="tell">友だちに共有する</button></div></div></section>
+</div>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const goals = [{ name: 'ウォーキング', now: 2.6, goal: 3.5, unit: 'km', step: .5, c: 's1' }, { name: '水分補給', now: 3, goal: 6, unit: '杯', step: 1, c: 's3' }, { name: 'ストレッチ', now: 8, goal: 10, unit: '分', step: 2, c: 's2' }];
+  let past = [];
+  const tidy = (value) => Math.round(value * 10) / 10;
+  function rings() {
+    by('rings').innerHTML = goals.map(({ now, goal, c }, i) => { const r = 52 - i * 14; const long = 2 * Math.PI * r; return `<circle class="base" style="--c:var(--${c})" cx="60" cy="60" r="${r}"/><circle style="--c:var(--${c})" cx="60" cy="60" r="${r}" stroke-dasharray="${Math.min(1, now / goal) * long} ${long}" transform="rotate(-90 60 60)"/>`; }).join('');
+    by('rings').setAttribute('aria-label', goals.map(({ name, now, goal, unit }) => `${name} ${now} / ${goal}${unit}`).join('、'));
+    by('key').innerHTML = goals.map(({ name, now, goal, unit, step, c }, i) => `<li><i style="--c:var(--${c})"></i><span><strong>${name}</strong> <span class="small">${now} / ${goal}${unit}</span></span><span>${now >= goal ? '✓' : ''}</span><button type="button" class="button" data-i="${i}" aria-label="${name}を${step}${unit}追加">＋</button></li>`).join('');
+    by('undo').disabled = !past.length;
+  }
+  by('key').addEventListener('click', (event) => { const i = event.target.closest('button')?.dataset.i; if (!i) return; const item = goals[i]; past.push([i, item.now]); item.now = tidy(item.now + item.step); rings(); by('key').querySelector(`[data-i="${i}"]`).focus(); say(`${item.name}は${item.now}${item.unit}${item.now >= item.goal ? '。目標を達成しました' : ''}`); });
+  by('undo').addEventListener('click', () => { const [i, value] = past.pop(); goals[i].now = value; rings(); say('元に戻しました'); if (!past.length) by('key').querySelector('button').focus(); });
+  rings();
+  const names = ['金', '土', '日', '月', '火', '水', '木'];
+  const kinds = { ok: ['✓', '達成'], rest: ['休', '休息日'], none: ['', '未記録'] };
+  function days() { const list = ['ok', 'ok', 'rest', 'ok', 'ok', 'ok', by('rest').checked ? 'rest' : 'none']; by('days').innerHTML = list.map((kind, i) => `<span>${names[i]}<b class="${kind}" role="img" aria-label="${kinds[kind][1]}">${kinds[kind][0]}</b></span>`).join(''); }
+  by('rest').addEventListener('change', () => { days(); say(by('rest').checked ? '休息日にしました。連続記録は12日のままです' : '休息日を取り消しました'); });
+  days();
+  let seconds = 0;
+  let running;
+  let press;
+  const show = () => { by('clock').textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; by('far').textContent = `${(seconds * .0014).toFixed(2)}km`; };
+  const label = (text, note) => { by('hold').firstChild.textContent = text; by('hold-text').textContent = note; };
+  const release = () => { cancelAnimationFrame(press); press = null; by('hold').style.setProperty('--p', 0); };
+  function finish() { release(); clearInterval(running); running = null; label('開始', `${by('clock').textContent}、${by('far').textContent}を記録しました`); seconds = 0; }
+  function hold() { if (!running || press) return; const start = performance.now(); const step = (time) => { const part = Math.max(0, time - start) / 1000; if (part >= 1) { finish(); return; } by('hold').style.setProperty('--p', part); press = requestAnimationFrame(step); }; press = requestAnimationFrame(step); }
+  let fresh = false;
+  const begin = () => { if (running) return; seconds = 0; show(); running = setInterval(() => { seconds += 1; show(); }, 1000); label('終了', '終了するには、1秒間長押ししてください'); fresh = true; };
+  by('hold').addEventListener('pointerdown', () => { if (running) hold(); else begin(); });
+  for (const type of ['pointerup', 'pointerleave', 'pointercancel']) by('hold').addEventListener(type, release);
+  by('hold').addEventListener('keydown', (event) => { if (![' ', 'Enter'].includes(event.key)) return; event.preventDefault(); if (event.repeat) return; if (running) hold(); else begin(); });
+  by('hold').addEventListener('keyup', release);
+  by('hold').addEventListener('click', (event) => { if (event.detail === 0 && !fresh) { if (running) finish(); else begin(); } fresh = false; }); // 読み上げからの操作は、長押しを求めない
+  const far = [3.2, 5.1, 0, 2.8, 3.6, 4, 2.6];
+  const usual = 3.1;
+  function chart() { const top = Math.max(...far) * 1.15; by('chart').style.setProperty('--mid', usual / top * 100); by('chart').innerHTML = far.map((value, i) => `<button type="button" value="${i}" style="--v:${Math.max(1, value / top * 100)}" aria-label="${names[i]}曜 ${value}km"></button>`).join(''); by('rows').innerHTML = far.map((value, i) => `<tr><th scope="row">${names[i]}</th><td>${value}km</td></tr>`).join(''); }
+  const tell = (event) => { const button = event.target.closest('button'); if (button) by('chart-text').textContent = `${names[button.value]}曜は${far[button.value]}km。ふだんの平均は${usual}kmです`; };
+  for (const type of ['click', 'pointerover', 'focusin']) by('chart').addEventListener(type, tell);
+  by('week').innerHTML = names.map((name) => `<span>${name}</span>`).join('');
+  by('add-day').innerHTML = names.map((name, i) => `<option value="${i}" ${i === 2 ? 'selected' : ''}>${name}曜</option>`).join('');
+  by('add').addEventListener('submit', (event) => { event.preventDefault(); const i = by('add-day').value; far[i] = tidy(far[i] + +by('add-far').value); chart(); by('chart-text').textContent = `${names[i]}曜に追加しました。合計${far[i]}kmです`; });
+  chart();
+  by('goal').addEventListener('submit', (event) => { event.preventDefault(); const value = by('goal').querySelector(':checked').value; goals[0].goal = +value; rings(); by('goal').querySelector('.primary').textContent = `✓ ${value}kmに設定しました`; say(`目標を${value}kmに設定しました`); });
+  const party = () => { by('party').querySelectorAll('i').forEach((bit) => bit.remove()); by('party').insertAdjacentHTML('beforeend', Array.from({ length: 24 }, (_, i) => `<i aria-hidden="true" style="--x:${(i * 37) % 100}%;--d:${(i % 8) * .09}s;--c:var(--s${i % 3 + 1})"></i>`).join('')); };
+  by('again').addEventListener('click', party);
+  by('tell').addEventListener('click', () => say('共有する相手を選びます。歩いた場所は含まれません（サンプル）'));
+</script>
+</body>
+</html>

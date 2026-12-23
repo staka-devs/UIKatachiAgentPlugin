@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ja" data-look="public">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>フォームのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  main { max-width: 40rem; }
+  form { display: grid; gap: 1.5rem; margin-top: 2rem; }
+  .hint { margin: 0 0 .375rem; color: var(--muted); font-size: .875rem; }
+  .choice { display: flex; gap: .625rem; align-items: center; min-height: 2.75rem; font-weight: 400; }
+  #summary, #done { margin-top: 2rem; }
+  #summary { border: 2px solid var(--danger); background: var(--danger-soft); }
+  #summary ul { margin: .5rem 0 0; padding-left: 1.25rem; }
+  #summary a { color: var(--danger); display: inline-block; min-height: 1.75rem; }
+  textarea { min-height: 8rem; resize: vertical; }
+  .x-choices { display: grid; gap: .25rem; margin-block: .5rem 1rem; }
+  .x-choices label { display: flex; align-items: center; gap: .625rem; min-height: 2.75rem; font-weight: 400; }
+  .x-steps { display: flex; gap: .5rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+  .x-steps li { flex: 1; padding-top: .5rem; border-top: 4px solid var(--line); font-size: .875rem; }
+  .x-steps [aria-current] { border-color: var(--accent); font-weight: 700; }
+  .x-person { display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: end; margin-bottom: .75rem; }
+  .x-chat { display: grid; gap: .75rem; margin-bottom: 1rem; }
+  .x-chat p { width: fit-content; max-width: 85%; margin: 0; padding: .75rem 1rem; border-radius: var(--radius); background: var(--accent-soft); }
+  .x-chat .me { justify-self: end; background: var(--accent); color: var(--on-accent); }
+  .x-confirm { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1.25rem; margin: 0 0 1rem; }
+  .x-confirm dd { margin: 0; }
+  main > .demo { display: block; }
+</style>
+</head>
+<body>
+<main>
+  <div id="entry">
+    <h1>お問い合わせ</h1>
+    <p>「任意」と記載のある項目以外は、すべて必須です。</p>
+
+    <div id="summary" class="panel" tabindex="-1" aria-labelledby="summary-title" role="group" hidden>
+      <h2 id="summary-title"></h2>
+      <ul></ul>
+    </div>
+
+    <form novalidate>
+      <div>
+        <label for="name">お名前</label>
+        <input id="name" name="name" autocomplete="name" required data-empty="お名前を入力してください">
+      </div>
+      <div>
+        <label for="email">メールアドレス</label>
+        <p class="hint" id="email-hint">このアドレスに返信します。例: name@example.com</p>
+        <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-hint"
+          data-empty="メールアドレスを入力してください" data-format="「name@example.com」の形式で入力してください">
+      </div>
+      <fieldset>
+        <legend>お問い合わせの種類</legend>
+        <label class="choice"><input type="radio" name="topic" value="question" checked> サービスについて</label>
+        <label class="choice"><input type="radio" name="topic" value="order"> 注文について</label>
+      </fieldset>
+      <div id="order-field" hidden>
+        <label for="order">注文番号</label>
+        <p class="hint" id="order-hint">注文確認メールに記載された8桁の数字です。</p>
+        <input id="order" name="order" inputmode="numeric" pattern="[0-9]{8}" required disabled aria-describedby="order-hint"
+          data-empty="注文番号を入力してください" data-format="注文番号は8桁の数字で入力してください">
+      </div>
+      <div>
+        <label for="phone">電話番号（任意）</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel">
+      </div>
+      <div>
+        <label for="message">お問い合わせ内容</label>
+        <textarea id="message" name="message" required data-empty="お問い合わせ内容を入力してください"></textarea>
+      </div>
+      <div><button class="button primary" type="submit">送信する</button></div>
+    </form>
+  </div>
+
+  <section id="done" class="panel" hidden>
+    <h1 id="done-title" tabindex="-1">お問い合わせを受け付けました</h1>
+    <p>確認メールをお送りします。担当者からの返信をお待ちください。</p>
+    <p class="muted small">これはサンプルです。入力内容は送信されていません。</p>
+    <button type="button" class="button" id="restart">もう一度試す</button>
+  </section>
+  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">ステップ分割・条件分岐・確認画面</h2></header><form class="panel" id="x-steps" novalidate><ol class="x-steps"><li aria-current="step">1. 依頼内容</li><li>2. 連絡先</li><li>3. 確認</li></ol><h3 id="x-step-title" tabindex="-1">修理をご希望の品</h3>
+    <div data-x-page><fieldset style="margin-top:.75rem"><legend>種類</legend><div class="x-choices"><label><input type="radio" name="x-kind" value="家具" checked> 家具</label><label><input type="radio" name="x-kind" value="家電"> 家電</label></div></fieldset><div id="x-model" hidden><label for="x-model-input">型番</label><input id="x-model-input" aria-describedby="x-model-hint"><p id="x-model-hint" class="small muted">本体の裏側に記載されています。分からない場合は「不明」と入力してください。</p></div></div>
+    <div data-x-page hidden><label for="x-mail">メールアドレス</label><input id="x-mail" type="email" autocomplete="email"></div>
+    <div data-x-page hidden><dl class="x-confirm" id="x-confirm"></dl></div>
+    <p class="error" id="x-error" role="alert"></p><div class="row" style="margin-top:1rem"><button type="button" class="button" id="x-back" hidden>戻る</button><button class="button primary" id="x-next">次へ</button></div></form><p id="x-sent" role="status"></p></section>
+  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">項目の追加</h2></header><form class="panel" id="x-people"><div id="x-list"></div><button type="button" class="button" id="x-add">参加者を追加</button><p id="x-people-status" role="status" class="small" style="margin:.75rem 0 0"></p></form></section>
+  <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">チャット形式（1問ずつ表示）</h2></header><div class="panel"><div class="x-chat" id="x-chat" role="log" aria-label="質問と答え"><p>修理したい箇所を教えてください</p></div><div class="row" id="x-answers"></div></div></section>
+  <section class="demo" aria-labelledby="x4"><header class="label"><h2 id="x4">途中保存・再開</h2></header><form class="panel" id="x-draft"><label for="x-note">状態の詳細</label><textarea id="x-note" rows="3"></textarea><div class="row" style="margin-top:.75rem"><button class="button">この端末に一時保存</button><button type="button" class="button text" id="x-clear">保存した内容を削除</button></div><p id="x-draft-status" role="status" class="small" style="margin:.75rem 0 0"></p></form></section>
+</main>
+<script>
+  const form = document.querySelector('form');
+  const summary = document.getElementById('summary');
+  const fields = [...form.querySelectorAll('[data-empty]')];
+
+  function messageFor(field) {
+    if (field.disabled) return '';
+    if (!field.value.trim()) return field.dataset.empty;
+    return field.validity.valid ? '' : field.dataset.format;
+  }
+
+  function showError(field) {
+    const message = messageFor(field);
+    const id = `${field.id}-error`;
+    document.getElementById(id)?.remove();
+    const describedBy = [document.getElementById(`${field.id}-hint`)?.id];
+    if (message) {
+      field.insertAdjacentHTML('afterend', `<p class="error" id="${id}"></p>`);
+      document.getElementById(id).textContent = message;
+      field.setAttribute('aria-invalid', 'true');
+      describedBy.push(id);
+    } else {
+      field.removeAttribute('aria-invalid');
+    }
+    const ids = describedBy.filter(Boolean).join(' ');
+    ids ? field.setAttribute('aria-describedby', ids) : field.removeAttribute('aria-describedby');
+    return message;
+  }
+
+  for (const field of fields) {
+    field.addEventListener('blur', () => {
+      // 未入力の指摘は送信時まで待ち、入力済みの値だけを確かめる
+      if (field.value.trim() || field.hasAttribute('aria-invalid')) showError(field);
+    });
+    field.addEventListener('input', () => {
+      if (field.hasAttribute('aria-invalid') && !messageFor(field)) showError(field);
+    });
+  }
+
+  document.getElementById('order').addEventListener('change', ({ target }) => {
+    target.value = target.value.normalize('NFKC').replace(/[\s-]/g, '');
+  });
+
+  function updateTopic() {
+    const isOrder = form.elements.topic.value === 'order';
+    document.getElementById('order-field').hidden = !isOrder;
+    form.elements.order.disabled = !isOrder; // 隠した項目は検査も送信もしない
+  }
+  form.addEventListener('change', updateTopic);
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const errors = fields.map((field) => [field, showError(field)]).filter(([, message]) => message);
+    summary.hidden = errors.length === 0;
+    if (errors.length) {
+      document.getElementById('summary-title').textContent = `${errors.length}件の入力内容をご確認ください`;
+      summary.querySelector('ul').replaceChildren(...errors.map(([field, message]) => {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = `#${field.id}`;
+        link.textContent = message;
+        link.addEventListener('click', (click) => { click.preventDefault(); field.focus(); });
+        item.append(link);
+        return item;
+      }));
+      summary.focus();
+      return;
+    }
+    // ここで送信する。失敗したら入力を残し、理由と再送信の方法を示す
+    document.getElementById('entry').hidden = true;
+    document.getElementById('done').hidden = false;
+    document.getElementById('done-title').focus();
+  });
+
+  document.getElementById('restart').addEventListener('click', () => {
+    form.reset();
+    updateTopic();
+    document.getElementById('done').hidden = true;
+    document.getElementById('entry').hidden = false;
+    form.elements.name.focus();
+  });
+  {
+    const by = (id) => document.getElementById(id);
+    const steps = by('x-steps');
+    const pages = [...steps.querySelectorAll('[data-x-page]')];
+    const marks = [...steps.querySelectorAll('.x-steps li')];
+    const kind = () => steps.elements['x-kind'].value;
+    let page = 0;
+    const go = (next) => {
+      page = next;
+      pages.forEach((item, index) => { item.hidden = index !== page; });
+      marks.forEach((mark, index) => { if (index === page) mark.setAttribute('aria-current', 'step'); else mark.removeAttribute('aria-current'); });
+      by('x-back').hidden = page === 0;
+      by('x-next').textContent = ['次へ', '内容を確認する', 'この内容で依頼する'][page];
+      by('x-step-title').textContent = ['修理をご希望の品', '連絡先', '内容の確認'][page];
+      by('x-error').textContent = '';
+      if (page === 2) by('x-confirm').replaceChildren(...[['種類', kind()], ...(kind() === '家電' ? [['型番', by('x-model-input').value]] : []), ['メールアドレス', by('x-mail').value]].flatMap(([name, value]) => [Object.assign(document.createElement('dt'), { textContent: name }), Object.assign(document.createElement('dd'), { textContent: value })]));
+      by('x-step-title').focus();
+    };
+    steps.addEventListener('change', () => { by('x-model').hidden = kind() !== '家電'; });
+    steps.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const bad = page === 0 && kind() === '家電' && !by('x-model-input').value.trim() ? [by('x-model-input'), '型番を入力してください。分からない場合は「不明」と入力します']
+        : page === 1 && !(by('x-mail').value && by('x-mail').validity.valid) ? [by('x-mail'), 'メールアドレスを「name@example.com」の形式で入力してください'] : null;
+      [by('x-model-input'), by('x-mail')].forEach((input) => input.setAttribute('aria-invalid', String(bad?.[0] === input)));
+      if (bad) { by('x-error').textContent = bad[1]; bad[0].focus(); } else if (page < 2) go(page + 1); else { steps.hidden = true; by('x-sent').textContent = 'ご依頼を受け付けました（サンプルのため、実際には送信していません）'; }
+    });
+    by('x-back').addEventListener('click', () => go(page - 1));
+
+    const list = by('x-list');
+    let serial = 0;
+    const number = () => {
+      [...list.children].forEach((row, index) => {
+        row.querySelector('label').textContent = `${index + 1}人目のお名前`;
+        row.querySelector('button').setAttribute('aria-label', `${index + 1}人目を削除`);
+        row.querySelector('button').hidden = list.children.length === 1;
+      });
+      by('x-people-status').textContent = `${list.children.length}人（5人まで）`;
+      by('x-add').setAttribute('aria-disabled', String(list.children.length === 5));
+    };
+    const addPerson = () => {
+      const row = document.createElement('div');
+      row.className = 'x-person';
+      serial += 1;
+      row.innerHTML = `<div><label for="x-name-${serial}"></label><input id="x-name-${serial}"></div><button type="button" class="button">削除</button>`;
+      row.querySelector('button').addEventListener('click', () => { row.remove(); number(); by('x-add').focus(); });
+      list.append(row);
+      number();
+      return row;
+    };
+    by('x-add').addEventListener('click', () => { if (list.children.length < 5) addPerson().querySelector('input').focus(); });
+    addPerson();
+
+    const questions = [['修理したい箇所を教えてください', ['脚がぐらつく', '布が破れている']], ['ご希望の時期はいつですか', ['急いでいない', '今月中']]];
+    const say = (text, mine) => by('x-chat').append(Object.assign(document.createElement('p'), { textContent: text, className: mine ? 'me' : '' }));
+    const ask = (index) => by('x-answers').replaceChildren(...(questions[index]?.[1] ?? ['最初からやり直す']).map((text) => {
+      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'button', textContent: text });
+      button.addEventListener('click', () => {
+        if (!questions[index]) { by('x-chat').replaceChildren(); say(questions[0][0]); ask(0); } else { say(text, true); say(questions[index + 1]?.[0] ?? 'ありがとうございます。写真をお送りいただくと、概算をお知らせします（サンプル）'); ask(index + 1); }
+        by('x-answers').querySelector('button').focus();
+      });
+      return button;
+    }));
+    ask(0);
+
+    const key = 'form-draft';
+    const status = by('x-draft-status');
+    try { const saved = localStorage.getItem(key); if (saved) { by('x-note').value = saved; status.textContent = '前回の続きから入力できます'; } } catch { /* 保存を使えない環境では、空のまま始める */ }
+    by('x-draft').addEventListener('submit', (event) => { event.preventDefault(); try { localStorage.setItem(key, by('x-note').value); status.textContent = '保存しました。同じ端末・同じブラウザーで再開できます'; } catch { status.textContent = 'このブラウザーでは保存できません。別の場所に控えをお取りください'; } });
+    by('x-clear').addEventListener('click', () => { try { localStorage.removeItem(key); } catch { /* 保存がなければ何もしない */ } by('x-note').value = ''; status.textContent = '保存した内容を削除しました'; });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>コーチマーク・初回ガイドのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 3.5rem; padding: .25rem 1rem; border-bottom: 1px solid var(--line); background: var(--surface); }
+  .tabs { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface); border-top: 1px solid var(--line); }
+  .tabs button { display: grid; justify-items: center; gap: .125rem; padding: .5rem 0 .625rem; border: 0; background: none; color: inherit; font: 600 .75rem/1.4 system-ui, sans-serif; cursor: pointer; }
+  .tabs svg { width: 1.5rem; height: 1.5rem; }
+  .tabs .lit { position: relative; z-index: 4; border-radius: var(--radius); background: var(--surface); outline: 4px solid #ffc14d; }
+  .say { position: absolute; z-index: 4; padding: 1rem; border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: 0 10px 28px rgb(0 0 0 / .4); }
+  .say p { margin: .25rem 0 .75rem; font-size: .9375rem; }
+  .say::after { content: ""; position: absolute; width: 1rem; height: 1rem; background: inherit; rotate: 45deg; }
+  .say.down { left: 1rem; right: 1rem; bottom: 5.5rem; }
+  .say.down::after { bottom: -.4375rem; left: 62.5%; translate: -50% 0; }
+  .bill { position: relative; }
+  .bill table { width: 100%; border-collapse: collapse; }
+  .bill th, .bill td { padding: .625rem .5rem; border-bottom: 1px solid var(--line); text-align: start; }
+  .bill td:last-child, .bill th:last-child { text-align: end; }
+  .hint { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: .75rem; align-items: start; margin-top: 1rem; padding: .875rem; border-radius: var(--radius); }
+  .hint::before { content: ""; position: absolute; top: -.4375rem; left: 2.5rem; width: .875rem; height: .875rem; background: inherit; rotate: 45deg; }
+  .hint p { margin: 0; font-size: .9375rem; }
+  .hint > svg { width: 1.75rem; }
+  .x { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -.5rem; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+  .x svg { width: 1.25rem; }
+  .menu a { display: flex; align-items: center; gap: .75rem; min-height: 3.25rem; padding: .25rem .75rem; border-radius: var(--radius); color: inherit; text-decoration: none; }
+  .menu a:hover { background: var(--accent-soft); }
+  .menu svg { width: 1.5rem; }
+  .new { flex: none; padding: .0625rem .5rem; border-radius: var(--radius-l); background: #b3261e; color: #fff; font: 700 .75rem/1.5 system-ui, sans-serif; }
+  .todo li { display: grid; grid-template-columns: 2rem 1fr auto; gap: .75rem; align-items: center; min-height: 3.5rem; border-top: 1px solid var(--line); }
+  .todo .mark { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 2px solid var(--control); border-radius: 50%; }
+  .todo .ok .mark { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .todo .ok strong { color: var(--muted); text-decoration: line-through; }
+  .ring { width: 3.5rem; height: 3.5rem; flex: none; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(var(--surface) 58%, transparent 60%), conic-gradient(var(--accent) var(--p), var(--line) 0); font-weight: 700; }
+  .empty { display: grid; justify-items: center; gap: .5rem; text-align: center; }
+  .empty .photo { width: 13rem; }
+  .empty p { margin: 0 auto; }
+  .swipe { position: relative; overflow: hidden; border-radius: var(--radius); }
+  .swipe .strip { display: flex; animation: slide 3.2s ease-in-out 3 forwards; }
+  .swipe .strip .photo { flex: 0 0 100%; border-radius: 0; }
+  .finger { position: absolute; left: 68%; bottom: 14%; display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: rgb(255 255 255 / .92); color: var(--accent); box-shadow: 0 0 0 .75rem rgb(255 255 255 / .35); animation: finger 3.2s ease-in-out 3 forwards; }
+  .finger svg { width: 2.25rem; }
+  @keyframes slide { 0%, 25% { translate: 0; } 60%, 85% { translate: -100%; } 100% { translate: 0; } }
+  @keyframes finger { 0%, 25% { translate: 0; opacity: 1; } 60% { translate: -11rem; opacity: 1; } 70%, 90% { translate: -11rem; opacity: 0; } 100% { translate: 0; opacity: 1; } }
+  .welcome { display: grid; grid-template-rows: auto 1fr auto; height: 100%; }
+  .welcome .photo { height: 15rem; border-radius: 0; }
+  .welcome > div { padding: 1.25rem; text-align: center; }
+  .welcome h3 { font-size: 1.375rem; }
+  .dots { display: flex; justify-content: center; gap: .5rem; margin: 1rem 0; }
+  .dots i { width: .625rem; height: .625rem; border-radius: var(--radius-l); background: var(--control); }
+  .dots .on { width: 1.75rem; background: var(--accent); }
+  .skip { position: absolute; z-index: 1; top: .75rem; right: .75rem; }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>コーチマーク・初回ガイド</h1>
+<p class="muted">架空のガーデニングアプリと、請求書の作成画面です。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<div class="pair">
+<section class="demo" aria-labelledby="q1"><header class="label"><h2 id="q1">ウェルカム画面</h2></header><div class="device"><button type="button" class="button skip" id="skip">スキップ</button><div class="welcome"><img class="photo" id="hello-photo" src="img/garden.svg" alt=""><div aria-live="polite"><h3 id="hello-title"></h3><p id="hello-text" style="margin:.5rem 0 0"></p></div><div style="padding-top:0"><div class="dots" id="dots" role="img"><i></i><i></i><i></i></div><button type="button" class="button primary" id="hello-next" style="width:100%"></button></div></div></div></section>
+<section class="demo" aria-labelledby="q2"><header class="label"><h2 id="q2">スポットライト</h2></header><div class="device" id="spot"><div class="fill" inert><div class="bar"><strong>庭の記録</strong></div><div class="grid" style="--min:7rem;padding:1rem;gap:.75rem"><img class="photo" src="img/olive.svg" alt=""><img class="photo" src="img/wisteria.svg" alt=""><img class="photo" src="img/vegetables.svg" alt=""><img class="photo" src="img/planter.svg" alt=""></div></div><div class="scrim"></div><div class="say down" role="dialog" aria-labelledby="spot-title"><strong id="spot-title">葉の写真から病気を診断できます</strong><p>気になる葉を、ここから撮影してください。</p><button type="button" class="button primary" id="spot-ok">分かりました</button></div><div class="tabs"><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M6 9v11h12V9"/></svg>庭</button><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>予定</button><button type="button" class="lit" id="spot-target"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h5l2-3h4l2 3h5v13H3zM12 17a4 4 0 100-8 4 4 0 000 8z"/></svg>診断</button><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg>マイページ</button></div></div></section>
+</div>
+<div class="pair">
+<section class="demo" aria-labelledby="q3"><header class="label"><h2 id="q3">その場で表示するヒント</h2></header><div class="panel bill"><table><thead><tr><th scope="col">品目</th><th scope="col">金額</th></tr></thead><tbody id="rows"><tr><td>庭の手入れ（半日）</td><td>18,000円</td></tr><tr><td>肥料</td><td>1,200円</td></tr></tbody></table><button type="button" class="button" id="add" style="margin-top:.75rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>行を追加</button><div class="hint tone" id="hint" style="--h:45"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg><p><strong>よく使う品目は保存できます</strong><br>「肥料」を保存すると、次回から一覧で選ぶだけで入力できます。<br><button type="button" class="button text" id="hint-save" style="padding-inline:0">保存する</button></p><button type="button" class="x" id="hint-close" aria-label="ヒントを閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></section>
+<section class="demo" aria-labelledby="q4"><header class="label"><h2 id="q4">新機能のバッジ</h2></header><nav class="panel menu" aria-label="メニューのサンプル"><a href="#q4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M6 9v11h12V9"/></svg>庭</a><a href="#q4" id="fresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h5l2-3h4l2 3h5v13H3zM12 17a4 4 0 100-8 4 4 0 000 8z"/></svg><span>葉の診断<br><span class="small">写真から病気を診断できます</span></span><span class="new">新機能</span></a><a href="#q4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>予定</a><a href="#q4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.5M4 12h.5M4 18h.5"/></svg>道具</a></nav></section>
+</div>
+<div class="pair">
+<section class="demo" aria-labelledby="q5"><header class="label"><h2 id="q5">初期設定のチェックリスト</h2></header><div class="panel"><div class="row" style="flex-wrap:nowrap;margin-bottom:.75rem"><div class="ring" id="ring" aria-hidden="true"></div><div style="flex:1"><strong>はじめの設定</strong><br><span class="small" id="left" role="status"></span></div><button type="button" class="button text" id="fold" aria-expanded="true" aria-controls="todo">閉じる</button></div><ul class="plain todo" id="todo"><li class="ok"><span class="mark" aria-hidden="true">✓</span><strong>庭に名前を付ける</strong></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><strong>お住まいの地域を選ぶ</strong></li><li><span class="mark" aria-hidden="true"></span><strong>最初の植物を登録</strong><button type="button" class="button" aria-label="開始: 最初の植物を登録">開始</button></li><li><span class="mark" aria-hidden="true"></span><strong>水やりのお知らせ</strong><button type="button" class="button" aria-label="開始: 水やりのお知らせ">開始</button></li></ul></div></section>
+<section class="demo" aria-labelledby="q6"><header class="label"><h2 id="q6">空の状態での案内</h2></header><div class="panel empty" id="empty"><img class="photo" src="img/pot.svg" alt=""><h3>植物がまだ登録されていません</h3><p>写真を1枚撮ると、名前と水やりの目安を表示します。</p><button type="button" class="button primary" id="first"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h5l2-3h4l2 3h5v13H3zM12 17a4 4 0 100-8 4 4 0 000 8z"/></svg>最初の植物を追加</button><a href="#q6">写真なしで登録する</a></div></section>
+</div>
+<section class="demo" aria-labelledby="q7"><header class="label"><h2 id="q7">ジェスチャーの案内</h2><p class="muted">3回だけ再生して停止します。アニメーションを減らす設定では静止画を表示します。</p></header><div style="max-width:30rem"><div class="swipe" id="swipe"><div class="strip"><img class="photo" src="img/wisteria.svg" alt="藤棚"><img class="photo" src="img/sunset.svg" alt="夕暮れの庭"></div><span class="finger" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12V5a2 2 0 014 0v6l4 1c2 0 3 1 3 3l-1 3c-1 2-2 3-4 3h-2c-2 0-3-1-4-2l-4-5c-1-2 1-3 2-2z"/></svg></span></div><p style="margin:.75rem 0">写真は横にスワイプして切り替えられます。</p><div class="row"><button type="button" class="button" id="again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg>もう一度見る</button><button type="button" class="button primary" id="got">試してみる</button></div></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const cards = [['garden', '庭の毎日を、写真で残そう', '撮影日と天気が自動で記録されます。'], ['olive', '水やりの日をお知らせ', '植物ごとに、適した時期を通知します。'], ['vegetables', '去年の庭と見比べる', '同じ時期の写真を並べて表示できます。']];
+  let card = 0;
+  function hello() {
+    const [image, title, text] = cards[card];
+    by('hello-photo').src = `img/${image}.svg`;
+    by('hello-title').textContent = title;
+    by('hello-text').textContent = text;
+    by('hello-next').textContent = card < 2 ? '次へ' : 'はじめる';
+    by('dots').setAttribute('aria-label', `3枚中${card + 1}枚目`);
+    [...by('dots').children].forEach((dot, index) => dot.classList.toggle('on', index === card));
+  }
+  by('hello-next').addEventListener('click', () => { if (card === 2) say('利用を開始しました（サンプル）'); card = (card + 1) % 3; hello(); });
+  by('skip').addEventListener('click', () => { say('ガイドをスキップしました。「使い方」からいつでも見直せます'); card = 2; hello(); by('hello-next').focus(); });
+  hello();
+
+  function spot() { by('spot').querySelector('.scrim').remove(); by('spot').querySelector('.say').remove(); by('spot').querySelector('.fill').inert = false; by('spot-target').classList.remove('lit'); by('spot-target').focus(); }
+  by('spot-ok').addEventListener('click', spot);
+  by('spot').addEventListener('keydown', (event) => { if (event.key === 'Escape' && by('spot').querySelector('.say')) spot(); });
+
+  by('add').addEventListener('click', () => { by('rows').insertAdjacentHTML('beforeend', '<tr><td>新しい品目</td><td>0円</td></tr>'); by('hint').hidden = false; say('行を追加しました。よく使う品目は保存できます'); });
+  by('hint-close').addEventListener('click', () => { by('hint').hidden = true; by('add').focus(); });
+  by('hint-save').addEventListener('click', () => { by('hint').hidden = true; by('add').focus(); say('肥料を保存しました（サンプル）'); });
+  by('fresh').addEventListener('click', () => by('fresh').querySelector('.new')?.remove());
+
+  function todo() { const all = by('todo').children.length; const done = by('todo').querySelectorAll('.ok').length; by('ring').textContent = `${done}/${all}`; by('ring').style.setProperty('--p', `${done / all * 100}%`); by('left').textContent = done === all ? '初期設定が完了しました' : `残り${all - done}項目`; }
+  by('todo').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; const row = button.closest('li'); row.className = 'ok'; row.firstElementChild.textContent = '✓'; button.remove(); todo(); (by('todo').querySelector('button') ?? by('fold')).focus(); });
+  by('fold').addEventListener('click', () => { by('todo').hidden = !by('todo').hidden; by('fold').textContent = by('todo').hidden ? '開始' : '閉じる'; by('fold').setAttribute('aria-expanded', String(!by('todo').hidden)); });
+  todo();
+  by('first').addEventListener('click', () => { by('empty').innerHTML = '<img class="photo" src="img/olive.svg" alt="鉢植えのオリーブ"><h3 tabindex="-1">オリーブを登録しました</h3><p>次の水やりは3日後です。</p>'; by('empty').querySelector('h3').focus(); });
+  const play = () => by('swipe').getAnimations({ subtree: true }).forEach((one) => { one.cancel(); one.play(); });
+  by('again').addEventListener('click', play);
+  by('got').addEventListener('click', () => { by('swipe').querySelector('.finger').hidden = true; by('swipe').getAnimations({ subtree: true }).forEach((one) => one.cancel()); const strip = by('swipe').firstElementChild; strip.style.animation = 'none'; strip.style.overflowX = 'auto'; strip.tabIndex = 0; strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', '庭の写真'); strip.focus(); say('横にスワイプするか、左右の矢印キーで切り替えられます'); });
+</script>
+</body>
+</html>

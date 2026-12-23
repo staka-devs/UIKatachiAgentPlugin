@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja" data-look="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>流れ・手順のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; counter-reset: n; }
+  .flow li { position: relative; display: grid; justify-items: center; align-content: start; text-align: center; }
+  .flow li:not(:last-child)::after { content: ""; position: absolute; top: 2rem; left: calc(50% + 2.75rem); width: calc(100% - 4.5rem); border-top: 3px dotted var(--control); }
+  .flow svg.tone { width: 4rem; height: 4rem; padding: 1rem; border-radius: 50%; }
+  .flow p, .flow h3 { margin: .5rem 0 0; }
+  .line { position: relative; }
+  .line > li { position: relative; display: grid; grid-template-columns: 10rem 1fr; gap: 1.5rem; margin-left: 1rem; padding: 0 0 2rem 2.5rem; border-left: 3px solid var(--line); }
+  .line > li::before { content: ""; position: absolute; left: -.6875rem; top: 0; width: 1.25rem; height: 1.25rem; border: 4px solid var(--accent); border-radius: 50%; background: var(--surface); }
+  .line p { margin: .25rem 0; }
+  .gantt { display: grid; gap: .5rem; min-width: 38rem; }
+  .gantt > div { display: grid; grid-template-columns: 8rem repeat(6, 1fr); align-items: center; background: repeating-linear-gradient(90deg, transparent 0 calc((100% - 8rem) / 6 - 1px), var(--line) 0 calc((100% - 8rem) / 6)) 8rem 0 no-repeat; }
+  .gantt .bar { padding: .5rem .75rem; border-radius: var(--radius-s); font-size: .875rem; font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); }
+  th, td { padding: .875rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  thead .row { flex-wrap: nowrap; }
+  thead, tbody th { white-space: nowrap; }
+  td { min-width: 9rem; }
+  .fold { border-bottom: 1px solid var(--line); }
+  .fold summary { display: flex; gap: 1rem; padding: 1rem 0; font-weight: 700; cursor: pointer; }
+  .fold summary span { margin-left: auto; font-weight: 400; }
+  .kinds { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+  .kinds label { display: flex; align-items: center; gap: .5rem; min-height: 3rem; padding: 0 1rem; border: 1px solid var(--control); border-radius: 2rem; background: var(--surface); }
+  .kinds label:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .route { display: flex; flex-wrap: wrap; gap: .5rem 2rem; }
+  .route li { position: relative; padding: .75rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .route li:not(:last-child)::after { content: "→" / ""; position: absolute; left: calc(100% + .5rem); }
+  .route .new { border: 2px solid var(--gold); }
+  .status { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .status li { position: relative; padding-top: 3rem; text-align: center; font-weight: 600; }
+  .status li::before { content: ""; position: absolute; top: 1.125rem; left: 0; width: 100%; height: 4px; background: var(--line); }
+  .status li::after { content: ""; position: absolute; top: .25rem; left: 50%; translate: -50%; display: grid; place-items: center; width: 2rem; height: 2rem; border: 3px solid var(--control); border-radius: 50%; background: var(--surface); }
+  .status .done::before { background: var(--accent); }
+  .status .done::after { content: "✓" / ""; border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .status .now::before { background: linear-gradient(90deg, var(--accent) 50%, var(--line) 0); }
+  .status .now::after { border: 9px solid var(--accent); }
+  .status span { display: block; font-weight: 400; font-size: .875rem; }
+  .tasks .tag { flex: none; align-self: center; margin: 0; }
+  .tasks li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.75rem; border-bottom: 1px solid var(--line); }
+  @media (max-width: 40rem) { .flow { grid-template-columns: 1fr; gap: 1.5rem; } .flow li { grid-template-columns: 4rem 1fr; justify-items: start; column-gap: 1rem; text-align: left; } .flow svg { grid-row: 1 / 3; } .flow h3, .flow p { margin: 0; } .flow li:not(:last-child)::after { top: 4rem; left: 2rem; width: 0; height: 1.5rem; border-top: 0; border-left: 3px dotted var(--control); } .line > li { grid-template-columns: 1fr; } .line .photo { max-width: 10rem; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>流れ・手順</h1>
+<p class="muted">架空の造園会社を題材にしています。</p>
+<section class="demo" aria-labelledby="p1"><header class="label"><h2 id="p1">横並びのステップ</h2></header><ol class="plain flow"><li><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><h3>1. ご相談</h3><p class="small">30分・無料</p></li><li><svg class="tone" style="--h:265" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5"/></svg><h3>2. 図面・お見積もり</h3><p class="small">約1週間</p></li><li><svg class="tone" style="--h:25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6a5 5 0 006 6l-9 9-4-4 9-9zM14 6l4-4M20 12l2-4"/></svg><h3>3. 工事</h3><p class="small">3〜5日</p></li><li><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8"/></svg><h3>4. お引き渡し</h3><p class="small">1年後に点検</p></li></ol></section>
+<section class="demo" aria-labelledby="p2"><header class="label"><h2 id="p2">縦のタイムライン</h2></header><ol class="plain line"><li><img class="photo" src="img/house.svg" alt=""><div><span class="tag tone" style="--h:205">約1時間</span><h3>お庭の調査</h3><p>広さ、日当たり、水道の位置を測ります。</p><p><strong>お客様へのお願い:</strong> 残したい木があれば、印を付けておいてください。</p></div></li><li><img class="photo" src="img/floorplan.svg" alt=""><div><span class="tag tone" style="--h:265">約1週間</span><h3>図面のご確認</h3><p>2つのプランと費用をご提案します。</p><p><strong>お客様へのお願い:</strong> 修正のご希望は、3日以内にお知らせください。</p></div></li><li><img class="photo" src="img/garden.svg" alt=""><div><span class="tag tone" style="--h:150">3〜5日</span><h3>工事</h3><p>朝8時から17時まで作業します。</p><p><strong>お客様へのお願い:</strong> 車1台分の駐車スペースをご用意ください。</p></div></li></ol></section>
+<section class="demo" aria-labelledby="p3"><header class="label"><h2 id="p3">ガントチャート</h2></header><div class="scroll" tabindex="0" role="region" aria-label="6週間の工程表"><div class="gantt" role="list"><div class="small" aria-hidden="true"><span></span><span>1週</span><span>2週</span><span>3週</span><span>4週</span><span>5週</span><span>6週</span></div><div role="listitem"><strong>図面</strong><span class="bar tone" style="--h:265;grid-column:2/4">1〜2週</span></div><div role="listitem"><strong>植栽の選定</strong><span class="bar tone" style="--h:150;grid-column:3/5">2〜3週</span></div><div role="listitem"><strong>工事</strong><span class="bar tone" style="--h:25;grid-column:5/7">4〜5週</span></div><div role="listitem"><strong>最終確認</strong><span class="bar tone" style="--h:205;grid-column:7/8">6週</span></div></div></div></section>
+<section class="demo" aria-labelledby="p4"><header class="label"><h2 id="p4">担当別の工程表</h2></header><div class="scroll" tabindex="0" role="region" aria-label="担当別の作業内容"><table><thead><tr><th scope="col">時期</th><th scope="col"><div class="row"><img class="avatar" src="img/person-6.svg" alt="">当社</div></th><th scope="col"><div class="row"><img class="avatar" src="img/person-2.svg" alt="">お客様</div></th></tr></thead><tbody><tr><th scope="row">着工前</th><td>図面と植栽候補の準備</td><td>図面の確認、植栽の選択</td></tr><tr><th scope="row">工事中</th><td>毎日の作業後に写真を送付</td><td>駐車スペースの確保</td></tr><tr><th scope="row">完成後</th><td>水やり方法のご説明</td><td>最初の2週間は毎朝の水やり</td></tr></tbody></table></div></section>
+<section class="demo" aria-labelledby="p5"><header class="label"><h2 id="p5">アコーディオン</h2></header><div class="panel"><details class="fold" open><summary>土づくり<span>1日目</span></summary><p>古い根と石を取り除き、腐葉土を混ぜます。小型機械を使用するため、1時間ほど作業音が出ます。</p></details><details class="fold"><summary>石と園路の設置<span>2〜3日目</span></summary><p>実際に歩いて確かめながら、石の位置を決めます。この日は、ぜひお立ち会いください。</p></details><details class="fold"><summary>植栽<span>4日目</span></summary><p>高い木から順に植え、支柱を取り付けます。</p></details></div></section>
+<section class="demo" aria-labelledby="p6"><header class="label"><h2 id="p6">依頼内容による切り替え</h2></header><fieldset class="kinds" id="kinds"><legend class="visually-hidden">ご依頼の種類</legend><label><input type="radio" name="kind" value="new" checked>新しく庭をつくる</label><label><input type="radio" name="kind" value="fix">一部を改修する</label><label><input type="radio" name="kind" value="care">手入れのみ</label></fieldset><p class="small muted">枠の色が異なる工程は、その依頼に固有のものです。</p><ol class="plain route" id="route" aria-live="polite"></ol></section>
+<section class="demo" aria-labelledby="p7"><header class="label"><h2 id="p7">現在の進捗</h2></header><div class="panel"><h3 style="margin-bottom:1rem">苗木の到着待ち</h3><ol class="plain status"><li class="done">お申し込み<span>完了 4月2日</span></li><li class="done">図面<span>完了 4月9日</span></li><li class="now" aria-current="step">苗木の手配<span>進行中・18日ごろまで</span></li><li>工事<span>未着手</span></li></ol><p class="small muted" style="margin:1.25rem 0 0">最終更新 4月14日 10:20。現在、お客様にお願いする作業はありません。</p></div></section>
+<section class="demo" aria-labelledby="p8"><header class="label"><h2 id="p8">作業のチェックリスト</h2></header><div class="panel"><p id="total" role="status"></p><ul class="plain tasks" id="tasks"><li><a href="#p8">住所と庭の広さを入力</a><span class="tag tone" style="--h:150">完了</span></li><li><a href="#p8">残したい木を選択</a><button type="button" class="button" id="finish">完了にする</button></li><li id="last"><span>工事日を選択<br><span class="small muted">木を選択すると開始できます</span></span><span class="tag">まだ開始できません</span></li></ul></div></section>
+</main>
+<script>
+  const routes = { new: [['ご相談'], ['庭の測量', 1], ['図面', 1], ['工事'], ['1年後の点検', 1]], fix: [['ご相談'], ['写真でお見積もり', 1], ['工事'], ['最終確認']], care: [['ご相談'], ['年間計画のご相談', 1], ['季節ごとの手入れ', 1]] };
+  const kinds = document.getElementById('kinds');
+  const draw = () => document.getElementById('route').replaceChildren(...routes[kinds.querySelector(':checked').value].map(([name, only]) => Object.assign(document.createElement('li'), { textContent: name, className: only ? 'new' : '' })));
+  kinds.addEventListener('change', draw);
+  draw();
+  const total = document.getElementById('total');
+  total.textContent = '3件中1件が完了';
+  document.getElementById('finish').addEventListener('click', (event) => {
+    event.target.outerHTML = '<span class="tag tone" style="--h:150">完了</span>';
+    document.getElementById('last').innerHTML = '<a href="#p8">工事日を選択</a><span class="tag tone" style="--h:205">未着手</span>';
+    total.textContent = '3件中2件が完了';
+    document.querySelector('#last a').focus();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja" data-look="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ファーストビューのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  main { max-width: none; padding: 0 0 4rem; }
+  .view { display: grid; align-content: center; padding: 3.5rem max(1.25rem, calc((100% - 64rem) / 2)); border-bottom: 1px solid var(--line); }
+  .view h1, .view h2 { margin: 0 0 1rem; font-size: clamp(1.75rem, 5vw, 2.75rem); word-break: auto-phrase; }
+  .view .lead { font-size: 1.125rem; }
+  .message { min-height: min(32rem, 85svh); background: var(--accent-soft); }
+  .split { grid-template-columns: 1fr 1fr; align-items: center; gap: 2.5rem; }
+  .split svg { width: 100%; height: auto; border-radius: var(--radius); }
+  .finder { display: grid; grid-template-columns: 2fr 1fr auto; align-items: end; gap: 1rem; }
+  @media (max-width: 40rem) { .split, .finder { grid-template-columns: 1fr; } }
+  .x-over { position: relative; padding: 0; display: grid; }
+  .x-over > * { grid-area: 1 / 1; }
+  .x-over .photo { height: 100%; min-height: 26rem; aspect-ratio: auto; border-radius: 0; }
+  .x-over > div { align-self: end; padding: 2rem max(1.25rem, calc((100% - 64rem) / 2)); background: rgb(0 0 0 / .74); color: #fff; }
+  .x-over p { margin: 0; }
+  .x-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+  .x-doors a { display: block; padding: 1.5rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); color: inherit; font-weight: 700; }
+  .x-tate { grid-template-columns: 1fr auto; gap: 2rem; align-items: stretch; background: var(--accent-soft); }
+  .x-tate h2 { margin: 0; writing-mode: vertical-rl; line-height: 1.7; }
+  .x-tate .photo { height: 100%; min-height: 19rem; aspect-ratio: auto; }
+  .x-mix { grid-template-columns: 1fr 1.3fr; gap: 2rem; align-items: center; }
+  .x-tiles { display: grid; grid-template: 9rem 6rem / 2fr 1fr; gap: .75rem; }
+  .x-tiles .photo { height: 100%; aspect-ratio: auto; }
+  .x-tiles .photo:first-child { grid-row: span 2; }
+  .x-proof { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 1.5rem 0 0; }
+  .x-proof dd { margin: 0; font-size: 1.75rem; font-weight: 700; color: var(--accent); }
+  .x-event { grid-template-columns: auto 1fr; gap: 2rem; align-items: center; }
+  .x-date { padding: 1.25rem 1.75rem; border: 2px solid var(--accent); border-radius: var(--radius); text-align: center; line-height: 1.3; }
+  .x-date b { display: block; font-size: 3rem; }
+  .x-signup { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+  @media (max-width: 40rem) { .x-mix, .x-event { grid-template-columns: 1fr; } .x-tate .photo { min-height: 16rem; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <section class="view message" aria-labelledby="message-title">
+    <h1 id="message-title">台所の生ごみが、畑の土になる</h1>
+    <p class="lead">週に1度、専用容器ごと回収します。においの対策と分別のコツは、初回の回収日にご説明します。</p>
+    <div class="row"><a class="button primary" href="#finder-title">回収エリアを確認する</a><a class="button text" href="#split-title">回収の流れを見る</a></div>
+    <p class="small muted" style="margin: 1rem 0 0">1文で伝える型（サービスは架空です）</p>
+  </section>
+  <section class="view split" aria-labelledby="split-title">
+    <div>
+      <h2 id="split-title">玄関先に出すだけで、回収完了</h2>
+      <p class="lead">朝8時までに出しておけば、空の容器と交換します。立ち会いは必要ありません。</p>
+      <a class="button" href="#finder-title">回収日を確認する</a>
+      <p class="small muted" style="margin: 1rem 0 0">テキストと画像の左右分割</p>
+    </div>
+    <svg viewBox="0 0 480 360" width="480" height="360" role="img" aria-label="玄関先に置かれた、ふたつきの回収容器">
+      <path fill="#cfe3df" d="M0 0h480v360H0z"/><path fill="#8fa9a3" d="M0 290h480v70H0z"/><path fill="#6d4c33" d="M70 60h130v230H70z"/><circle cx="180" cy="180" r="7" fill="#e6c77a"/><path fill="#0b5c56" d="M270 180h120l-12 130h-96z"/><path fill="#084640" d="M258 158h144v24H258z"/><path fill="#cfe3df" d="M330 215c26 0 30 22 30 36-26 0-38-10-38-30 0-3 4-6 8-6z"/>
+    </svg>
+  </section>
+  <section class="view" aria-labelledby="finder-title">
+    <h2 id="finder-title">回収エリアを確認する</h2>
+    <form class="finder">
+      <div><label for="area">地域</label><select id="area" required><option value="">選択してください</option><option value="火曜">北町</option><option value="金曜">南町</option><option value="none">西町</option></select></div>
+      <div><label for="people">世帯人数</label><select id="people"><option>1〜2人</option><option>3人以上</option></select></div>
+      <button class="button primary">回収日を調べる</button>
+    </form>
+    <p id="result" role="status" style="margin-top: 1rem"></p>
+    <p class="small muted">条件をその場で入力する型</p>
+  </section>
+  <section class="view x-over" aria-labelledby="x1"><img class="photo" id="x-slide" src="img/truck.svg" alt=""><div><h2 id="x1">畑の土は、台所から生まれる</h2><p id="x-caption" aria-live="polite"></p><div class="row" style="margin-top:1rem"><button type="button" class="button" id="x-next">次の写真を見る</button></div><p class="small" style="margin-top:1rem">全面写真・手動切り替え</p></div></section>
+  <section class="view" aria-labelledby="x2"><h2 id="x2">ご利用になる場所をお選びください</h2><div class="x-doors"><a href="#finder-title">ご家庭で<br><span class="small muted">週1回の回収</span></a><a href="#finder-title">飲食店で<br><span class="small muted">毎日の回収と記録</span></a><a href="#finder-title">学校で<br><span class="small muted">見学と出張授業</span></a></div><p class="small muted" style="margin:1rem 0 0">対象者別の入口</p></section>
+  <section class="view x-tate" aria-labelledby="x3"><div style="display:grid;gap:1rem"><img class="photo" src="img/compost.svg" alt=""><p class="small muted" style="margin:0">縦書きの見出し</p></div><h2 id="x3">捨てずに、<br>土へ返す。</h2></section>
+  <section class="view x-mix" aria-labelledby="x4"><div><h2 id="x4">回収のその先まで、お届けします</h2><p class="lead">生ごみが土に変わるまでの3か月を、写真でご報告します。</p><dl class="x-proof"><div><dt>年間回収量</dt><dd>38トン</dd></div><div><dt>ご利用世帯</dt><dd>1,240世帯</dd></div></dl><p class="small muted" style="margin:1rem 0 0">複数の写真と実績（2025年度・架空の数値）</p></div><div class="x-tiles"><img class="photo" src="img/compost.svg" alt="湯気の立つ堆肥"><img class="photo" src="img/vegetables.svg" alt="畑の野菜"><img class="photo" src="img/truck.svg" alt="回収車"></div></section>
+  <section class="view x-event" aria-labelledby="x5"><p class="x-date" style="margin:0">5月<b>16</b>土曜</p><div><h2 id="x5">できあがった土を、無料で配布します</h2><p class="lead">10時から、中央公園にて。1人10リットルまで、なくなり次第終了します。</p><p class="small muted" style="margin:0">期限のある告知</p></div></section>
+  <section class="view" aria-labelledby="x6"><h2 id="x6">サービス開始日をお知らせします</h2><form class="x-signup" id="x-signup"><div style="flex:1 1 16rem"><label for="x-mail">メールアドレス</label><input id="x-mail" type="email" autocomplete="email" required></div><button class="button primary">お知らせを受け取る</button></form><p id="x-sent" role="status" style="margin-top:1rem"></p><p class="small muted">メール登録つき</p></section>
+</main>
+<script>
+  document.querySelector('form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const area = document.getElementById('area');
+    const people = document.getElementById('people').value;
+    const name = area.selectedOptions[0].textContent;
+    document.getElementById('result').textContent = area.value === 'none'
+      ? `${name}は、現在サービスの対象外です`
+      : `${name}は毎週${area.value}に回収します。${people}の世帯には、${people === '3人以上' ? '15' : '8'}リットルの容器をお届けします`;
+  });
+  {
+    const slides = [['朝8時、容器を回収します。', 'truck'], ['野菜くずに落ち葉を混ぜ、発酵させます。', 'compost'], ['3か月後、近くの畑の土になります。', 'farm']];
+    let current = 0;
+    const show = () => { document.getElementById('x-slide').src = `img/${slides[current][1]}.svg`; document.getElementById('x-caption').textContent = `${current + 1} / ${slides.length}　${slides[current][0]}`; };
+    document.getElementById('x-next').addEventListener('click', () => { current = (current + 1) % slides.length; show(); });
+    show();
+    document.getElementById('x-signup').addEventListener('submit', (event) => { event.preventDefault(); event.target.reset(); document.getElementById('x-sent').textContent = '登録しました（サンプルのため、実際には送信していません）'; });
+  }
+</script>
+</body>
+</html>

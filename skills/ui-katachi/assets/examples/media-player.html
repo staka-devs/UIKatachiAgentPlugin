@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音声・動画プレーヤーのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .phones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0 2rem; }
+  .phones > * { min-width: 0; }
+  .play { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; align-content: start; height: 100%; padding: 1.125rem; overflow: auto; }
+  .play > .photo { aspect-ratio: 1; object-fit: cover; box-shadow: 0 10px 30px rgb(0 0 0 / .3); }
+  .play h3 { font-size: 1.25rem; }
+  .time { display: flex; justify-content: space-between; margin-top: -.5rem; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+  .play [type="range"] { width: 100%; }
+  .keys { display: flex; justify-content: center; align-items: center; gap: .375rem; }
+  .keys button, .round { display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font: 600 .75rem system-ui; cursor: pointer; }
+  .keys button { flex: 0 1 3rem; min-width: 0; } .keys .go { flex: none; width: 4.25rem; height: 4.25rem; background: var(--accent); color: var(--on-accent); } .keys .go svg { width: 2rem; height: 2rem; }
+  .app { display: grid; grid-template-rows: 1fr auto auto; height: 100%; }
+  .app > div:first-child { overflow: auto; padding: 1rem; }
+  .mini { display: grid; grid-template-columns: 1fr auto auto; align-items: center; margin: 0 .5rem .5rem; padding: .375rem; border-radius: var(--radius); background: linear-gradient(var(--accent) 0 0) 0 100% / var(--v) 3px no-repeat, var(--surface); box-shadow: 0 4px 18px rgb(0 0 0 / .28); overflow: hidden; }
+  .mini .open { display: grid; grid-template-columns: 2.75rem 1fr; gap: .625rem; align-items: center; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .mini .photo { width: 2.75rem; aspect-ratio: 1; border-radius: var(--radius-s); object-fit: cover; }
+  .next li { display: grid; grid-template-columns: 3rem 1fr auto; gap: .75rem; align-items: center; padding-block: .5rem; border-bottom: 1px solid var(--line); } .next .photo { width: 3rem; aspect-ratio: 1; border-radius: var(--radius-s); object-fit: cover; } .next [aria-current] { background: var(--accent-soft); }
+  .next .button { width: 2.25rem; min-height: 2.25rem; padding: 0; }
+  .words { display: grid; } .words button { padding: .25rem .625rem; border: 0; border-radius: var(--radius-s); background: none; color: var(--muted); font: inherit; font-size: 1.125rem; text-align: left; cursor: pointer; } .words [aria-current] { background: var(--accent-soft); color: var(--text); font-weight: 700; }
+  .lock { display: grid; align-content: space-between; height: 100%; padding: 2.5rem .875rem .875rem; background: linear-gradient(#24434a, #101b20); color: #fff; }
+  .lock .clock { text-align: center; font-size: 3.5rem; font-weight: 300; line-height: 1.1; }
+  .card { padding: 1rem; border-radius: var(--radius-l); background: rgb(255 255 255 / .16); } .card .photo { width: 3.5rem; aspect-ratio: 1; object-fit: cover; }
+  .out { display: grid; gap: .5rem; } .out label { display: flex; align-items: center; gap: .625rem; padding: .75rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); cursor: pointer; } .out label:has(:checked) { border: 2px solid var(--accent); }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>音声・動画プレーヤー</h1>
+<p class="muted">架空のポッドキャスト番組です。サンプルのため、音は出ません。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<div class="phones">
+<section class="demo" aria-labelledby="a1"><header class="label"><h2 id="a1">フルプレーヤー・再生オプション</h2></header><div class="device" style="--tall:40rem"><div class="play"><img class="photo" src="img/night.svg" alt="星空と夜の湖"><div><h3 id="title">夜の湖を歩く</h3><span class="small">みちくさ放送・第12回</span></div><input type="range" id="seek" min="0" max="612" value="192" aria-label="再生位置"><div class="time" aria-hidden="true"><span id="now"></span><span id="rest"></span></div><div class="keys"><button type="button" id="speed"></button><button type="button" id="back" aria-label="15秒戻す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg>15</button><button type="button" class="go" data-play></button><button type="button" id="skip" aria-label="30秒進める"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1114 5M18 21v-4h-4"/></svg>30</button><button type="button" id="sleep"></button></div><button type="button" class="button" id="save" style="justify-self:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span>ダウンロード（14MB）</span></button></div></div></section>
+<section class="demo" aria-labelledby="a2"><header class="label"><h2 id="a2">ミニプレーヤー・再生キュー</h2></header><div class="device" style="--tall:40rem"><div class="app"><div tabindex="0" role="region" aria-label="番組画面"><h3 style="font-size:1.25rem">再生キュー</h3><ul class="plain next" id="next"></ul></div><div class="mini" id="mini"><button type="button" class="open" id="open"><img class="photo" src="img/night.svg" alt=""><span><strong>夜の湖を歩く</strong><br><span class="small" id="mini-time"></span></span></button><button type="button" class="round" data-play></button><button type="button" class="round" id="forward" aria-label="次のエピソード"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5l10 7-10 7zM16 5h3v14h-3z"/></svg></button></div><div class="small" style="display:grid;grid-template-columns:repeat(3,1fr);padding:.5rem;border-top:1px solid var(--line);background:var(--surface);text-align:center" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M6 9v11h12V9"/></svg><br>ホーム</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM16 16l5 5"/></svg><br>検索</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg><br>マイページ</span></div></div></div></section>
+<section class="demo" aria-labelledby="a3"><header class="label"><h2 id="a3">文字起こしの同期表示</h2></header><div class="device" style="--tall:32rem"><div class="play"><strong>夜の湖を歩く</strong><div class="words" id="words"></div><div class="keys"><button type="button" class="go" data-play></button></div></div></div></section>
+<section class="demo" aria-labelledby="a4"><header class="label"><h2 id="a4">ロック画面の操作</h2></header><div class="device" style="--tall:32rem"><div class="lock"><div style="text-align:center">5月14日 木曜日<div class="clock">22:08</div></div><div class="card"><div class="row" style="flex-wrap:nowrap"><img class="photo" src="img/night.svg" alt=""><span><strong>夜の湖を歩く</strong><br>みちくさ放送</span></div><div class="keys"><button type="button" data-jump="-15" aria-label="15秒戻す">−15</button><button type="button" class="go" data-play style="background:#fff;color:#17211f"></button><button type="button" data-jump="30" aria-label="30秒進める">＋30</button></div></div></div></div></section>
+<section class="demo" aria-labelledby="a5"><header class="label"><h2 id="a5">再生先のデバイス</h2></header><div class="device" style="--tall:32rem"><div class="play"><h3>出力先</h3><div class="out" id="out" role="radiogroup" aria-label="出力先"><label><input type="radio" name="out" value="この端末" checked><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10v20H7zM11 19h2"/></svg>この端末</label><label><input type="radio" name="out" value="ワイヤレスイヤホン"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6M19 6a8 8 0 010 12"/></svg>ワイヤレスイヤホン</label><label><input type="radio" name="out" value="リビングのスピーカー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M6 9v11h12V9"/></svg>リビングのスピーカー</label></div><p class="small" id="out-text" role="status">この端末で再生中</p><label for="volume">音量</label><input type="range" id="volume" value="40"></div></div></section>
+</div>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const total = 612;
+  const clock = (value) => `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, '0')}`;
+  const read = (value) => `${Math.floor(value / 60)}分${Math.floor(value % 60)}秒`;
+  const speeds = [1, 1.25, 1.5, 2, 0.75];
+  const words = [[180, '夜の湖は、日が落ちると急に冷え込みます。'], [190, '上着を1枚、かばんに入れておきましょう。'], [200, '足元を照らすライトも忘れずに。'], [210, 'でも、少しだけ消してみてください。'], [220, '目が慣れてくると、水面に星が映っているのが見えます。']];
+  const icon = (on) => (on ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l12 7-12 7z"/></svg>');
+  let at = 192;
+  let on = false;
+  let speed = 0;
+  let sleep = 0;
+  let timer;
+  by('words').innerHTML = words.map(([time, text]) => `<button type="button" value="${time}">${text}</button>`).join('');
+  function draw() {
+    by('seek').value = at; by('seek').setAttribute('aria-valuetext', read(at));
+    by('now').textContent = clock(at); by('rest').textContent = `−${clock(total - at)}`;
+    by('mini-time').textContent = `残り${Math.ceil((total - at) / 60)}分`; by('mini').style.setProperty('--v', `${at / total * 100}%`);
+    const line = words.findLast(([time]) => time <= at)?.[0];
+    by('words').querySelectorAll('button').forEach((button) => { if (+button.value === line) button.setAttribute('aria-current', 'true'); else button.removeAttribute('aria-current'); });
+  }
+  function state() { document.querySelectorAll('[data-play]').forEach((button) => { button.innerHTML = icon(on); button.setAttribute('aria-label', on ? '一時停止' : '再生'); }); }
+  const go = (value) => { at = Math.min(total, Math.max(0, value)); draw(); };
+  function play(next) { on = next; clearInterval(timer); if (on) timer = setInterval(() => { go(at + speeds[speed] / 4); if (at >= total) play(false); }, 250); state(); }
+  document.addEventListener('click', (event) => { const button = event.target.closest('[data-play], [data-jump]'); if (!button) return; if (button.dataset.jump) go(at + +button.dataset.jump); else play(!on); });
+  by('seek').addEventListener('input', () => go(+by('seek').value));
+  by('back').addEventListener('click', () => go(at - 15));
+  by('skip').addEventListener('click', () => go(at + 30));
+  const tools = () => { by('speed').textContent = `${speeds[speed]}倍`; by('sleep').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l4 2M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg>${sleep ? `${sleep}分` : 'オフ'}<span class="visually-hidden">後に停止</span>`; };
+  by('speed').addEventListener('click', () => { speed = (speed + 1) % speeds.length; tools(); say(`再生速度${speeds[speed]}倍`); });
+  by('sleep').addEventListener('click', () => { sleep = { 0: 15, 15: 30, 30: 0 }[sleep]; tools(); say(sleep ? `${sleep}分後に停止します` : 'スリープタイマーをオフにしました'); });
+  by('save').addEventListener('click', () => { const text = by('save').querySelector('span'); let done = 0; by('save').disabled = true; const work = setInterval(() => { done += 20; text.textContent = done < 100 ? `ダウンロード中 ${done}%` : '✓ ダウンロード済み'; if (done >= 100) { clearInterval(work); say('ダウンロードしました（サンプル）'); } }, 200); });
+  by('words').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) go(+button.value); });
+  let list = [['night', '夜の湖を歩く', '第12回・10分'], ['market', '朝市の一日', '第11回・14分'], ['forest', '森の音だけの10分', '第10回・20分'], ['snow', '雪の日の散歩道', '第9回・8分']];
+  function next(focus) { by('next').innerHTML = list.map(([image, name, note], i) => `<li ${i ? '' : 'aria-current="true"'}><img class="photo" src="img/${image}.svg" alt=""><span><strong>${name}</strong><br><span class="small">${i ? note : '再生中'}</span></span>${i > 1 ? `<button type="button" class="button" data-up="${i}" aria-label="${name}を1つ上へ">↑</button>` : ''}</li>`).join(''); if (focus) (by('next').querySelector(`[data-up="${focus}"]`) ?? by('next').querySelector('button') ?? by('open')).focus(); }
+  by('next').addEventListener('click', (event) => { const i = +(event.target.closest('button')?.dataset.up ?? 0); if (!i) return; [list[i - 1], list[i]] = [list[i], list[i - 1]]; next(i - 1); say(`${list[i - 1][1]}は${i}番目に再生します`); });
+  by('forward').addEventListener('click', () => { list = [...list.slice(1), list[0]]; next(); by('open').querySelector('img').src = `img/${list[0][0]}.svg`; by('open').querySelector('strong').textContent = list[0][1]; go(0); say(`次のエピソード、${list[0][1]}`); });
+  by('open').addEventListener('click', () => { by('a1').scrollIntoView({ behavior: 'smooth' }); by('seek').focus({ preventScroll: true }); });
+  by('out').addEventListener('change', ({ target }) => { by('out-text').textContent = `${target.value}から再生します`; });
+  next(); tools(); state(); draw();
+</script>
+</body>
+</html>

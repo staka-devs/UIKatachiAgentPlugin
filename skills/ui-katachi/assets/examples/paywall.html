@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ペイウォールのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  main { max-width: 27rem; min-height: 100dvh; padding: max(.75rem, env(safe-area-inset-top)) 1.25rem max(1.5rem, env(safe-area-inset-bottom)); background: var(--surface); }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+  .button { min-height: 3rem; }
+  .button.icon { width: 3rem; border-color: transparent; }
+  .benefits { margin: 1rem 0 1.5rem; padding-left: 1.25rem; }
+  .plans { display: grid; gap: .75rem; }
+  .plans legend { margin-bottom: .5rem; }
+  .plan { display: grid; grid-template-columns: auto 1fr auto; gap: .25rem .75rem; align-items: center; padding: 1rem; border: 1px solid var(--control); border-radius: var(--radius); cursor: pointer; }
+  .plan:has(:checked) { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--accent-soft); }
+  .plan:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .plan input:focus-visible { outline: none; }
+  .plan .muted { grid-column: 2 / -1; font-weight: 400; }
+  .timeline { margin: 1.5rem 0; padding: 0; list-style: none; }
+  .timeline li { position: relative; padding: 0 0 1rem 1.75rem; }
+  .timeline li::before { content: ""; position: absolute; left: .25rem; top: .5rem; width: .75rem; height: .75rem; border-radius: 50%; background: var(--accent); }
+  .timeline li:not(:last-child)::after { content: ""; position: absolute; left: .5625rem; top: 1.25rem; bottom: -.5rem; width: 2px; background: var(--accent); }
+  .buy { width: 100%; }
+  .terms { margin: .75rem 0; }
+  .links { justify-content: center; gap: 0 1rem; }
+  .links a { display: inline-flex; align-items: center; min-height: 3rem; }
+  #status { min-height: 1.7em; margin: .5rem 0; }
+  .x-meter { width: 100%; height: .75rem; accent-color: var(--accent); }
+  .x-fade { mask-image: linear-gradient(#000 35%, transparent); }
+  .x-table { width: 100%; border-collapse: collapse; }
+  .x-table th, .x-table td { padding: .75rem .375rem; border-bottom: 1px solid var(--line); text-align: left; }
+  #x-feature { width: min(25rem, 100%); margin: auto auto 0; padding: 1.5rem 1.25rem; border: 0; border-radius: 1rem 1rem 0 0; background: var(--surface); color: var(--text); }
+  #x-feature::backdrop { background: rgb(0 0 0 / .55); }
+  .hero { display: block; width: 100%; aspect-ratio: 16 / 8; margin-bottom: 1.25rem; border-radius: var(--radius); object-fit: cover; }
+  main > .demo { display: block; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <span class="small muted">架空のアプリのサンプル</span>
+    <button type="button" class="button icon" id="close" aria-label="購入せずに閉じる">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <img class="hero" src="img/transcript.svg" alt="">
+  <h1>録音した会議を、文字で読み返せる</h1>
+  <ul class="benefits">
+    <li>録音の自動文字起こし</li>
+    <li>発言のキーワード検索</li>
+    <li>文書ファイルへの書き出し</li>
+  </ul>
+
+  <form>
+    <fieldset class="plans">
+      <legend>支払い方法</legend>
+      <label class="plan"><input type="radio" name="plan" value="year" checked><span>年払い</span><strong data-price="year"></strong><span class="small muted" id="year-note"></span></label>
+      <label class="plan"><input type="radio" name="plan" value="month"><span>月払い</span><strong data-price="month"></strong><span class="small muted">無料体験なし・本日からお支払い</span></label>
+    </fieldset>
+
+    <ol class="timeline" id="timeline" aria-label="無料体験の流れ">
+      <li><strong>本日</strong><br>すべての機能を無料で利用できます。</li>
+      <li><strong id="remind-date"></strong><br>無料体験の終了が近いことをお知らせします。</li>
+      <li><strong id="charge-date"></strong><br><span id="charge-text"></span></li>
+    </ol>
+
+    <button type="submit" class="button primary buy" id="buy"></button>
+    <p class="terms small" id="terms" aria-live="polite"></p>
+  </form>
+  <p id="status" role="status"></p>
+  <div class="row links small">
+    <button type="button" class="button text" id="restore">購入を復元する</button>
+    <a href="#terms">利用規約</a>
+    <a href="#terms">プライバシーポリシー</a>
+  </div>
+  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">有料機能の選択時</h2></header><button type="button" class="button" id="x-try">録音から「予算」を検索する</button></section>
+  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">利用上限への到達</h2></header><div class="panel"><h3>今月の文字起こしは、残り6分です</h3><progress class="x-meter" max="60" value="54" aria-label="今月の利用時間">54分</progress><p class="small">60分中54分を使用。5月1日にリセットされます。作成済みの文字起こしは、引き続きご覧いただけます。</p><a class="button" href="#buy">利用時間を追加する</a></div></section>
+  <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">一部公開・続きは有料</h2></header><p class="x-fade">0:00　来年度の予算から始めます。前回の会議で、機材の費用を先に決めることになりました。0:18　見積もりは3社から届いています。</p><p class="small">残りは約42分です。この録音だけであれば、無料枠の60分以内で文字起こしできます。</p><div class="row"><a class="button primary" href="#buy">続きを読む方法を選ぶ</a><button type="button" class="button text" id="x-free">無料枠を使う</button></div><p id="x-status" role="status"></p></section>
+  <section class="demo" aria-labelledby="x4"><header class="label"><h2 id="x4">無料版と有料版の比較</h2></header><table class="x-table"><thead><tr><th scope="col">機能</th><th scope="col">無料</th><th scope="col">有料</th></tr></thead><tbody><tr><th scope="row">録音</th><td>制限なし</td><td>制限なし</td></tr><tr><th scope="row">文字起こし</th><td>月60分</td><td>月30時間</td></tr><tr><th scope="row">キーワード検索</th><td>なし</td><td>あり</td></tr></tbody></table></section>
+</main>
+<dialog id="x-feature" aria-labelledby="x-feature-title"><h2 id="x-feature-title">録音内のキーワードを検索できます</h2><p>検索は有料機能です。録音の再生と、作成済みの文字起こしの閲覧は、引き続き無料でご利用いただけます。</p><div class="row"><a class="button primary" href="#buy">料金を見る</a><button type="button" class="button text">今はしない</button></div></dialog>
+<script>
+  const byId = (id) => document.getElementById(id);
+  // 実際のアプリでは、価格・通貨・体験の対象かどうかをストアから取得する
+  const plans = { year: { price: 6000, unit: '年', trialDays: 7 }, month: { price: 700, unit: '月', trialDays: 0 } };
+  const yen = (value) => `${value.toLocaleString('ja-JP')}円`;
+  const dateAfter = (days) => {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    return date.toLocaleDateString('ja-JP', { month: 'long', day: 'numeric' });
+  };
+  const current = () => plans[document.querySelector('[name="plan"]:checked').value];
+
+  for (const [key, plan] of Object.entries(plans)) document.querySelector(`[data-price="${key}"]`).textContent = `${yen(plan.price)} / ${plan.unit}`;
+  byId('year-note').textContent = `${plans.year.trialDays}日間無料。その後、1か月あたり${yen(plans.year.price / 12)}`;
+  byId('remind-date').textContent = dateAfter(plans.year.trialDays - 2);
+  byId('charge-date').textContent = dateAfter(plans.year.trialDays);
+  byId('charge-text').textContent = `${yen(plans.year.price)}のお支払いが始まります。前日までの解約で、料金はかかりません。`;
+
+  function render() {
+    const plan = current();
+    byId('timeline').hidden = !plan.trialDays;
+    byId('buy').textContent = plan.trialDays ? `${plan.trialDays}日間の無料体験を始める` : `${yen(plan.price)}で月払いを始める`;
+    byId('terms').textContent = `${plan.trialDays ? `${dateAfter(plan.trialDays)}に` : '本日'}${yen(plan.price)}（税込）を請求し、以降は1${plan.unit === '月' ? 'か月' : '年'}ごとに自動更新します。設定の「サブスクリプション」からいつでも解約できます。`;
+    byId('status').textContent = '';
+  }
+  document.querySelector('form').addEventListener('change', render);
+
+  async function run(button, working, done) {
+    if (button.getAttribute('aria-disabled') === 'true') return;
+    button.setAttribute('aria-disabled', 'true');
+    byId('status').textContent = working;
+    await new Promise((resolve) => setTimeout(resolve, 1000)); // ストアの処理に置き換え、中止・失敗・保留も分ける
+    button.removeAttribute('aria-disabled');
+    byId('status').textContent = done;
+  }
+  document.querySelector('form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    run(byId('buy'), '購入手続き中です', 'サンプルのため、購入は行われていません');
+  });
+  byId('restore').addEventListener('click', ({ currentTarget }) => run(currentTarget, '購入履歴を確認しています', '復元できる購入はありません。ストアのアカウントを確認してください'));
+  byId('close').addEventListener('click', () => { byId('status').textContent = '無料版の画面に戻ります（サンプル）'; });
+  render();
+  {
+    const feature = document.getElementById('x-feature');
+    document.getElementById('x-try').addEventListener('click', () => feature.showModal());
+    feature.addEventListener('click', (event) => { if (event.target.closest('a, button')) feature.close(); });
+    document.getElementById('x-free').addEventListener('click', () => { document.getElementById('x-status').textContent = '無料枠から42分を使用します（サンプル）'; });
+  }
+</script>
+</body>
+</html>

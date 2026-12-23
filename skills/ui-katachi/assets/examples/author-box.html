@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja" data-look="inn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>著者・監修者のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .author { display: grid; grid-template-columns: 5rem 1fr; gap: 1.25rem; }
+  .author .photo, .face { width: 5rem; aspect-ratio: 1; border-radius: 50%; }
+  .author p { margin: .25rem 0 .5rem; }
+  .byline { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; align-items: center; }
+  .byline .photo { width: 2.25rem; }
+  .byline span { display: inline-flex; gap: .5rem; align-items: center; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: .75rem 0; }
+  .facts dd { margin: 0; }
+  .team { width: 100%; border-collapse: collapse; }
+  .team th, .team td { padding: .75rem .5rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .steps li { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; padding: .625rem 0; border-bottom: 1px solid var(--line); }
+  summary { min-height: 2.5rem; padding-block: .375rem; cursor: pointer; font-weight: 600; }
+  @media (max-width: 40rem) { .author { grid-template-columns: 1fr; } .steps li { grid-template-columns: 1fr; gap: 0; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>著者・監修者</h1>
+  <p class="muted">架空の健康情報サイトを題材にしています。人物も資格も実在しません。</p>
+  <section class="demo" aria-labelledby="a1"><header class="label"><h2 id="a1">冒頭の1行表示</h2></header><article><h3 style="font-size:1.375rem">寝る前の画面の明るさを、無理なく下げる</h3><div class="byline small" style="margin-top:.5rem"><span><img class="photo face" src="img/person-2.svg" alt="" style="width:2.25rem">文: <a href="#a2">小野 みどり</a></span><span>監修: <a href="#a3">医師 早川 玲</a></span><span>公開 <time datetime="2025-10-02">2025年10月2日</time></span><span>更新 <time datetime="2026-04-01">2026年4月1日</time></span></div></article></section>
+  <section class="demo" aria-labelledby="a2"><header class="label"><h2 id="a2">記事末の著者紹介</h2></header><aside class="panel author" aria-label="この記事を書いた人"><img class="photo" src="img/person-2.svg" alt=""><div><span class="small muted">この記事を書いた人</span><h3>小野 みどり</h3><p>暮らしの記事を担当する編集者。3交代勤務を5年間経験し、睡眠時間が不規則な人の工夫を取材しています。</p><a href="#main">小野 みどりの記事一覧（24本）</a></div></aside></section>
+  <section class="demo" aria-labelledby="a3"><header class="label"><h2 id="a3">著者と監修者の併記</h2></header><div class="grid" style="--min:19rem"><div class="panel"><img class="avatar" src="img/person-2.svg" alt="" style="--size:4rem"><br><span class="tag tone" style="--h:210">執筆</span><h3>小野 みどり</h3><p>編集者。全体の構成と体験談の取材を担当。</p></div><div class="panel"><img class="avatar" src="img/person-4.svg" alt="" style="--size:4rem"><br><span class="tag tone" style="--h:150">監修</span><h3>早川 玲</h3><p>医師。「光と眠り」の章を2026年3月28日に監修。商品の紹介は監修の対象外です。</p></div></div></section>
+  <section class="demo" aria-labelledby="a4"><header class="label"><h2 id="a4">資格・経歴つき</h2></header><div class="panel author"><img class="photo" src="img/person-4.svg" alt=""><div><h3>早川 玲</h3><p>医師・睡眠外来担当</p><dl class="facts"><dt>経験</dt><dd>臨床経験 14年</dd><dt>資格</dt><dd>医師免許、睡眠医療の専門資格（2024年更新・サンプル）</dd><dt>所属</dt><dd>みずうみ診療所</dd></dl><details><summary>経歴と著書を見る</summary><ul><li>2012年 大学医学部を卒業</li><li>2018年 みずうみ診療所で睡眠外来を開設</li><li>著書『眠れない夜の記録帳』（架空）</li></ul></details></div></div></section>
+  <section class="demo" aria-labelledby="a5"><header class="label"><h2 id="a5">複数の担当者</h2></header><table class="team"><caption class="visually-hidden">記事の担当者</caption><thead><tr><th scope="col">役割</th><th scope="col">名前</th><th scope="col">担当内容</th></tr></thead><tbody><tr><th scope="row">取材・文</th><td><a href="#main">小野 みどり</a></td><td>全体の構成、体験談</td></tr><tr><th scope="row">図版</th><td><a href="#main">真島 ひかる</a></td><td>明るさの比較図</td></tr><tr><th scope="row">監修</th><td><a href="#main">早川 玲</a></td><td>「光と眠り」の解説</td></tr></tbody></table></section>
+  <section class="demo" aria-labelledby="a6"><header class="label"><h2 id="a6">制作の過程</h2></header><div class="panel"><h3>この記事ができるまで</h3><ol class="plain steps"><li><time datetime="2025-10-02">2025年10月2日</time><span><strong>公開</strong>　小野が執筆し、別の編集者が出典を確認</span></li><li><time datetime="2026-03-28">2026年3月28日</time><span><strong>監修</strong>　早川医師が改訂した章を確認</span></li><li><time datetime="2026-04-01">2026年4月1日</time><span><strong>更新</strong>　古い調査の数値を更新</span></li></ol><p class="small" style="margin:1rem 0 0">記事の誤りにお気づきの方は、<a href="#main">訂正窓口</a>までお知らせください。</p></div></section>
+</main>
+</body>
+</html>

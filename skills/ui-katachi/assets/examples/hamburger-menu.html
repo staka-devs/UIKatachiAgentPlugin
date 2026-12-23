@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ハンバーガーメニューのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  nav ul { margin: 0; padding: 0; list-style: none; }
+  nav a, nav summary { display: flex; align-items: center; min-height: 3rem; color: inherit; border-bottom: 1px solid var(--line); cursor: pointer; }
+  nav details ul { padding-left: 1.25rem; }
+  nav summary { justify-content: space-between; list-style: none; }
+  nav summary::after { content: "＋"; }
+  nav details[open] > summary::after { content: "−"; }
+  dialog { width: min(20rem, calc(100% - 3rem)); height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 1.25rem; border: 0; background: var(--surface); color: var(--text); }
+  dialog::backdrop { background: rgb(0 0 0 / .55); }
+  dialog[open] { animation: slide .2s ease-out; }
+  @keyframes slide { from { translate: 3rem 0; opacity: 0; } }
+  .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .sitebar { display: flex; justify-content: space-between; align-items: center; }
+  .x-phone { position: relative; max-width: 22rem; min-height: 19rem; overflow: hidden; }
+  .x-step button, .x-step a { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 3rem; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; cursor: pointer; }
+  .x-float { position: absolute; right: 1rem; bottom: 1rem; border-radius: 2rem; }
+  .x-fit { display: flex; gap: .25rem; align-items: center; position: relative; }
+  .x-fit ul { display: flex; flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; }
+  .x-fit a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 .75rem; white-space: nowrap; border: 0; }
+  .x-fit .x-more { position: absolute; right: 0; top: 100%; z-index: 1; display: block; padding: .5rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); }
+  .x-two { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; }
+  .x-two [role="tab"] { display: block; width: 100%; min-height: 3rem; padding: 0 .75rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .x-two [aria-selected="true"] { background: var(--accent-soft); font-weight: 700; }
+  #x-sheet { width: min(32rem, 100%); height: auto; max-height: 80dvh; margin: auto auto 0; border-radius: 1rem 1rem 0 0; }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>ハンバーガーメニュー</h1>
+  <p class="muted">どのボタンにも「メニュー」の文字を添えています。</p>
+  <section class="demo" aria-labelledby="drawer-title"><header class="label"><h2 id="drawer-title">スライド式ドロワー</h2><p class="muted">開いている間は背面の操作を止め、下の階層は折りたたみます。</p></header>
+    <div class="panel sitebar">
+      <strong>やまの宿</strong>
+      <button type="button" class="button" id="open-drawer" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>メニュー
+      </button>
+    </div>
+  </section>
+  <section class="demo" aria-labelledby="expand-title"><header class="label"><h2 id="expand-title">ヘッダー下への展開</h2><p class="muted">項目が少ないため、ページを覆わずに開きます。</p></header>
+    <div class="panel">
+      <div class="sitebar">
+        <strong>まちの体育館</strong>
+        <button type="button" class="button" id="toggle-menu" aria-expanded="false" aria-controls="inline-menu">メニュー</button>
+      </div>
+      <nav id="inline-menu" aria-label="体育館のメニュー" hidden>
+        <ul><li><a href="#main">施設予約</a></li><li><a href="#main">教室の案内</a></li><li><a href="#main">料金</a></li></ul>
+      </nav>
+    </div>
+  </section>
+  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">階層ごとの画面切り替え</h2></header><div class="panel x-phone"><nav class="x-step" aria-label="服のカテゴリー" id="x-step"></nav></div></section>
+  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">ボトムシート・フローティングメニュー</h2></header><div class="panel x-phone"><h3>今日の献立</h3><p>片手で持ったまま、親指が届く位置に置きます。</p><button type="button" class="button primary x-float" id="x-open" aria-haspopup="dialog">メニュー</button></div></section>
+  <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">収まる項目だけを表示</h2><p class="muted">画面幅を変えると、収まらない項目が「その他」に移ります。</p></header><nav class="panel x-fit" id="x-fit" aria-label="町のサイト"><ul><li><a href="#x3">くらし</a></li><li><a href="#x3">子育て</a></li><li><a href="#x3">健康・福祉</a></li><li><a href="#x3">産業・しごと</a></li><li><a href="#x3">防災</a></li><li><a href="#x3">町政・計画</a></li></ul><button type="button" class="button" aria-expanded="false" aria-controls="x-more">その他</button><ul class="x-more" id="x-more" hidden></ul></nav></section>
+  <section class="demo" aria-labelledby="x4"><header class="label"><h2 id="x4">カテゴリーと内容の2列表示</h2></header><div class="panel x-two"><div role="tablist" aria-orientation="vertical" aria-labelledby="x4"><button type="button" role="tab" id="x-t1" aria-controls="x-p1" aria-selected="true">客室</button><button type="button" role="tab" id="x-t2" aria-controls="x-p2" aria-selected="false" tabindex="-1">お食事</button></div><div role="tabpanel" id="x-p1" aria-labelledby="x-t1"><a href="#x4">和室</a><br><a href="#x4">洋室</a></div><div role="tabpanel" id="x-p2" aria-labelledby="x-t2" hidden><a href="#x4">朝食</a><br><a href="#x4">夕食</a></div></div></section>
+</main>
+<dialog id="x-sheet" aria-labelledby="x-sheet-title"><div class="head"><h2 id="x-sheet-title">献立アプリのメニュー</h2><button type="button" class="button">閉じる</button></div><nav aria-label="献立"><ul><li><a href="#x2">1週間の献立</a></li><li><a href="#x2">買い物リスト</a></li><li><a href="#x2">作り置きレシピ</a></li></ul></nav></dialog>
+<dialog id="drawer" aria-labelledby="menu-title">
+  <div class="head">
+    <h2 id="menu-title">メニュー</h2>
+    <button type="button" class="button" id="close-drawer">閉じる</button>
+  </div>
+  <nav aria-label="宿のメニュー">
+    <ul>
+      <li><a href="#main">空室を探す</a></li>
+      <li><details><summary>客室</summary><ul><li><a href="#main">客室一覧</a></li><li><a href="#main">露天風呂つき客室</a></li></ul></details></li>
+      <li><details><summary>過ごし方</summary><ul><li><a href="#main">お食事</a></li><li><a href="#main">温泉</a></li></ul></details></li>
+      <li><a href="#main">アクセス</a></li>
+    </ul>
+  </nav>
+</dialog>
+<script>
+  const drawer = document.getElementById('drawer');
+  document.getElementById('open-drawer').addEventListener('click', () => drawer.showModal());
+  document.getElementById('close-drawer').addEventListener('click', () => drawer.close());
+  drawer.addEventListener('click', (event) => { if (event.target === drawer || event.target.closest('a')) drawer.close(); });
+
+  const toggle = document.getElementById('toggle-menu');
+  const inlineMenu = document.getElementById('inline-menu');
+  const setOpen = (open) => { inlineMenu.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); };
+  toggle.addEventListener('click', () => setOpen(inlineMenu.hidden));
+  inlineMenu.addEventListener('click', (event) => { if (event.target.closest('a')) setOpen(false); });
+  inlineMenu.addEventListener('keydown', (event) => { if (event.key === 'Escape') { setOpen(false); toggle.focus(); } });
+  {
+    const tree = { 服: { 上着: ['スプリングコート', 'レインジャケット'], パンツ: ['ロングパンツ', 'ショートパンツ'] } };
+    const step = document.getElementById('x-step');
+    const draw = (group, focus) => {
+      const make = (tag, text, onClick) => { const node = Object.assign(document.createElement(tag), tag === 'a' ? { href: '#x1' } : { type: 'button' }); node.textContent = text; if (onClick) node.addEventListener('click', onClick); return node; };
+      step.replaceChildren(...(group
+        ? [make('button', `← カテゴリー一覧へ戻る`, () => draw(null, true)), ...tree.服[group].map((name) => make('a', name))]
+        : Object.keys(tree.服).map((name) => make('button', `${name} →`, () => draw(name, true)))));
+      if (focus) step.firstElementChild.focus();
+    };
+    draw(null, false);
+
+    const sheet = document.getElementById('x-sheet');
+    document.getElementById('x-open').addEventListener('click', () => sheet.showModal());
+    sheet.addEventListener('click', (event) => { if (event.target === sheet || event.target.closest('a, button')) sheet.close(); });
+
+    const fit = document.getElementById('x-fit');
+    const [shown, more, rest] = fit.children;
+    const items = [...shown.children];
+    const setMore = (open) => { rest.hidden = !open; more.setAttribute('aria-expanded', String(open)); };
+    const arrange = () => {
+      shown.append(...items);
+      more.hidden = false;
+      while (shown.scrollWidth > shown.clientWidth && shown.children.length > 1) rest.prepend(shown.lastElementChild);
+      more.hidden = rest.children.length === 0;
+      setMore(false);
+    };
+    more.addEventListener('click', () => setMore(rest.hidden));
+    fit.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !rest.hidden) { setMore(false); more.focus(); } });
+    addEventListener('resize', arrange);
+    arrange();
+
+    const tabs = [...document.querySelectorAll('.x-two [role="tab"]')];
+    const select = (tab) => { tabs.forEach((item) => { const on = item === tab; item.setAttribute('aria-selected', String(on)); item.tabIndex = on ? 0 : -1; document.getElementById(item.getAttribute('aria-controls')).hidden = !on; }); tab.focus(); };
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (event) => { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); select(tabs[(index + 1) % tabs.length]); } });
+    });
+  }
+</script>
+</body>
+</html>

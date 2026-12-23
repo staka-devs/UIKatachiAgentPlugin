@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アバターのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .letter { display: inline-grid; place-items: center; width: var(--size, 3rem); height: var(--size, 3rem); flex: none; border-radius: 50%; background: hsl(var(--h) 45% 32%); color: #fff; font-weight: 700; font-size: calc(var(--size, 3rem) * .42); line-height: 1; }
+  .people { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+  .people li { display: grid; justify-items: center; gap: .375rem; font-size: .875rem; }
+  .pile { display: flex; align-items: center; }
+  .pile > * { margin-left: -.75rem; border: 3px solid var(--surface); box-sizing: content-box; }
+  .pile > :first-child { margin-left: 0; }
+  .pile .more { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--accent-soft); color: var(--text); font: 700 .9375rem system-ui; cursor: pointer; padding: 0; }
+  .tasks li { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center; padding-block: .75rem; border-bottom: 1px solid var(--line); }
+  .spot { position: relative; display: inline-block; line-height: 0; }
+  .spot::after { content: ""; position: absolute; right: 0; bottom: 0; width: 1rem; height: 1rem; border: 3px solid var(--surface); border-radius: 50%; background: #0a8f22; box-sizing: content-box; margin: -3px; }
+  .spot.busy::after { background: linear-gradient(#fff, #fff) center / .625rem .1875rem no-repeat #c2362b; }
+  .spot.away::after { background: radial-gradient(circle at 25% 25%, var(--surface) 45%, #b87400 50%); }
+  .spot.off::after { background: var(--surface); box-shadow: inset 0 0 0 3px #74827f; }
+  .lines li { display: grid; grid-template-columns: auto 1fr auto; gap: .75rem; align-items: center; padding-block: .625rem; border-bottom: 1px solid var(--line); }
+  .doc { padding: 0; overflow: hidden; }
+  .doc header { display: flex; justify-content: space-between; align-items: center; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
+  .doc .ring { outline: 3px solid var(--c); outline-offset: -1px; }
+  .doc p { margin: 0; padding: 1.25rem 1rem; line-height: 2.2; }
+  .caret { position: relative; border-left: 2px solid var(--c); }
+  .caret b { position: absolute; left: -2px; bottom: 100%; padding: 0 .375rem; border-radius: 4px 4px 4px 0; background: var(--c); color: #fff; font-size: .6875rem; line-height: 1.5; white-space: nowrap; }
+  .pick { background: color-mix(in srgb, var(--c) 25%, transparent); }
+  .make { display: grid; grid-template-columns: 13rem 1fr; gap: 1.5rem; align-items: start; }
+  .make > div:first-child { text-align: center; }
+  .make svg.face { width: 100%; border-radius: 50%; }
+  .make fieldset { margin-bottom: 1rem; } .make legend { margin-bottom: .375rem; }
+  .dots { display: flex; flex-wrap: wrap; gap: .625rem; }
+  .dots label { position: relative; width: 2.75rem; height: 2.75rem; border: 1px solid var(--control); border-radius: 50%; background: var(--c); cursor: pointer; }
+  .dots input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .dots label:has(:checked) { outline: 3px solid var(--accent); outline-offset: 3px; } .dots label:has(:focus-visible) { box-shadow: 0 0 0 7px var(--accent-soft), 0 0 0 9px var(--text); }
+  @media (max-width: 40rem) { .make { grid-template-columns: 1fr; } .make > div:first-child { max-width: 11rem; margin: auto; } .tasks li { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>アバター</h1>
+<p class="muted">人物はすべて架空です。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<div class="pair">
+<section class="demo" aria-labelledby="a1"><header class="label"><h2 id="a1">写真とイニシャル</h2></header><ul class="plain panel people"><li><img class="avatar" src="img/person-5.svg" alt="" style="--size:4rem">里見</li><li><span class="letter" style="--h:210;--size:4rem" aria-hidden="true">中</span>中村</li><li><img class="avatar" src="img/person-4.svg" alt="" style="--size:4rem">岡田</li><li><span class="letter" style="--h:330;--size:4rem" aria-hidden="true">AK</span>Aki</li><li><span class="letter" style="--h:25;--size:4rem" aria-hidden="true">木</span>木場</li></ul></section>
+<section class="demo" aria-labelledby="a2"><header class="label"><h2 id="a2">重ね表示</h2></header><ul class="plain panel tasks"><li><span><strong>朝市の準備</strong><br><span class="small">担当 7人</span></span><span class="pile" id="pile"><img class="avatar" src="img/person-1.svg" alt="森"><img class="avatar" src="img/person-2.svg" alt="みなと"><img class="avatar" src="img/person-3.svg" alt="あおい"><button type="button" class="more" id="more" aria-expanded="false" aria-controls="names">＋4<span class="visually-hidden">メンバーを見る</span></button></span><p class="small" id="names" hidden style="grid-column:1/-1;margin:0">森、みなと、あおい、岡田、里見、日野、中村</p></li><li><span><strong>看板の修理</strong><br><span class="small">担当 2人</span></span><span class="pile"><img class="avatar" src="img/person-6.svg" alt="日野"><img class="avatar" src="img/person-5.svg" alt="里見"></span></li></ul></section>
+<section class="demo" aria-labelledby="a3"><header class="label"><h2 id="a3">在席状況</h2></header><div class="panel"><ul class="plain people" style="gap:1.5rem"><li><span class="spot"><img class="avatar" src="img/person-5.svg" alt="" style="--size:3.5rem"></span><strong>里見</strong>在席中</li><li><span class="spot busy"><img class="avatar" src="img/person-2.svg" alt="" style="--size:3.5rem"></span><strong>みなと</strong>取り込み中</li><li><span class="spot away"><img class="avatar" src="img/person-3.svg" alt="" style="--size:3.5rem"></span><strong>あおい</strong>離席中</li><li><span class="spot off"><img class="avatar" src="img/person-4.svg" alt="" style="--size:3.5rem"></span><strong>岡田</strong>勤務時間外</li></ul><div class="row" style="margin-top:1.25rem"><label for="mine">自分のステータス</label><select id="mine" style="width:auto"><option>在席中</option><option>取り込み中</option><option>非表示</option></select></div></div></section>
+<section class="demo" aria-labelledby="a4"><header class="label"><h2 id="a4">名前つきの表示</h2></header><ul class="plain panel lines"><li><img class="avatar" src="img/person-1.svg" alt="" style="--size:2.25rem"><span><strong>森 ゆう</strong> <span class="small">受付・山手店</span></span><span class="small">10分前</span></li><li><span class="letter" style="--h:150;--size:2.25rem" aria-hidden="true">森</span><span><strong>森 ゆう</strong> <span class="small">職人・湖口店</span></span><span class="small">昨日</span></li><li><img class="avatar" src="img/person-6.svg" alt="" style="--size:2.25rem"><span><strong>日野 そら</strong> <span class="small">店長・北町店</span></span><span class="small">5月9日</span></li></ul></section>
+</div>
+<section class="demo" aria-labelledby="a5"><header class="label"><h2 id="a5">共同編集中の表示</h2></header><div class="panel doc"><header><strong>朝市の案内文</strong><span class="row"><span class="pile"><img class="avatar ring" src="img/person-2.svg" alt="みなと" style="--c:#2f6fa3;--size:2.25rem"><img class="avatar ring" src="img/person-3.svg" alt="あおい" style="--c:#b0502c;--size:2.25rem"></span><span class="small">2人が閲覧中</span></span></header><p>5月16日の朝7時から、湖口の広場で<span class="caret" style="--c:#2f6fa3"><b>みなと</b></span>朝市を開きます。<span class="pick" style="--c:#b0502c">雨天の場合は、駅前のアーケードに会場を移します。</span><span class="caret" style="--c:#b0502c"><b>あおい</b></span></p></div></section>
+<section class="demo" aria-labelledby="a6"><header class="label"><h2 id="a6">アバターの選択・作成</h2></header><form class="panel make" id="make"><div><svg class="face" id="face" viewBox="0 0 200 200" role="img" aria-label="作成したアバター"></svg><button class="button primary" style="margin-top:1rem">このアバターにする</button><br><button type="button" class="button text" id="dice">おまかせで作成</button></div><div><fieldset><legend>髪</legend><div class="pills" id="hair"></div></fieldset><fieldset><legend>髪の色</legend><div class="dots" id="tint"></div></fieldset><fieldset><legend>肌</legend><div class="dots" id="skin"></div></fieldset><fieldset><legend>服装</legend><div class="dots" id="wear"></div></fieldset><fieldset><legend>背景色</legend><div class="dots" id="back"></div></fieldset><label class="row"><input type="checkbox" id="glass">メガネ</label></div></form></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  by('more').addEventListener('click', () => { by('names').hidden = !by('names').hidden; by('more').setAttribute('aria-expanded', String(!by('names').hidden)); });
+  by('mine').addEventListener('change', () => say(`ほかの人には「${by('mine').value === '非表示' ? '勤務時間外' : by('mine').value}」と表示されます（サンプル）`));
+  const hairs = { 短い: ['', 'M48 92Q42 32 100 30T152 92Q142 62 118 60 84 72 60 66 52 76 48 92Z'], 長い: ['M42 88Q42 26 100 26T158 88V160H42Z', 'M48 92Q50 34 100 34T152 92Q136 60 100 58T48 92Z'], お団子: ['M76 24a24 24 0 1048 0a24 24 0 10-48 0Z', 'M48 90Q46 36 100 36T152 90Q130 58 100 58T48 90Z'], 'くせ毛': ['', 'M44 90a18 18 0 016-34 20 20 0 0124-22 22 22 0 0144-4 20 20 0 0130 20 18 18 0 018 40Q146 66 100 62T44 90Z'], なし: ['', ''] };
+  const colors = { tint: { 黒: '#2f2622', 茶: '#7a4a2c', 灰: '#a3a8ab', 赤: '#b0502c', 青: '#35618a' }, skin: { 明るい: '#f8d9c0', 中くらい: '#e3ae86', 小麦: '#bd7f55', 濃い: '#7a4a33' }, wear: { 緑: '#0b5c56', 紺: '#2b466b', れんが: '#b5523b', 山吹: '#d99a1f' }, back: { 水: '#cfe6ee', 若草: '#dcebc8', 桃: '#f6d9d9', 砂: '#efe3cc', 藤: '#e2dbf0' } };
+  by('hair').innerHTML = Object.keys(hairs).map((name, i) => `<label><input type="radio" name="hair" value="${name}" ${i ? '' : 'checked'}>${name}</label>`).join('');
+  for (const [key, list] of Object.entries(colors)) by(key).innerHTML = Object.entries(list).map(([name, color], i) => `<label style="--c:${color}"><input type="radio" name="${key}" value="${color}" aria-label="${name}" ${i ? '' : 'checked'}></label>`).join('');
+  function face() {
+    const { hair, tint, skin, wear, back } = Object.fromEntries(new FormData(by('make')));
+    const [behind, front] = hairs[hair];
+    by('face').innerHTML = `<rect width="200" height="200" fill="${back}"/><path d="${behind}" fill="${tint}"/><path d="M30 200Q34 148 82 142H118Q166 148 170 200Z" fill="${wear}"/><path d="M84 118H116V146Q100 160 84 146Z" fill="${skin}"/><path d="M84 128Q100 142 116 128V136Q100 150 84 136Z" fill="#00000018"/><circle cx="50" cy="96" r="9" fill="${skin}"/><circle cx="150" cy="96" r="9" fill="${skin}"/><path d="M52 84Q52 42 100 42T148 84V98Q146 136 100 138T52 98Z" fill="${skin}"/><path d="${front}" fill="${tint}"/><circle cx="82" cy="94" r="5" fill="#231d1b"/><circle cx="118" cy="94" r="5" fill="#231d1b"/><path d="M86 114Q100 126 114 114" fill="none" stroke="#7a3226" stroke-width="4" stroke-linecap="round"/>${by('glass').checked ? '<g fill="none" stroke="#231d1b" stroke-width="3.5"><circle cx="80" cy="94" r="15"/><circle cx="120" cy="94" r="15"/><path d="M95 92h10"/></g>' : ''}`;
+  }
+  by('make').addEventListener('change', face);
+  by('make').addEventListener('submit', (event) => { event.preventDefault(); say('アバターを設定しました。いつでも変更できます（サンプル）'); });
+  by('dice').addEventListener('click', () => { for (const key of ['hair', ...Object.keys(colors)]) { const list = by(key).querySelectorAll('input'); list[Math.floor(Math.random() * list.length)].checked = true; } by('glass').checked = Math.random() < .4; face(); say('アバターを作り直しました'); });
+  face();
+</script>
+</body>
+</html>

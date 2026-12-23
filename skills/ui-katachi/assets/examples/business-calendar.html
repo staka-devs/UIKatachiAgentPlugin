@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja" data-look="public">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>営業日カレンダーのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  table { width: 100%; border-collapse: separate; border-spacing: .25rem; table-layout: fixed; }
+  .month th { padding: .25rem; font-size: .875rem; }
+  .month td { height: 4.25rem; padding: .375rem; border-radius: var(--radius-s); background: var(--surface); border: 1px solid var(--line); vertical-align: top; font-weight: 600; font-size: .9375rem; }
+  .month td span { display: block; font-size: .75rem; }
+  .month .off { border-color: transparent; }
+  .month .today { outline: 3px solid var(--accent); }
+  .month .blank { border: 0; background: none; }
+  .bar { display: flex; align-items: center; justify-content: space-between; max-width: 40rem; margin-bottom: .75rem; }
+  .bar h3 { margin: 0; }
+  .month { max-width: 40rem; }
+  .now { display: grid; grid-template-columns: 14rem 1fr; gap: 1.5rem; align-items: center; }
+  .state { display: flex; gap: .75rem; align-items: center; margin: 0; font-size: 1.5rem; font-weight: 700; }
+  .state i { width: 1rem; height: 1rem; border-radius: 50%; border: 4px solid var(--control); }
+  .state.open i { border-color: #2f9d69; background: #2f9d69; box-shadow: 0 0 0 5px #2f9d6933; }
+  .try { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
+  .try > div { flex: 1 1 9rem; }
+  .day { height: 1.5rem; position: relative; border-radius: var(--radius-s); background: var(--line); overflow: hidden; }
+  .day i { position: absolute; inset-block: 0; background: var(--accent); }
+  .hours { position: relative; display: flex; justify-content: space-between; font-size: .8125rem; }
+  .week > div { display: grid; grid-template-columns: 5rem 1fr 11rem; gap: 1rem; align-items: center; padding: .625rem .75rem; border-bottom: 1px solid var(--line); }
+  .week .today { background: var(--accent-soft); font-weight: 700; }
+  .notice { display: grid; grid-template-columns: 9rem 1fr; gap: 1.25rem; align-items: center; }
+  .busy { display: flex; gap: .375rem; align-items: end; height: 12rem; margin: 0; padding: 0; list-style: none; }
+  .busy li { flex: 1; display: grid; align-content: end; justify-items: center; height: 100%; font-size: .8125rem; text-align: center; }
+  .busy i { width: 100%; border-radius: 5px 5px 0 0; background: var(--fill); }
+  .low { --fill: #7fc2a4; } .mid { --fill: #edbd55; } .high { --fill: #d9654d; }
+  .legend { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .legend i { display: inline-block; width: 1rem; height: 1rem; margin-right: .375rem; border-radius: 4px; background: var(--fill); vertical-align: -.125rem; }
+  .ship { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.5rem; align-items: center; }
+  .route { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+  .route li { position: relative; }
+  .route li:not(:last-child)::after { content: ""; position: absolute; left: calc(50% + 1.75rem); top: 1.375rem; width: calc(100% - 3.5rem); border-top: 3px dotted var(--control); }
+  .route p { margin: .25rem 0; }
+  .year { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: .75rem; }
+  .year li { padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .year p { margin: .25rem 0 0; }
+  .year .photo { aspect-ratio: 16 / 9; }
+  @media (max-width: 40rem) { .now, .notice, .ship { grid-template-columns: 1fr; } .now .photo, .notice .photo { max-width: 13rem; } .month td { padding: .25rem; font-size: .8125rem; } .month td span { font-size: .6875rem; } table { border-spacing: .125rem; } .week > div { grid-template-columns: 2.5rem 1fr; } .week .day { display: none; } .busy { gap: .1875rem; } .busy li { font-size: .6875rem; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>営業日カレンダー</h1>
+<p class="muted">架空の植物園を題材にしています。今日を2026年4月16日（木）としています。</p>
+<section class="demo" aria-labelledby="b1"><header class="label"><h2 id="b1">臨時休業のお知らせ</h2></header><div class="panel notice"><img class="photo" src="img/rain-barrel.svg" alt=""><div><h3>4月22日（水）は温室を休館します</h3><p style="margin:0">水道工事のためです。庭園は通常どおり9時に開園します。</p></div></div></section>
+<section class="demo" aria-labelledby="b2"><header class="label"><h2 id="b2">本日の営業状況</h2><p class="muted">時刻を変えると、表示の変化を確認できます。</p></header><div class="panel now"><img class="photo" src="img/garden.svg" alt="花が咲く庭園の小道"><div><p class="state" id="state" role="status"><i></i><span></span></p><p id="next"></p><div class="day" aria-hidden="true"><i style="left:37.5%;width:12.5%"></i><i style="left:54.17%;width:16.67%"></i></div><div class="hours" aria-hidden="true"><span>0時</span><span>12時</span><span>24時</span></div><div class="try"><div><label for="clock">時刻を指定</label><input id="clock" type="time" value="11:20"></div></div></div></div></section>
+<section class="demo" aria-labelledby="b3"><header class="label"><h2 id="b3">月間カレンダー</h2></header><div class="bar"><button type="button" class="button icon" id="before" aria-label="前の月">←</button><h3 id="month-name" aria-live="polite"></h3><button type="button" class="button icon" id="after" aria-label="次の月">→</button></div><div id="month"></div><p class="legend small"><span>🌙 夜間営業</span><span>休 = 休園日</span><span>太枠 = 今日</span></p></section>
+<section class="demo" aria-labelledby="b4"><header class="label"><h2 id="b4">曜日別の営業時間</h2></header><div class="panel week"><div><span>月</span><span class="day" aria-hidden="true"></span><span>休園</span></div><div><span>火〜水</span><span class="day" aria-hidden="true"><i style="left:37.5%;width:12.5%"></i><i style="left:54.17%;width:16.67%"></i></span><span>9〜12時、13〜17時</span></div><div class="today"><span>木（今日）</span><span class="day" aria-hidden="true"><i style="left:37.5%;width:12.5%"></i><i style="left:54.17%;width:16.67%"></i></span><span>9〜12時、13〜17時</span></div><div><span>金</span><span class="day" aria-hidden="true"><i style="left:37.5%;width:12.5%"></i><i style="left:54.17%;width:29.17%"></i></span><span>9〜12時、13〜20時</span></div><div><span>土日</span><span class="day" aria-hidden="true"><i style="left:37.5%;width:33.3%"></i></span><span>9〜17時（昼休みなし）</span></div></div><p class="small">最終入園は閉園の30分前です。</p></section>
+<section class="demo" aria-labelledby="b5"><header class="label"><h2 id="b5">混雑の目安</h2></header><div class="panel"><div class="pills" role="group" aria-label="曜日" id="days"><button type="button" class="button" aria-pressed="true">平日</button><button type="button" class="button" aria-pressed="false">土日</button></div><p id="tip" role="status" style="margin-top:1rem"></p><ol class="busy" id="busy"></ol><p class="legend small"><span><i class="low"></i>空いています</span><span><i class="mid"></i>ふつう</span><span><i class="high"></i>混雑</span></p><p class="small muted" style="margin:0">先月の来園者数に基づく目安です。天候やイベントにより変わります。</p></div></section>
+<section class="demo" aria-labelledby="b6"><header class="label"><h2 id="b6">発送スケジュール</h2></header><div class="panel ship"><form id="ship"><h3>苗のお届け予定日</h3><div class="try"><div><label for="when">注文時刻</label><select id="when"><option value="0">今日の13時まで</option><option value="1">今日の13時以降</option></select></div><div><label for="to">お届け先</label><select id="to"><option value="1">近隣の県</option><option value="2">遠方の県</option><option value="4">離島</option></select></div></div></form><ol class="plain route" aria-live="polite"><li><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg><p><strong>注文</strong><br>16日（木）</p></li><li><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2zM14 10h4l4 4v2h-8M6 19a2 2 0 100-4 2 2 0 000 4zM18 19a2 2 0 100-4 2 2 0 000 4z"/></svg><p><strong>発送</strong><br><span id="sent"></span></p></li><li><svg class="tone" style="--h:25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M6 9v11h12V9"/></svg><p><strong>お届け</strong><br><span id="arrive"></span></p></li></ol></div></section>
+<section class="demo" aria-labelledby="b7"><header class="label"><h2 id="b7">年間の営業予定</h2></header><ol class="plain year"><li><img class="photo" src="img/wisteria.svg" alt=""><strong>4〜5月</strong><p class="small">藤の見頃。5月の連休は毎日開園</p></li><li><img class="photo" src="img/rain-barrel.svg" alt=""><strong>6月</strong><p class="small">雨の日も楽しめる温室。15〜17日は点検のため休園</p></li><li><img class="photo" src="img/night.svg" alt=""><strong>7〜8月</strong><p class="small">金曜・土曜は21時まで夜間開園</p></li><li><img class="photo" src="img/forest.svg" alt=""><strong>9〜11月</strong><p class="small">木の実の観察会（毎月第2日曜）</p></li><li><img class="photo" src="img/snow.svg" alt=""><strong>12〜2月</strong><p class="small">16時閉園。年末年始は休園</p></li><li><img class="photo" src="img/planter.svg" alt=""><strong>3月</strong><p class="small">苗の市（20日・21日）</p></li></ol></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  function today() {
+    const [hour, minute] = (by('clock').value || '00:00').split(':').map(Number);
+    const time = hour * 60 + minute;
+    const states = time < 540 ? [false, '開園前です', '本日は9時に開園します。'] : time < 720 ? [true, '開園中', '12時から13時までは昼休みです。'] : time < 780 ? [false, '昼休み中です', '13時に再開します。'] : time < 990 ? [true, '開園中', '17時に閉園します。最終入園は16時30分です。'] : time < 1020 ? [false, '本日の入園受付は終了しました', 'すでに入園された方は、17時までお過ごしいただけます。'] : [false, '本日は閉園しました', '次は明日17日（金）、9時に開園します。'];
+    by('state').classList.toggle('open', states[0]);
+    by('state').lastElementChild.textContent = states[1];
+    by('next').textContent = states[2];
+  }
+  by('clock').addEventListener('input', today);
+  today();
+
+  let month = 3;
+  function calendar() {
+    const first = new Date(2026, month, 1).getDay();
+    const last = new Date(2026, month + 1, 0).getDate();
+    const cells = [...Array(first).fill('<td class="blank"></td>')];
+    for (let day = 1; day <= last; day += 1) {
+      const week = new Date(2026, month, day).getDay();
+      const state = month === 3 && day === 22 ? ['温室休', 'off tone', 45] : week === 1 && !(month === 4 && day < 7) ? ['休', 'off tone', 10] : week === 5 ? ['🌙20時', 'tone', 265] : null;
+      const isToday = month === 3 && day === 16;
+      cells.push(`<td class="${state?.[1] ?? ''}${isToday ? ' today' : ''}"${state ? ` style="--h:${state[2]}"` : ''}${isToday ? ' aria-current="date"' : ''}>${day}${state ? `<span>${state[0]}</span>` : ''}</td>`);
+    }
+    while (cells.length % 7) cells.push('<td class="blank"></td>');
+    const rows = [];
+    for (let i = 0; i < cells.length; i += 7) rows.push(`<tr>${cells.slice(i, i + 7).join('')}</tr>`);
+    by('month-name').textContent = `2026年${month + 1}月`;
+    by('month').innerHTML = `<table class="month"><caption class="visually-hidden">${month + 1}月の開園日</caption><thead><tr>${[...'日月火水木金土'].map((name) => `<th scope="col">${name}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+    by('before').setAttribute('aria-disabled', String(month === 3));
+    by('after').setAttribute('aria-disabled', String(month === 5));
+  }
+  by('before').addEventListener('click', () => { if (month > 3) { month -= 1; calendar(); } });
+  by('after').addEventListener('click', () => { if (month < 5) { month += 1; calendar(); } });
+  calendar();
+
+  const levels = [[20, 35, 45, 30, 55, 60, 40, 15], [45, 75, 95, 90, 100, 85, 60, 30]];
+  const days = [...by('days').children];
+  function busy(kind) {
+    days.forEach((button, index) => button.setAttribute('aria-pressed', String(index === kind)));
+    by('busy').innerHTML = levels[kind].map((value, index) => { const [name, word] = value < 40 ? ['low', '空'] : value < 75 ? ['mid', '普'] : ['high', '混']; return `<li><span>${word}<span class="visually-hidden">${{ 空: 'いている', 普: '通', 混: 'む' }[word]}</span></span><i class="${name}" style="height:${value * 1.2}px"></i>${index + 9}時</li>`; }).join('');
+    by('tip').textContent = kind ? '比較的空いているのは、9時台と16時台です。' : '比較的空いているのは、9時台と12時台です。';
+  }
+  days.forEach((button, index) => button.addEventListener('click', () => busy(index)));
+  busy(0);
+
+  function ship() {
+    const sent = 16 + Number(by('when').value);
+    const name = (day) => `${day}日（${'日月火水木金土'[new Date(2026, 3, day).getDay()]}）`;
+    by('sent').textContent = name(sent);
+    by('arrive').textContent = name(sent + Number(by('to').value));
+  }
+  by('ship').addEventListener('change', ship);
+  ship();
+</script>
+</body>
+</html>

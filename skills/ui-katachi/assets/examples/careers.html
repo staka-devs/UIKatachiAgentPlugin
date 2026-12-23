@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja" data-look="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>採用情報のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .entry { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .entry .panel { display: flex; flex-direction: column; align-items: start; gap: .5rem; }
+  .entry p { margin: 0; flex: 1; }
+  .filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+  .jobs li { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .jobs p { margin: 0; }
+  .detail { display: grid; grid-template-columns: 1fr 15rem; gap: 2rem; align-items: start; }
+  .apply { position: sticky; top: 1rem; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: .875rem .5rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { width: 9rem; }
+  .flow { counter-reset: n; }
+  .flow li { counter-increment: n; position: relative; padding: 0 0 1.5rem 3.5rem; }
+  .flow li::before { content: counter(n); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .flow li:not(:last-child)::after { content: ""; position: absolute; left: 1.0625rem; top: 2.5rem; bottom: .25rem; width: 2px; background: var(--control); }
+  .flow p { margin: 0; }
+  @media (max-width: 48rem) {
+    .entry, .filters, .detail { grid-template-columns: 1fr; }
+    .apply { order: 1; top: auto; bottom: 0; margin-inline: -1.25rem; border-radius: 0; }
+    .apply p { display: none; }
+    html { scroll-padding-bottom: 7rem; }
+  }
+  .entry .photo { aspect-ratio: 16 / 8; }
+  .faces { display: flex; margin-bottom: .75rem; }
+  .faces img + img { margin-left: -.75rem; }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>採用情報</h1>
+  <p class="muted">架空の造園会社の採用ページです。</p>
+  <section class="demo" aria-labelledby="c1"><header class="label"><h2 id="c1">新卒・中途採用の入口</h2></header><div class="entry"><div class="panel"><img class="photo" src="img/exhibition.svg" alt=""><h3>2027年春に卒業予定の方</h3><p>会社説明会と、2日間の現場体験の日程をご覧いただけます。</p><a class="button" href="#c5">選考の流れを見る</a></div><div class="panel"><img class="photo" src="img/workshop.svg" alt=""><h3>実務経験のある方</h3><p>異業種からのご応募も歓迎します。卒業後3年以内の方は、新卒・中途のどちらにも応募できます。</p><a class="button" href="#c3">募集中の職種を見る</a></div></div></section>
+  <section class="demo" aria-labelledby="c2"><header class="label"><h2 id="c2">職種紹介</h2></header><ul class="plain grid"><li class="panel"><img class="photo" src="img/garden.svg" alt=""><h3>庭をつくる</h3><p>石を据え、木を植えます。4人1組で作業します。</p><a href="#c3">造園の求人を見る（2件）</a></li><li class="panel"><img class="photo" src="img/floorplan.svg" alt=""><h3>庭を設計する</h3><p>お客様のご要望を伺い、図面と見積もりを作成します。</p><a href="#c3">設計の求人を見る（1件）</a></li></ul></section>
+  <section class="demo" aria-labelledby="c3"><header class="label"><h2 id="c3">絞り込みできる求人一覧</h2></header><div class="filters"><div><label for="job">職種</label><select id="job"><option value="">すべて</option><option>造園</option><option>設計</option></select></div><div><label for="type">雇用形態</label><select id="type"><option value="">すべて</option><option>正社員</option><option>パート</option></select></div><div><label for="place">勤務地</label><select id="place"><option value="">すべて</option><option>北町</option><option>南町</option></select></div></div><p id="count" role="status"></p><ul class="plain jobs" id="jobs"><li data-job="造園" data-type="正社員" data-place="北町"><h3><a href="#c4">個人邸の庭をつくる造園工</a></h3><time class="small muted" datetime="2026-04-06">4月6日</time><p>正社員・北町・月給 24万〜33万円</p></li><li data-job="設計" data-type="正社員" data-place="南町"><h3><a href="#c4">公園・公共施設の設計</a></h3><time class="small muted" datetime="2026-04-02">4月2日</time><p>正社員・南町・月給 26万〜38万円</p></li><li data-job="造園" data-type="パート" data-place="南町"><h3><a href="#c4">苗木の水やり・出荷</a></h3><time class="small muted" datetime="2026-03-30">3月30日</time><p>パート・南町・時給 1,200円</p></li></ul><button type="button" class="button" id="reset" hidden>条件をクリア</button></section>
+  <section class="demo" aria-labelledby="c4"><header class="label"><h2 id="c4">募集要項・追従する応募ボタン</h2></header><div class="detail"><div><h3>個人邸の庭をつくる造園工</h3><p>最初の3か月は、道具の名前と安全な運び方を学びます。その後は4人1組の班に入り、植え付け作業から担当します。</p><table><tbody><tr><th scope="row">仕事内容</th><td>植栽、石組み、庭の手入れ。将来、設計や営業へ職種を変更する場合があります</td></tr><tr><th scope="row">勤務地</th><td>北町の本社と近隣の現場。転居を伴う異動はありません</td></tr><tr><th scope="row">給与</th><td>月給24万〜33万円。残業代は別途全額支給</td></tr><tr><th scope="row">試用期間</th><td>3か月（給与・休日の条件は同じです）</td></tr><tr><th scope="row">勤務時間</th><td>8:00〜17:00（休憩90分）。残業は月平均9時間</td></tr><tr><th scope="row">休日</th><td>日曜、祝日、第2・第4土曜。年間休日108日</td></tr><tr><th scope="row">雇用期間</th><td>期間の定めなし</td></tr></tbody></table></div><aside class="panel apply" aria-label="応募"><p class="small"><strong>5月15日まで募集</strong><br>履歴書は面接当日にお持ちください。</p><a class="button primary" href="#c5" style="width:100%">この求人に応募する</a></aside></div></section>
+  <section class="demo" aria-labelledby="c5"><header class="label"><h2 id="c5">選考の流れ</h2></header><p>ご応募から結果のご連絡まで、約3週間です。</p><ol class="plain flow"><li><h3>応募</h3><p>入力は5分ほどで完了します。3営業日以内にご返信します。</p></li><li><h3>現場見学</h3><p>約1時間。動きやすい靴でお越しください。</p></li><li><h3>社長面接</h3><p>約45分。ご希望の働き方と条件を伺います。</p></li><li><h3>結果の連絡</h3><p>面接から7日以内に、合否にかかわらずご連絡します。</p></li></ol></section>
+  <section class="demo" aria-labelledby="c6"><header class="label"><h2 id="c6">カジュアル面談</h2></header><div class="panel"><div class="faces"><img class="avatar" src="img/person-6.svg" alt="" style="--size:4rem"><img class="avatar" src="img/person-3.svg" alt="" style="--size:4rem"><img class="avatar" src="img/person-4.svg" alt="" style="--size:4rem"></div><h3>応募の前に、30分お話ししませんか</h3><p>現場の社員がオンラインでご質問にお答えします。履歴書は不要です。面談の内容は選考に影響しません。</p><a class="button" href="#main">面談の日時を選ぶ</a></div></section>
+</main>
+<script>
+  const selects = ['job', 'type', 'place'].map((id) => document.getElementById(id));
+  const jobs = [...document.querySelectorAll('#jobs li')];
+  const reset = document.getElementById('reset');
+  function filter() {
+    jobs.forEach((job) => { job.hidden = selects.some((select) => select.value && job.dataset[select.id] !== select.value); });
+    const count = jobs.filter((job) => !job.hidden).length;
+    document.getElementById('count').textContent = count ? `募集中 ${count}件` : '条件に合う求人はありません。勤務地の条件を外すと、見つかる場合があります。';
+    reset.hidden = selects.every((select) => !select.value);
+  }
+  selects.forEach((select) => select.addEventListener('change', filter));
+  reset.addEventListener('click', () => { selects.forEach((select) => { select.value = ''; }); filter(); selects[0].focus(); });
+  filter();
+</script>
+</body>
+</html>

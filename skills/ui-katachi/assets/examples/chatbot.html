@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>チャットサポートのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .site { height: 38rem; background: url("img/lake.svg") center 30% / cover; }
+  .site > .title { padding: 1.25rem; color: var(--deep); font-size: 1.375rem; font-weight: 700; }
+  .window { position: absolute; z-index: 2; right: 1rem; bottom: 1rem; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: min(23rem, calc(100% - 2rem)); height: 33.5rem; overflow: hidden; border-radius: var(--radius-l); background: var(--bg); box-shadow: 0 14px 40px rgb(0 0 0 / .4); }
+  .device .window { inset: 0; width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+  .head { display: flex; align-items: center; gap: .625rem; padding: .625rem .5rem .625rem .875rem; background: var(--accent); color: var(--on-accent); }
+  .head > div { flex: 1; line-height: 1.4; }
+  .head img { width: 2.5rem; height: 2.5rem; border-radius: 50%; }
+  .head button { display: grid; place-items: center; min-width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font: 700 .875rem/1 system-ui, sans-serif; cursor: pointer; }
+  .head button:hover { background: color-mix(in srgb, currentColor 15%, transparent); }
+  .head svg { width: 1.375rem; }
+  .head :focus-visible { outline-color: currentColor; outline-offset: -3px; }
+  .log { overflow: auto; }
+  .bot { width: 2.25rem; height: 2.25rem; border-radius: 50%; object-fit: cover; }
+  .choices { display: grid; gap: .375rem; margin-top: .625rem; }
+  .choices button, .asks button { display: flex; align-items: center; gap: .625rem; width: 100%; min-height: 2.75rem; padding: .375rem .875rem; border: 1px solid var(--accent); border-radius: 1.375rem; background: var(--surface); color: var(--accent); font: 600 .9375rem/1.4 system-ui, sans-serif; text-align: start; cursor: pointer; }
+  .choices button:hover, .asks button:hover { background: var(--accent-soft); }
+  .choices svg, .asks svg { width: 1.25rem; flex: none; }
+  .write { padding: .625rem .75rem; border-top: 1px solid var(--line); background: var(--surface); }
+  .write form { display: flex; align-items: end; gap: .5rem; }
+  .write textarea { min-height: 2.75rem; resize: none; field-sizing: content; max-height: 7rem; }
+  .write .button { flex: none; width: 2.75rem; padding: 0; }
+  .write p { margin: .375rem 0 0; font-size: .75rem; color: var(--muted); }
+  .launch { position: absolute; z-index: 1; right: 1rem; bottom: 1rem; display: grid; place-items: center; width: 4rem; height: 4rem; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); box-shadow: 0 6px 18px rgb(0 0 0 / .4); cursor: pointer; }
+  .launch svg { width: 2rem; }
+  .launch span { position: absolute; top: -.125rem; right: -.125rem; min-width: 1.5rem; border-radius: var(--radius-l); background: #b3261e; font: 700 .8125rem/1.5rem system-ui; }
+  .banner { display: grid; grid-template-columns: 11rem 1fr auto; align-items: center; gap: 1.25rem; overflow: hidden; padding: 0 1.5rem 0 0; }
+  .banner .photo { height: 100%; border-radius: 0; }
+  .banner > div { padding-block: 1.25rem; }
+  .banner p { margin: .25rem 0 0; }
+  .phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.5rem), 1fr)); gap: 0 1.5rem; }
+  .phones .demo { min-width: 0; }
+  .phones .device { --tall: 35rem; }
+  .asks { display: grid; gap: .5rem; padding: 1rem; overflow: auto; align-content: start; }
+  .asks h3 { margin-top: .5rem; }
+  .asks .photo { width: 7rem; margin: 0 auto; border-radius: 50%; aspect-ratio: 1; }
+  .care { position: absolute; z-index: 3; inset: auto 1rem 50%; translate: 0 50%; padding: 1.25rem; border-radius: var(--radius-l); background: var(--surface); }
+  .care li { display: grid; grid-template-columns: 1.5rem 1fr; gap: .625rem; padding-block: .375rem; }
+  .care li svg { width: 1.375rem; color: var(--accent); }
+  .hours { display: grid; grid-template-columns: repeat(7, 1fr); gap: .25rem; margin: .5rem 0; padding: 0; list-style: none; text-align: center; font-size: .8125rem; }
+  .hours li { padding: .25rem 0; border-radius: var(--radius-s); background: light-dark(#e3f3e8, #183524); }
+  .hours .off { background: var(--line); }
+  @media (max-width: 40rem) { .site .window { right: .5rem; bottom: .5rem; width: calc(100% - 1rem); } #chat .head { gap: .25rem; } #chat .head img { display: none; } .site { height: 38rem; } .banner { grid-template-columns: 1fr; padding: 0; } .banner .photo { height: 9rem; } .banner > div { padding: 0 1.25rem; } .banner .button { margin: 0 1.25rem 1.25rem; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>チャットサポート</h1>
+<p class="muted">架空の「みどり湖の宿」のチャットです。あらかじめ用意した回答を返します。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="c1"><header class="label"><h2 id="c1">起動ボタン・小窓・選択肢・入力欄・操作ボタン</h2></header><div class="browser site"><div class="title">みどり湖の宿</div><button type="button" class="launch" id="launch" aria-expanded="true" aria-controls="chat" aria-label="チャットで質問する"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span id="unread" hidden aria-hidden="true">1</span></button><div class="window" id="chat" role="region" aria-label="チャット"><div class="head"><img src="img/robot.svg" alt=""><div><strong id="bot-name">湖のご案内ロボット</strong><br><span class="small" id="bot-note">自動で回答します</span></div><button type="button" id="lang" aria-label="EN 英語に切り替える">EN</button><button type="button" id="mini" aria-label="最小化する" style="font-size:1.5rem">−</button><button type="button" id="shut" aria-label="会話を終了する"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="log" id="scroll" tabindex="0" role="log" aria-label="会話"><ul class="talk" id="log"></ul></div><div class="write"><form id="write"><label for="text" class="visually-hidden">質問</label><textarea id="text" rows="1" placeholder="質問を入力"></textarea><button class="button primary" aria-label="送信"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L20 4l-5 16-3-7zM12 13l8-9"/></svg></button></form><p id="write-note">自動回答には誤りが含まれる場合があります。カード番号は入力しないでください。</p></div></div></div></section>
+<section class="demo" aria-labelledby="c2"><header class="label"><h2 id="c2">ページ内の起動ボタン</h2></header><div class="panel banner"><img class="photo" src="img/robot.svg" alt=""><div><h3>ご予約やお食事のご質問にお答えします</h3><p class="small">自動回答は24時間、スタッフの対応は9時から18時まで。平均30秒でお返事します。</p></div><button type="button" class="button primary" id="banner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>チャットで質問する</button></div></section>
+<div class="phones">
+<section class="demo" aria-labelledby="c3"><header class="label"><h2 id="c3">全画面表示・よくある質問</h2></header><div class="device"><div class="window" role="region" aria-label="全画面のチャット"><div class="head"><button type="button" aria-label="ページへ戻る" data-say="ページへ戻ります（サンプル）">←</button><div><strong>ご質問の内容をお選びください</strong></div></div><div class="asks" id="asks"><img class="photo" src="img/robot.svg" alt=""><h3>お食事</h3><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S3 14 3 8a4.500 4.500 0 019-1 4.500 4.500 0 019 1c0 6-9 12-9 12z"/></svg>アレルギーに対応できますか</button><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l4 2M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg>夕食は何時まで利用できますか</button><h3>アクセス</h3><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v13H6zM6 10h12M8 20l2-4M16 20l-2-4M9 13h.5M15 13h.5"/></svg>駅からの送迎はありますか</button><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-4l2-6h12l2 6v4zM4 12h16M7 16v3M17 16v3"/></svg>駐車場は何台分ありますか</button><h3>ご予約</h3><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>宿泊日を変更したい</button><p id="ask-answer" role="status" class="small" style="margin:.5rem 0 0"></p></div><div class="write"><form><label for="text2" class="visually-hidden">質問</label><textarea id="text2" rows="1" placeholder="その他の質問を入力"></textarea><button type="button" class="button primary" aria-label="送信"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L20 4l-5 16-3-7zM12 13l8-9"/></svg></button></form></div></div></div></section>
+<section class="demo" aria-labelledby="c4"><header class="label"><h2 id="c4">利用前の注意事項</h2></header><div class="device"><div class="window" inert><div class="head"><img src="img/robot.svg" alt=""><div><strong>湖のご案内ロボット</strong></div></div><ul class="talk"><li><img class="bot" src="img/robot.svg" alt=""><div>こんにちは。宿について、お気軽にご質問ください。</div></li></ul><div class="write"><textarea rows="1" aria-label="質問" placeholder="質問を入力"></textarea></div></div><div class="scrim" id="care-scrim"></div><div class="care" id="care" role="dialog" aria-labelledby="care-title"><strong id="care-title">ご利用の前に</strong><ul class="plain" style="margin-block:.5rem 1rem"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg>AIが回答します。重要な内容は宿に直接ご確認ください</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 018 0v4"/></svg>氏名、住所、カード番号は入力しないでください</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l4 2M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg>会話は90日間保存し、回答の改善に利用します</li></ul><button type="button" class="button primary" id="care-ok" style="width:100%">同意して始める</button><a class="small" href="legal-pages.html" style="display:block;margin-top:.75rem;text-align:center">プライバシーポリシー</a></div></div></section>
+<section class="demo" aria-labelledby="c5"><header class="label"><h2 id="c5">受付時間外の案内</h2></header><div class="device"><div class="window" role="region" aria-label="受付時間外のチャット"><div class="head"><img src="img/person-3.svg" alt=""><div><strong>スタッフに相談する</strong><br><span class="small">ただいま受付時間外です</span></div></div><div class="log"><ul class="talk"><li><img class="avatar" src="img/person-3.svg" alt=""><div>スタッフの受付は9時から18時までです。次は<strong>明日の9時</strong>から受け付けます。<ul class="hours" aria-label="受付日"><li>月</li><li>火</li><li class="off">水<br>休</li><li>木</li><li>金</li><li>土</li><li>日</li></ul></div></li><li><img class="avatar" src="img/person-3.svg" alt=""><div>ご用件をお送りいただければ、明日の10時までにお返事します。お急ぎの場合はお電話ください。<div class="choices"><button type="button" data-say="ご用件の入力画面へ進みます（サンプル）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>ご用件を送る</button><button type="button" data-say="自動回答に切り替えます（サンプル）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg>自動回答に質問する</button><button type="button" data-say="電話の画面を開きます（サンプル）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h4l2 5-3 2a12 12 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 014 5a2 2 0 012-2z"/></svg>電話をかける</button></div></div></li></ul></div><div class="write"><p style="margin:0" id="off-note" role="status">お返事はメールでもお送りします。</p></div></div></div></section>
+</div>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const answers = [['お食事', '夕食は18時と19時30分からお選びいただけます。アレルギーをお持ちの場合は、3日前までにお知らせください。'], ['アクセス', '湖口駅から無料の送迎車を運行しています。14時から17時まで、30分間隔です。'], ['ご予約', '宿泊日は、3日前まで予約ページから変更できます。'], ['お風呂', '露天風呂は、朝5時から夜11時までご利用いただけます。']];
+  const words = {
+    ja: { name: '湖のご案内ロボット', note: '自動で回答します', hello: 'こんにちは。宿のご案内ロボットです。下の項目から選ぶか、質問を入力してください。', list: [['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S3 14 3 8a4.500 4.500 0 019-1 4.500 4.500 0 019 1c0 6-9 12-9 12z"/></svg>', 'お食事'], ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v13H6zM6 10h12M8 20l2-4M16 20l-2-4M9 13h.5M15 13h.5"/></svg>', 'アクセス'], ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>', 'ご予約'], ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg>', 'スタッフに相談する']], place: '質問を入力', button: 'EN', label: 'EN 英語に切り替える', care: '自動回答には誤りが含まれる場合があります。カード番号は入力しないでください。' },
+    en: { name: 'Lakeside Guide Bot', note: 'Automated replies', hello: 'Hello! I am the guide bot for this inn. Pick a topic or type a question.', list: [['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S3 14 3 8a4.500 4.500 0 019-1 4.500 4.500 0 019 1c0 6-9 12-9 12z"/></svg>', 'Meals'], ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v13H6zM6 10h12M8 20l2-4M16 20l-2-4M9 13h.5M15 13h.5"/></svg>', 'Getting here'], ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>', 'Booking'], ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg>', 'Talk to our staff']], place: 'Type a question', button: 'JA', label: 'JA 日本語に切り替える', care: 'Automated replies can be wrong. Do not enter card numbers.' },
+  };
+  const english = { Meals: 'Dinner starts at 18:00 or 19:30. Tell us about allergies three days ahead.', 'Getting here': 'A free shuttle leaves Kokou Station every 30 minutes from 14:00 to 17:00.', Booking: 'You can change dates on the booking page until three days before.' };
+  let lang = 'ja';
+  let missed = 0;
+  function add(text, me, choices) {
+    const item = document.createElement('li');
+    if (me) item.className = 'me'; else item.innerHTML = '<img class="bot" src="img/robot.svg" alt="">';
+    const bubble = document.createElement('div');
+    bubble.textContent = text;
+    if (choices) { const box = document.createElement('div'); box.className = 'choices'; box.append(...choices.map(([icon, label]) => Object.assign(document.createElement('button'), { type: 'button', innerHTML: icon + label }))); bubble.append(box); }
+    item.append(bubble);
+    const near = by('scroll').scrollHeight - by('scroll').scrollTop - by('scroll').clientHeight < 80;
+    by('log').append(item);
+    if (near || me) by('scroll').scrollTop = by('scroll').scrollHeight; // 過去を読んでいる間は動かさない
+  }
+  function start() {
+    const word = words[lang];
+    by('chat').lang = lang;
+    by('bot-name').textContent = word.name;
+    by('bot-note').textContent = word.note;
+    by('text').placeholder = word.place;
+    by('write-note').textContent = word.care;
+    by('lang').textContent = word.button;
+    by('lang').setAttribute('aria-label', word.label);
+    by('log').replaceChildren();
+    missed = 0;
+    add(word.hello, false, word.list);
+    by('scroll').scrollTop = 0;
+  }
+  function reply(text) {
+    add(text, true);
+    setTimeout(() => {
+      if (text.includes('スタッフ') || text.includes('staff')) { add(lang === 'ja' ? 'スタッフにおつなぎします。現在2名お待ちで、約3分かかる見込みです。' : 'Connecting you to our staff. The wait is about 3 minutes.'); return; }
+      const answer = lang === 'ja' ? answers.find(([key]) => text.includes(key))?.[1] : english[text];
+      if (answer) { missed = 0; add(answer); return; }
+      missed += 1;
+      if (missed > 1) add(lang === 'ja' ? 'お役に立てず申し訳ございません。スタッフがご案内いたします。' : 'Sorry I could not help. Our staff can answer.', false, [words[lang].list[3]]);
+      else add(lang === 'ja' ? 'ご質問の内容を読み取れませんでした。言い換えていただくか、下の項目からお選びください。' : 'I did not catch that. Please rephrase or pick a topic.', false, words[lang].list);
+    }, 500);
+  }
+  by('log').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) { reply(button.textContent); by('text').focus(); } });
+  const send = () => { const text = by('text').value.trim(); if (text) { by('text').value = ''; reply(text); } };
+  by('write').addEventListener('submit', (event) => { event.preventDefault(); send(); });
+  // Enterで送り、Shift+Enterで改行。日本語の変換中は送らない
+  by('text').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); send(); } });
+  function show(open) { by('chat').hidden = !open; by('launch').hidden = open; by('launch').setAttribute('aria-expanded', String(open)); by(open ? 'text' : 'launch').focus(); }
+  by('launch').addEventListener('click', () => show(true));
+  by('banner').addEventListener('click', () => { show(true); by('c1').scrollIntoView(); });
+  by('mini').addEventListener('click', () => { show(false); say('最小化しました。会話の内容は保持されています'); });
+  by('shut').addEventListener('click', () => { start(); show(false); say('会話を終了しました'); });
+  by('chat').addEventListener('keydown', (event) => { if (event.key === 'Escape') by('mini').click(); });
+  by('lang').addEventListener('click', () => { lang = lang === 'ja' ? 'en' : 'ja'; start(); });
+  start();
+  by('launch').hidden = true;
+
+  by('asks').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) by('ask-answer').textContent = `「${button.textContent}」の回答を表示します（サンプル）`; });
+  document.querySelectorAll('[data-say]').forEach((button) => button.addEventListener('click', () => { say(button.dataset.say); by('off-note').textContent = button.dataset.say; }));
+  by('care-ok').addEventListener('click', () => { by('care').hidden = by('care-scrim').hidden = true; const back = by('care').parentElement.querySelector('.window'); back.inert = false; back.querySelector('textarea').focus(); });
+</script>
+</body>
+</html>

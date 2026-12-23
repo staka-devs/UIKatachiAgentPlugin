@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>タッチ操作のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0 2rem; }
+  .two .demo { min-width: 0; }
+  .mails { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); }
+  .mails li { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--accent); }
+  .mails li:last-child { border: 0; }
+  .behind { position: absolute; inset: 0 0 0 auto; display: flex; }
+  .behind button { display: grid; place-items: center; align-content: center; gap: .125rem; width: 5rem; border: 0; background: var(--accent); color: var(--on-accent); font: 600 .8125rem/1.3 system-ui, sans-serif; cursor: pointer; }
+  .behind .del { background: var(--danger); color: var(--on-danger); }
+  .behind svg { width: 1.375rem; }
+  .front { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; gap: .75rem; align-items: center; padding: .75rem; background: var(--surface); touch-action: pan-y; user-select: none; transition: translate .2s; }
+  .front.drag, .card.drag { transition: none; }
+  .front .button { width: 2.75rem; padding: 0; border-color: transparent; }
+  .undo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .75rem; padding: .5rem 1rem; border-radius: var(--radius); background: #17211f; color: #fff; }
+  .undo button { min-height: 2.75rem; border: 0; background: none; color: #9fe3d9; font: 700 1rem/1.4 system-ui, sans-serif; cursor: pointer; }
+  .pull { overflow: hidden; height: 19rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--accent-soft); }
+  .pull .spin { display: grid; place-items: center; height: 4rem; margin-top: -4rem; color: var(--accent); }
+  .pull svg { width: 1.75rem; height: 1.75rem; }
+  .pull .in { height: 100%; transition: translate .25s; }
+  .pull .in.drag { transition: none; }
+  .pull ul { height: 100%; overflow: auto; background: var(--surface); overscroll-behavior: contain; }
+  .pull li { display: grid; grid-template-columns: 4rem 1fr; gap: .75rem; align-items: center; padding: .625rem .75rem; border-bottom: 1px solid var(--line); }
+  .pull li .photo { aspect-ratio: 1; border-radius: var(--radius-s); }
+  .turn { animation: turn .8s linear infinite; }
+  @keyframes turn { to { rotate: 1turn; } }
+  .hold { position: relative; max-width: 20rem; }
+  .hold > .photo { -webkit-touch-callout: none; user-select: none; transition: scale .2s; }
+  .hold.on > .photo { scale: .96; }
+  .hold > .more { position: absolute; top: .5rem; right: .5rem; }
+  .menu { position: absolute; z-index: 2; top: 3.75rem; right: .5rem; width: 13rem; padding: .375rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 10px 30px rgb(0 0 0 / .3); }
+  .menu button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 2.75rem; padding: 0 .75rem; border: 0; border-radius: var(--radius-s); background: none; color: inherit; font: inherit; cursor: pointer; }
+  .menu button:hover, .menu button:focus { background: var(--accent-soft); }
+  .menu svg { width: 1.25rem; }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: .375rem; }
+  .shots button { position: relative; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; user-select: none; }
+  .shots .photo { aspect-ratio: 1; border-radius: var(--radius-s); pointer-events: none; }
+  .shots [aria-pressed="true"] .photo { outline: 4px solid var(--accent); outline-offset: -4px; }
+  .shots [aria-pressed]::after { content: ""; position: absolute; top: .5rem; right: .5rem; width: 1.5rem; height: 1.5rem; border: 2px solid #fff; border-radius: 50%; background: rgb(0 0 0 / .35); color: #fff; font: 700 1rem/1.25rem system-ui; }
+  .shots [aria-pressed="true"]::after { content: "✓" / ""; background: var(--accent); }
+  .deck { position: relative; height: 21rem; max-width: 18rem; margin-inline: auto; }
+  .card { position: absolute; inset: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface); box-shadow: var(--shadow); touch-action: pan-y; user-select: none; cursor: grab; transition: translate .25s, rotate .25s, opacity .25s; }
+  .card:nth-last-child(2) { translate: 0 .5rem; scale: .96; }
+  .card:not(:nth-last-child(-n+2)) { visibility: hidden; }
+  .card .photo { height: 13.5rem; border-radius: 0; pointer-events: none; }
+  .card div { padding: .75rem 1rem; }
+  .stamp { position: absolute; top: 1rem; padding: .125rem .75rem; border: 3px solid; border-radius: var(--radius-s); background: #fff; font-weight: 800; opacity: 0; }
+  .stamp.keep { left: 1rem; color: var(--accent); rotate: -8deg; }
+  .stamp.skip { right: 1rem; color: #a3261c; rotate: 8deg; }
+  .picks .button { flex: none; }
+  .picks { display: flex; justify-content: center; gap: .75rem; margin-top: 1.25rem; }
+  .order li { display: grid; grid-template-columns: 2.75rem 3.5rem 1fr auto; gap: .5rem; align-items: center; margin-bottom: .5rem; padding: .375rem .5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .order li.lift { position: relative; z-index: 1; border-color: var(--accent); box-shadow: 0 8px 22px rgb(0 0 0 / .25); }
+  .order .photo { aspect-ratio: 1; border-radius: var(--radius-s); }
+  .order .handle { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--muted); cursor: grab; touch-action: none; }
+  .order .handle svg { width: 1.5rem; }
+  .order .button { width: 2.75rem; padding: 0; }
+  .zoom { overflow: hidden; border-radius: var(--radius); touch-action: none; cursor: zoom-in; }
+  .zoom .photo { transition: transform .15s; user-select: none; -webkit-user-drag: none; }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>タッチ操作</h1>
+<p class="muted">マウスでも、ドラッグや長押しで試せます。すべての操作に、代わりとなるボタンを用意しています。</p>
+<div class="two">
+<section class="demo" aria-labelledby="h1"><header class="label"><h2 id="h1">スワイプで操作ボタンを表示・全スワイプで実行</h2><p class="muted">左に少しスワイプすると操作ボタンを表示し、端までスワイプするとアーカイブします。</p></header><ul class="plain mails" id="mails"><li><div class="behind" inert><button type="button" data-do="archive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v4H3zM5 9v11h14V9M10 13h4"/></svg>アーカイブ</button><button type="button" class="del" data-do="trash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg>削除</button></div><div class="front"><img class="avatar" src="img/person-2.svg" alt=""><span><strong>佐野 遥</strong><br><span class="small">土曜の持ち物について</span></span><button type="button" class="button" aria-expanded="false" aria-label="佐野 遥さんのメールの操作"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a1 1 0 102 0a1 1 0 10-2 0M11 12a1 1 0 102 0a1 1 0 10-2 0M18 12a1 1 0 102 0a1 1 0 10-2 0"/></svg></button></div></li><li><div class="behind" inert><button type="button" data-do="archive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v4H3zM5 9v11h14V9M10 13h4"/></svg>アーカイブ</button><button type="button" class="del" data-do="trash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg>削除</button></div><div class="front"><img class="avatar" src="img/person-4.svg" alt=""><span><strong>みどり湖の宿</strong><br><span class="small">ご予約を受け付けました</span></span><button type="button" class="button" aria-expanded="false" aria-label="みどり湖の宿のメールの操作"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a1 1 0 102 0a1 1 0 10-2 0M11 12a1 1 0 102 0a1 1 0 10-2 0M18 12a1 1 0 102 0a1 1 0 10-2 0"/></svg></button></div></li><li><div class="behind" inert><button type="button" data-do="archive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v4H3zM5 9v11h14V9M10 13h4"/></svg>アーカイブ</button><button type="button" class="del" data-do="trash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg>削除</button></div><div class="front"><img class="avatar" src="img/person-6.svg" alt=""><span><strong>木村 樹</strong><br><span class="small">写真を12枚お送りします</span></span><button type="button" class="button" aria-expanded="false" aria-label="木村 樹さんのメールの操作"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a1 1 0 102 0a1 1 0 10-2 0M11 12a1 1 0 102 0a1 1 0 10-2 0M18 12a1 1 0 102 0a1 1 0 10-2 0"/></svg></button></div></li></ul><div class="undo" id="undo" hidden><span role="status" id="undo-text"></span><button type="button" id="undo-button">元に戻す</button></div></section>
+<section class="demo" aria-labelledby="h2"><header class="label"><h2 id="h2">引っ張って更新</h2></header><div class="pull" id="pull"><div class="in"><div class="spin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg></div><ul class="plain" tabindex="0" aria-label="新着記事"><li><img class="photo" src="img/lake.svg" alt=""><span><strong>湖の水位が平常に戻る</strong><br><span class="small">9:10</span></span></li><li><img class="photo" src="img/market.svg" alt=""><span><strong>朝市に新店舗がオープン</strong><br><span class="small">8:30</span></span></li><li><img class="photo" src="img/street.svg" alt=""><span><strong>並木道の工事が完了</strong><br><span class="small">昨日</span></span></li><li><img class="photo" src="img/dog.svg" alt=""><span><strong>犬と歩ける散歩道マップ</strong><br><span class="small">昨日</span></span></li></ul></div></div><div class="row" style="margin-top:.75rem"><button type="button" class="button" id="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg>更新</button><span id="refresh-status" role="status" class="small">9:12に更新</span></div></section>
+<section class="demo" aria-labelledby="h3"><header class="label"><h2 id="h3">長押しでメニュー</h2></header><div class="hold" id="hold"><img class="photo" src="img/dog.svg" alt="草の上に座る犬"><button type="button" class="button icon more" id="hold-more" aria-haspopup="menu" aria-expanded="false" aria-label="写真の操作"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a1 1 0 102 0a1 1 0 10-2 0M11 12a1 1 0 102 0a1 1 0 10-2 0M18 12a1 1 0 102 0a1 1 0 10-2 0"/></svg></button><div class="menu" id="menu" role="menu" aria-label="写真の操作" hidden><button type="button" role="menuitem" tabindex="-1">共有する<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg></button><button type="button" role="menuitem" tabindex="-1">お気に入り<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S3 14 3 8a4.500 4.500 0 019-1 4.500 4.500 0 019 1c0 6-9 12-9 12z"/></svg></button><button type="button" role="menuitem" tabindex="-1">コピー<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h11v12H9zM5 15H4V3h11v2"/></svg></button><button type="button" role="menuitem" tabindex="-1" style="color:var(--danger)">削除<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div></div><p id="menu-status" role="status" class="small" style="margin-top:.5rem"></p></section>
+<section class="demo" aria-labelledby="h4"><header class="label"><h2 id="h4">長押しで複数選択</h2></header><div class="row" style="justify-content:space-between;margin-bottom:.5rem"><strong id="picked" role="status">写真 6枚</strong><span class="row"><button type="button" class="button" id="bulk" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>共有</button><button type="button" class="button" id="select">選択</button></span></div><div class="shots" id="shots"><button type="button" aria-label="湖"><img class="photo" src="img/lake.svg" alt=""></button><button type="button" aria-label="猫"><img class="photo" src="img/cat.svg" alt=""></button><button type="button" aria-label="夕日"><img class="photo" src="img/sunset.svg" alt=""></button><button type="button" aria-label="ケーキ"><img class="photo" src="img/cake.svg" alt=""></button><button type="button" aria-label="市場"><img class="photo" src="img/market.svg" alt=""></button><button type="button" aria-label="森"><img class="photo" src="img/forest.svg" alt=""></button></div></section>
+<section class="demo" aria-labelledby="h5"><header class="label"><h2 id="h5">スワイプで振り分け</h2></header><div class="deck" id="deck"></div><div class="picks"><button type="button" class="button" id="skip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>見送る</button><button type="button" class="button icon" id="back" aria-label="1つ戻る" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg></button><button type="button" class="button primary" id="keep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S3 14 3 8a4.500 4.500 0 019-1 4.500 4.500 0 019 1c0 6-9 12-9 12z"/></svg>候補に残す</button></div><p id="deck-status" role="status" class="small" style="text-align:center;margin:.75rem auto 0"></p></section>
+<section class="demo" aria-labelledby="h6"><header class="label"><h2 id="h6">ドラッグで並べ替え</h2></header><ol class="plain order" id="order"><li><span class="handle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5a1 1 0 102 0a1 1 0 10-2 0M14 5a1 1 0 102 0a1 1 0 10-2 0M8 12a1 1 0 102 0a1 1 0 10-2 0M14 12a1 1 0 102 0a1 1 0 10-2 0M8 19a1 1 0 102 0a1 1 0 10-2 0M14 19a1 1 0 102 0a1 1 0 10-2 0"/></svg></span><img class="photo" src="img/breakfast.svg" alt=""><strong>朝食</strong><span><button type="button" class="button" data-step="-1" aria-label="朝食を上へ">↑</button> <button type="button" class="button" data-step="1" aria-label="朝食を下へ">↓</button></span></li><li><span class="handle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5a1 1 0 102 0a1 1 0 10-2 0M14 5a1 1 0 102 0a1 1 0 10-2 0M8 12a1 1 0 102 0a1 1 0 10-2 0M14 12a1 1 0 102 0a1 1 0 10-2 0M8 19a1 1 0 102 0a1 1 0 10-2 0M14 19a1 1 0 102 0a1 1 0 10-2 0"/></svg></span><img class="photo" src="img/forest.svg" alt=""><strong>森の散策</strong><span><button type="button" class="button" data-step="-1" aria-label="森の散策を上へ">↑</button> <button type="button" class="button" data-step="1" aria-label="森の散策を下へ">↓</button></span></li><li><span class="handle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5a1 1 0 102 0a1 1 0 10-2 0M14 5a1 1 0 102 0a1 1 0 10-2 0M8 12a1 1 0 102 0a1 1 0 10-2 0M14 12a1 1 0 102 0a1 1 0 10-2 0M8 19a1 1 0 102 0a1 1 0 10-2 0M14 19a1 1 0 102 0a1 1 0 10-2 0"/></svg></span><img class="photo" src="img/onsen.svg" alt=""><strong>温泉</strong><span><button type="button" class="button" data-step="-1" aria-label="温泉を上へ">↑</button> <button type="button" class="button" data-step="1" aria-label="温泉を下へ">↓</button></span></li></ol><p id="order-status" role="status" class="small"></p></section>
+<section class="demo" aria-labelledby="h7"><header class="label"><h2 id="h7">ピンチで拡大</h2></header><div class="zoom" id="zoom"><img class="photo" src="img/floorplan.svg" alt="客室の間取り図"></div><div class="row" style="margin-top:.75rem"><button type="button" class="button icon" data-zoom="-0.5" aria-label="縮小">−</button><output id="zoom-text">100%</output><button type="button" class="button icon" data-zoom="0.5" aria-label="拡大">＋</button><button type="button" class="button text" data-zoom="0">元のサイズに戻す</button></div></section>
+</div>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+
+  // 横に引く動きの共通処理。縦に動いたときはブラウザーへ任せる
+  function drag(node, move, end) {
+    let x = null;
+    let dx = 0;
+    node.addEventListener('pointerdown', (event) => { if (!event.target.closest('button')) { x = event.clientX; dx = 0; } });
+    node.addEventListener('pointermove', (event) => {
+      if (x === null) return;
+      dx = event.clientX - x;
+      if (Math.abs(dx) > 8 && !node.classList.contains('drag')) { node.classList.add('drag'); node.setPointerCapture(event.pointerId); }
+      if (node.classList.contains('drag')) move(dx);
+    });
+    const finish = (cancel) => () => { if (x === null) return; x = null; const dragged = node.classList.contains('drag'); node.classList.remove('drag'); if (dragged) end(cancel ? 0 : dx); };
+    node.addEventListener('pointerup', finish(false));
+    node.addEventListener('pointercancel', finish(true));
+  }
+  const longPress = (node, run) => {
+    let timer;
+    node.addEventListener('pointerdown', (event) => { const target = event.target; timer = setTimeout(() => run(target), 500); });
+    for (const type of ['pointerup', 'pointercancel', 'pointerleave']) node.addEventListener(type, () => clearTimeout(timer));
+    node.addEventListener('contextmenu', (event) => event.preventDefault());
+  };
+
+  let removed;
+  function reveal(row, show) {
+    row.querySelector('.front').style.translate = show ? '-10rem 0' : '';
+    row.querySelector('.behind').inert = !show;
+    row.querySelector('.front button').setAttribute('aria-expanded', String(show));
+  }
+  function remove(row, word) {
+    removed = { row, next: row.nextElementSibling };
+    const name = row.querySelector('strong').textContent;
+    row.remove();
+    by('undo').hidden = false;
+    by('undo-text').textContent = `${name}のメールを${word}しました`;
+    by('undo-button').focus();
+  }
+  for (const row of by('mails').children) {
+    const front = row.querySelector('.front');
+    drag(front, (dx) => { front.style.translate = `${Math.min(0, dx)}px 0`; }, (dx) => { if (dx < -front.offsetWidth * .6) remove(row, 'アーカイブ'); else reveal(row, dx < -60); });
+    front.querySelector('button').addEventListener('click', () => { const show = row.querySelector('.behind').inert; reveal(row, show); if (show) row.querySelector('.behind button').focus(); });
+    row.querySelector('.behind').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) remove(row, button.dataset.do === 'trash' ? '削除' : 'アーカイブ'); });
+  }
+  reveal(by('mails').children[1], true);
+  by('undo-button').addEventListener('click', () => { by('mails').insertBefore(removed.row, removed.next?.isConnected ? removed.next : null); reveal(removed.row, false); by('undo').hidden = true; removed.row.querySelector('.front button').focus(); });
+
+  const inner = by('pull').firstElementChild;
+  const list = inner.querySelector('ul');
+  let from = null;
+  let far = 0;
+  let busy = false;
+  async function refresh() {
+    if (busy) return;
+    busy = true;
+    inner.style.translate = '0 4rem';
+    inner.querySelector('svg').classList.add('turn');
+    by('refresh-status').textContent = '新着記事を確認中です';
+    await new Promise((done) => setTimeout(done, 900));
+    const item = list.children[list.children.length - 1].cloneNode(true);
+    item.querySelector('.small').textContent = 'たった今';
+    list.prepend(item);
+    inner.style.translate = '';
+    inner.querySelector('svg').classList.remove('turn');
+    by('refresh-status').textContent = '新着記事が1件あります。9:15に更新';
+    busy = false;
+  }
+  list.addEventListener('pointerdown', (event) => { if (!busy && list.scrollTop === 0) from = event.clientY; });
+  list.addEventListener('pointermove', (event) => { if (from === null) return; far = clamp((event.clientY - from) / 2, 0, 80); if (far) { inner.classList.add('drag'); inner.style.translate = `0 ${far}px`; } });
+  const letGo = () => { if (from === null) return; from = null; inner.classList.remove('drag'); if (far > 50) refresh(); else inner.style.translate = ''; far = 0; };
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave']) list.addEventListener(type, letGo);
+  // 指で上端から下へ引いたときだけ、ブラウザー側のスクロールを止める
+  list.addEventListener('touchmove', (event) => { if (far > 0) event.preventDefault(); }, { passive: false });
+  by('refresh').addEventListener('click', refresh);
+
+  const items = [...by('menu').children];
+  function menu(show) { by('menu').hidden = !show; by('hold').classList.toggle('on', show); by('hold-more').setAttribute('aria-expanded', String(show)); (show ? items[0] : by('hold-more')).focus(); }
+  longPress(by('hold').querySelector('img'), () => menu(true));
+  by('hold').querySelector('img').draggable = false;
+  by('hold-more').addEventListener('click', () => menu(by('menu').hidden));
+  by('menu').addEventListener('click', (event) => { const item = event.target.closest('button'); if (item) { by('menu-status').textContent = `「${item.textContent.trim()}」を選択しました（サンプル）`; menu(false); } });
+  by('menu').addEventListener('keydown', (event) => { const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]; if (step) { event.preventDefault(); items.at((items.indexOf(document.activeElement) + step) % items.length).focus(); } else if (event.key === 'Escape' || event.key === 'Tab') menu(false); });
+  document.addEventListener('pointerdown', (event) => { if (!by('menu').hidden && !by('hold').contains(event.target)) menu(false); });
+
+  const shots = [...by('shots').children];
+  let selecting = false;
+  let justHeld = false;
+  function draw() {
+    const count = shots.filter((shot) => shot.getAttribute('aria-pressed') === 'true').length;
+    by('picked').textContent = selecting ? `${count}枚を選択中` : '写真 6枚';
+    by('select').textContent = selecting ? '選択を解除' : '選択';
+    by('bulk').hidden = !count;
+  }
+  function mode(on) { selecting = on; shots.forEach((shot) => (on ? shot.setAttribute('aria-pressed', 'false') : shot.removeAttribute('aria-pressed'))); draw(); }
+  const toggle = (shot) => { shot.setAttribute('aria-pressed', String(shot.getAttribute('aria-pressed') !== 'true')); draw(); };
+  shots.forEach((shot) => { longPress(shot, () => { if (!selecting) { mode(true); toggle(shot); justHeld = true; } }); shot.addEventListener('click', () => { if (justHeld) justHeld = false; else if (selecting) toggle(shot); }); });
+  by('select').addEventListener('click', () => mode(!selecting));
+  by('bulk').addEventListener('click', () => { const count = by('picked').textContent; mode(false); by('picked').textContent = `${count.replace('を選択中', '')}を共有しました（サンプル）`; });
+
+  const rooms = [['washitsu', '角部屋の和室', '6.2万円・駅徒歩8分'], ['living', '日当たりのよいリビング', '7.8万円・駅徒歩12分'], ['kitchen', '広々としたキッチン', '7.1万円・駅徒歩5分'], ['porch', '縁側のある家', '9.4万円・駅徒歩18分']];
+  let at = 0;
+  const kept = [];
+  function deal() {
+    by('deck').innerHTML = rooms.slice(at).reverse().map(([image, title, note]) => `<div class="card"><img class="photo" src="img/${image}.svg" alt="" draggable="false"><span class="stamp keep" aria-hidden="true">候補に残す</span><span class="stamp skip" aria-hidden="true">見送る</span><div><strong>${title}</strong><br><span class="small">${note}</span></div></div>`).join('') || `<div class="panel" style="height:100%;display:grid;place-content:center;text-align:center"><strong>${kept.filter(Boolean).length}件を候補に残しました</strong></div>`;
+    by('deck-status').textContent = at < rooms.length ? `${rooms.length}件中 ${at + 1}件目。候補に残した物件は${kept.filter(Boolean).length}件` : 'すべての物件を確認しました';
+    by('back').disabled = at === 0;
+    by('keep').disabled = by('skip').disabled = at === rooms.length;
+    const card = by('deck').querySelector('.card:last-child');
+    if (card) drag(card, (dx) => { card.style.translate = `${dx}px 0`; card.style.rotate = `${dx / 18}deg`; card.querySelector('.keep').style.opacity = clamp(dx / 80, 0, 1); card.querySelector('.skip').style.opacity = clamp(-dx / 80, 0, 1); }, (dx) => { if (Math.abs(dx) > 90) decide(dx > 0); else { card.style.translate = card.style.rotate = ''; card.querySelectorAll('.stamp').forEach((stamp) => { stamp.style.opacity = 0; }); } });
+  }
+  function decide(keep) { kept[at] = keep; at += 1; deal(); }
+  by('keep').addEventListener('click', () => decide(true));
+  by('skip').addEventListener('click', () => decide(false));
+  by('back').addEventListener('click', () => { at -= 1; kept.length = at; deal(); });
+  deal();
+
+  const say = (row) => { by('order-status').textContent = `「${row.querySelector('strong').textContent}」を${[...by('order').children].indexOf(row) + 1}番目に移動しました`; };
+  by('order').addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const row = button.closest('li');
+    const other = button.dataset.step < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if (!other) { by('order-status').textContent = 'これ以上は移動できません'; return; }
+    if (button.dataset.step < 0) other.before(row); else other.after(row);
+    button.focus();
+    say(row);
+  });
+  by('order').querySelectorAll('.handle').forEach((handle) => {
+    const row = handle.closest('li');
+    handle.addEventListener('pointerdown', (event) => { event.preventDefault(); handle.setPointerCapture(event.pointerId); row.classList.add('lift'); });
+    handle.addEventListener('pointermove', (event) => {
+      if (!row.classList.contains('lift')) return;
+      const over = [...by('order').children].find((other) => other !== row && event.clientY > other.getBoundingClientRect().top && event.clientY < other.getBoundingClientRect().bottom);
+      if (over) { const rows = [...by('order').children]; if (rows.indexOf(over) < rows.indexOf(row)) over.before(row); else over.after(row); handle.setPointerCapture(event.pointerId); }
+    });
+    for (const type of ['pointerup', 'pointercancel']) handle.addEventListener(type, () => { if (row.classList.contains('lift')) { row.classList.remove('lift'); say(row); } });
+  });
+
+  const plan = by('zoom').firstElementChild;
+  const fingers = new Map();
+  let scale = 1;
+  let offset = [0, 0];
+  let gap = 0;
+  plan.draggable = false;
+  function paint(next) { scale = clamp(next, 1, 4); const limit = (scale - 1) * 50; if (scale === 1) offset = [0, 0]; offset = offset.map((value) => clamp(value, -limit, limit)); plan.style.transform = `translate(${offset[0]}%, ${offset[1]}%) scale(${scale})`; by('zoom-text').textContent = `${Math.round(scale * 100)}%`; }
+  const distance = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+  by('zoom').addEventListener('pointerdown', (event) => { by('zoom').setPointerCapture(event.pointerId); fingers.set(event.pointerId, [event.clientX, event.clientY]); if (fingers.size === 2) gap = distance() / scale; });
+  by('zoom').addEventListener('pointermove', (event) => {
+    const last = fingers.get(event.pointerId);
+    if (!last) return;
+    fingers.set(event.pointerId, [event.clientX, event.clientY]);
+    if (fingers.size === 2) paint(distance() / gap);
+    else if (scale > 1) { offset = [offset[0] + (event.clientX - last[0]) / plan.offsetWidth * 100, offset[1] + (event.clientY - last[1]) / plan.offsetHeight * 100]; paint(scale); }
+  });
+  for (const type of ['pointerup', 'pointercancel']) by('zoom').addEventListener(type, (event) => fingers.delete(event.pointerId));
+  by('zoom').addEventListener('dblclick', () => paint(scale > 1 ? 1 : 2.5));
+  document.querySelectorAll('[data-zoom]').forEach((button) => button.addEventListener('click', () => paint(+button.dataset.zoom ? scale + +button.dataset.zoom : 1)));
+</script>
+</body>
+</html>

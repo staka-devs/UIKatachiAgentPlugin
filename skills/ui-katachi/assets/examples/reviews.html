@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja" data-look="shop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>レビュー・お客様の声のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .gold { color: var(--gold); }
+  .compact { align-items: stretch; }
+  .compact > div { display: grid; gap: .5rem; align-content: center; justify-items: center; text-align: center; }
+  .compact p { margin: 0; }
+  .score { display: inline-grid; place-items: center; width: 5rem; height: 5rem; border-radius: 50%; background: radial-gradient(var(--surface) 58%, transparent 60%), conic-gradient(var(--gold) calc(var(--score) * 20%), var(--gold-off) 0); font-size: 1.5rem; font-weight: 700; }
+  .axes { display: grid; gap: .5rem; width: 100%; }
+  .axes div { display: grid; grid-template-columns: 5rem 1fr 2rem; gap: .5rem; align-items: center; text-align: left; }
+  .axes dt, .axes dd { margin: 0; }
+  .bars i, .axes i { display: block; height: .75rem; border-radius: var(--radius-l); background: linear-gradient(var(--gold) 0 0) 0 / var(--w) no-repeat var(--gold-off); }
+  .voice { display: flex; flex-direction: column; gap: .75rem; margin: 0; }
+  .voice blockquote { flex: 1; margin: 0; }
+  .voice blockquote p:first-child { font-size: 1.1875rem; font-weight: 700; line-height: 1.6; }
+  .voice figcaption, .who { display: flex; gap: .75rem; align-items: center; line-height: 1.5; }
+  .companies { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+  .companies li { display: flex; gap: .75rem; align-items: center; justify-content: center; min-height: 6rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: 1.25rem; }
+  .summary { display: grid; grid-template-columns: 11rem 13rem 1fr; gap: 2rem; align-items: center; }
+  .summary .photo { aspect-ratio: 1; }
+  .average { margin: 0; font-size: 4rem; font-weight: 700; line-height: 1.1; }
+  .bars { display: grid; gap: .5rem; }
+  .bars li { display: grid; grid-template-columns: 2.5rem 1fr 3rem; gap: .75rem; align-items: center; }
+  .list > li { display: grid; grid-template-columns: 12rem 1fr; gap: 1.5rem; padding: 1.75rem 0; border-bottom: 1px solid var(--line); }
+  .list .who { align-items: start; }
+  .list h3 { margin: .5rem 0 .25rem; font-size: 1.1875rem; }
+  .pics { display: flex; gap: .5rem; margin-bottom: .75rem; }
+  .pics img { width: 7rem; }
+  .useful[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .rate { display: flex; width: fit-content; margin-block: .5rem; }
+  .rate label { position: relative; padding: .125rem; cursor: pointer; }
+  .rate input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .rate i { display: block; width: min(2.75rem, 12vw); aspect-ratio: 1; background: var(--gold-off); mask: var(--star) 0 / 100%; transition: scale .15s; }
+  .rate:not(:hover) label:has(:checked) i, .rate:not(:hover) label:has(~ label :checked) i, .rate label:hover i, .rate label:has(~ label:hover) i { background: var(--gold); }
+  .rate label:hover i { scale: 1.12; }
+  .rate label:has(:focus-visible) { outline: 3px solid var(--accent); border-radius: var(--radius-s); }
+  .written { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 2rem; align-items: center; }
+  .hand { padding: 2rem 1.75rem; border-radius: 2px; background: repeating-linear-gradient(#fffbea 0 2.4rem, #dccf9f 2.4rem 2.5rem); box-shadow: 0 10px 28px rgb(0 0 0 / .2); color: #2b3a5a; font: 1.375rem/2.5rem "Klee One", "Yu Kyokasho", "YuKyokasho", "UD Digi Kyokasho N-R", cursive; rotate: -2deg; }
+  .movie { position: relative; }
+  .movie .photo { aspect-ratio: 16 / 9; }
+  .movie .button { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 4.5rem; height: 4.5rem; border: 0; border-radius: 50%; box-shadow: 0 6px 20px rgb(0 0 0 / .3); }
+  .movie .button svg { width: 2rem; height: 2rem; }
+  .movie .time { position: absolute; right: .75rem; bottom: .75rem; padding: .125rem .5rem; border-radius: 4px; background: #16201e; color: #fff; font-size: .875rem; }
+  .wall { columns: 3 16rem; column-gap: 1rem; }
+  .wall li { break-inside: avoid; margin-bottom: 1rem; }
+  .wall li p { margin: .5rem 0 .75rem; }
+  @media (max-width: 48rem) { .summary { grid-template-columns: 7rem 1fr; gap: 1.25rem; } .summary .bars { grid-column: 1 / -1; } .average { font-size: 3rem; } .summary .stars { --size: 1.25rem !important; } }
+  @media (max-width: 40rem) { .list > li { grid-template-columns: 1fr; gap: .75rem; } .pics img { width: 5.5rem; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>レビュー・お客様の声</h1>
+  <p class="muted">掲載している声と数値はすべて架空です。公開するページには、実際に寄せられた声だけを掲載してください。</p>
+  <section class="demo" aria-labelledby="r0"><header class="label"><h2 id="r0">評価のコンパクト表示</h2></header><div class="grid compact"><div class="panel"><div><span class="stars" style="--score:4.3" aria-hidden="true"></span> <strong>4.3</strong></div><p class="small muted">星と平均点（5点満点・128件）</p></div><div class="panel"><span class="score" style="--score:4.3">4.3</span><p class="small muted">円グラフ型（5点満点・128件）</p></div><div class="panel"><dl class="axes" style="margin:0"><div><dt>座り心地</dt><dd><i style="--w:92%"></i></dd><dd>4.6</dd></div><div><dt>組み立てやすさ</dt><dd><i style="--w:70%"></i></dd><dd>3.5</dd></div><div><dt>デザイン</dt><dd><i style="--w:88%"></i></dd><dd>4.4</dd></div></dl><p class="small muted">項目別の平均評価（5点満点）</p></div></div></section>
+  <section class="demo" aria-labelledby="r1"><header class="label"><h2 id="r1">お客様の声カード</h2></header><div class="grid" style="--min:17rem"><figure class="panel voice"><span class="stars" style="--score:5" aria-hidden="true"></span><span class="visually-hidden">5点満点中5点</span><blockquote><p>片づける順番が明確になり、半日で終わりました。</p><p>依頼前は、何から手を付ければよいか分からず、2年間そのままにしていました。</p></blockquote><figcaption><img class="avatar" src="img/person-5.svg" alt=""><span><strong>一人暮らし・50代</strong><br><span class="small muted">キッチンの整理・2026年2月</span></span></figcaption></figure><figure class="panel voice"><span class="stars" style="--score:5" aria-hidden="true"></span><span class="visually-hidden">5点満点中5点</span><blockquote><p>残すものを決めるまで、急かさず待ってくださいました。</p><p>依頼前は、母の荷物を急いで処分されないか不安でした。</p></blockquote><figcaption><img class="avatar" src="img/person-2.svg" alt=""><span><strong>3人家族・40代</strong><br><span class="small muted">一部屋の片づけ・2026年1月</span> <span class="tag">謝礼あり</span></span></figcaption></figure><figure class="panel voice"><span class="stars" style="--score:4" aria-hidden="true"></span><span class="visually-hidden">5点満点中4点</span><blockquote><p>仕上がりには満足です。開始が少し遅れました。</p><p>駐車場が見つからず、10分ほど待ちました。</p></blockquote><figcaption><img class="avatar" src="img/person-6.svg" alt=""><span><strong>2人暮らし・30代</strong><br><span class="small muted">本棚の整理・2026年3月</span></span></figcaption></figure></div></section>
+  <section class="demo" aria-labelledby="r2"><header class="label"><h2 id="r2">導入企業</h2><p class="muted">オフィスの整理を年2回以上ご利用いただき、掲載の許可をいただいた企業です。</p></header><ul class="plain companies"><li><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#d85c43"/><path d="M4 27q8-9 16 0t16 0" fill="none" stroke="#fff" stroke-width="4"/></svg><strong>あかね製作所</strong></li><li><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 2 38 36H2z" fill="#2f7f79"/><path d="M20 16l9 20H11z" fill="#fff"/></svg><strong>高台設計</strong></li><li><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#2f6fb0"/><path d="M6 24h28l-6 9H12zM19 6v15h12z" fill="#fff"/></svg><strong>なぎさ造船</strong></li></ul></section>
+  <section class="demo" aria-labelledby="r3"><header class="label"><h2 id="r3">評価の集計・レビュー一覧</h2></header><div class="panel summary"><img class="photo" src="img/chair.svg" alt="木製の背もたれと赤い座面の椅子"><div><h3>木製ダイニングチェア</h3><p class="average">4.3</p><span class="stars" style="--score:4.3;--size:1.75rem" aria-hidden="true"></span><p class="small muted" style="margin:.5rem 0 0">5点満点・128件の平均評価</p></div><ul class="plain bars"><li><span>5<span aria-hidden="true" class="gold">★</span><span class="visually-hidden">点</span></span><i style="--w:56%"></i><span>72件</span></li><li><span>4<span aria-hidden="true" class="gold">★</span><span class="visually-hidden">点</span></span><i style="--w:27%"></i><span>34件</span></li><li><span>3<span aria-hidden="true" class="gold">★</span><span class="visually-hidden">点</span></span><i style="--w:9%"></i><span>12件</span></li><li><span>2<span aria-hidden="true" class="gold">★</span><span class="visually-hidden">点</span></span><i style="--w:5%"></i><span>6件</span></li><li><span>1<span aria-hidden="true" class="gold">★</span><span class="visually-hidden">点</span></span><i style="--w:3%"></i><span>4件</span></li></ul></div>
+    <div style="max-width:14rem;margin-top:1.5rem"><label for="order">並び順</label><select id="order"><option value="date">新着順</option><option value="low">評価の低い順</option><option value="high">評価の高い順</option></select></div>
+    <ul class="plain list" id="list"><li data-date="5" data-score="4"><div class="who"><img class="avatar" src="img/person-6.svg" alt=""><span><strong>木の机と暮らす人</strong><br><span class="small muted">2026年4月・購入確認済み</span></span></div><div><span class="stars" style="--score:4" aria-hidden="true"></span> <strong>4</strong><span class="visually-hidden">点（5点満点）</span><h3>半年使っても、ぐらつきがありません</h3><p>座面が広く、あぐらもかけます。ねじは一度締め直しました。</p><div class="pics"><img class="photo" src="img/chair.svg" alt="椅子を正面から撮影した写真"><img class="photo" src="img/living.svg" alt="リビングに置いた様子"></div><button type="button" class="button useful" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 11v9H3v-9zM7 11l4-8c2 0 3 1 3 3l-1 4h6c1.5 0 2.5 1 2 3l-1.5 5c-.4 1.3-1 2-2.5 2H7"/></svg>参考になった <span data-count>18</span></button></div></li><li data-date="4" data-score="2"><div class="who"><img class="avatar" src="img/person-3.svg" alt=""><span><strong>小さなキッチン</strong><br><span class="small muted">2026年3月・購入確認済み</span></span></div><div><span class="stars" style="--score:2" aria-hidden="true"></span> <strong>2</strong><span class="visually-hidden">点（5点満点）</span><h3>床に傷が付きました</h3><p>脚の裏に保護材が付いていません。フェルトを貼ってから使うことをおすすめします。</p><button type="button" class="button useful" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 11v9H3v-9zM7 11l4-8c2 0 3 1 3 3l-1 4h6c1.5 0 2.5 1 2 3l-1.5 5c-.4 1.3-1 2-2.5 2H7"/></svg>参考になった <span data-count>31</span></button></div></li><li data-date="3" data-score="5"><div class="who"><img class="avatar" src="img/person-4.svg" alt=""><span><strong>週末は読書</strong><br><span class="small muted">2026年3月・購入確認済み</span></span></div><div><span class="stars" style="--score:5" aria-hidden="true"></span> <strong>5</strong><span class="visually-hidden">点（5点満点）</span><h3>長く座っても疲れにくい</h3><p>背もたれの角度がちょうどよく、2脚目も購入しました。</p><div class="pics"><img class="photo" src="img/chair-side.svg" alt="椅子を横から撮影した写真"></div><button type="button" class="button useful" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 11v9H3v-9zM7 11l4-8c2 0 3 1 3 3l-1 4h6c1.5 0 2.5 1 2 3l-1.5 5c-.4 1.3-1 2-2.5 2H7"/></svg>参考になった <span data-count>9</span></button></div></li></ul></section>
+  <section class="demo" aria-labelledby="r4"><header class="label"><h2 id="r4">レビューの投稿</h2></header><form class="panel" id="post" novalidate><fieldset aria-describedby="rate-text rate-error"><legend>椅子の評価</legend><div class="rate"><label><input type="radio" name="score" value="1"><i></i><span class="visually-hidden">1点</span></label><label><input type="radio" name="score" value="2"><i></i><span class="visually-hidden">2点</span></label><label><input type="radio" name="score" value="3"><i></i><span class="visually-hidden">3点</span></label><label><input type="radio" name="score" value="4"><i></i><span class="visually-hidden">4点</span></label><label><input type="radio" name="score" value="5"><i></i><span class="visually-hidden">5点</span></label></div><p id="rate-text" class="muted">星を選択してください</p><p class="error" id="rate-error" hidden>評価を選択してください</p></fieldset><label for="body">良かった点・気になった点</label><textarea id="body" rows="4" aria-describedby="public"></textarea><p id="public" class="small muted">ニックネームと購入月を一緒に公開します。本名は公開されません。</p><button class="button primary">レビューを投稿する</button></form><p id="status" role="status"></p></section>
+  <section class="demo" aria-labelledby="r5"><header class="label"><h2 id="r5">手書きのお客様の声</h2></header><div class="written"><div class="hand" role="img" aria-label="手書きのアンケート用紙。全文は隣に掲載">押し入れの奥まで<br>手が届くようになりました。<br>箱のラベルが見やすいです。</div><div><div class="who"><img class="avatar" style="--size:4rem" src="img/person-4.svg" alt=""><span><strong>70代・押し入れの整理</strong><br><span class="small muted">2026年3月</span></span></div><h3 style="margin-top:1rem">全文テキスト</h3><p>押し入れの奥まで手が届くようになりました。箱のラベルが見やすいです。</p></div></div></section>
+  <section class="demo" aria-labelledby="r6"><header class="label"><h2 id="r6">動画インタビュー</h2></header><div class="written"><div class="movie"><img class="photo" src="img/person-5.svg" alt="インタビューに答える利用者"><button type="button" class="button primary" id="play" aria-label="動画を再生（1分40秒、字幕つき）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button><span class="time">1:40・字幕</span></div><div><h3>4回に分けて、無理なく片づけられました</h3><p>仕事の後に1時間ずつ進めた方のインタビューです。途中でものが増えてしまった失敗談も伺いました。</p><p id="play-status" role="status" class="small"></p></div></div></section>
+  <section class="demo" aria-labelledby="r7"><header class="label"><h2 id="r7">多数の声の一覧</h2></header><ul class="plain wall"><li class="panel"><span class="stars" style="--score:5;--size:1rem" aria-hidden="true"></span><span class="visually-hidden">5点満点中5点</span><p>探しものが減りました。</p><div class="who"><img class="avatar" style="--size:2.25rem" src="img/person-1.svg" alt=""><span class="small"><strong>30代</strong><br><span class="muted">アンケート・2026年4月</span></span></div></li><li class="panel"><p>作業の前に、触れてほしくない場所を確認してくれました。書斎だけそのまま残せたのがよかったです。</p><div class="who"><img class="avatar" style="--size:2.25rem" src="img/person-3.svg" alt=""><span class="small"><strong>40代</strong><br><span class="muted">SNSの投稿・許可を得て掲載</span></span></div></li><li class="panel"><span class="stars" style="--score:3;--size:1rem" aria-hidden="true"></span><span class="visually-hidden">5点満点中3点</span><p>駐車場の場所が分かりにくく、開始が10分遅れました。</p><div class="who"><img class="avatar" style="--size:2.25rem" src="img/person-6.svg" alt=""><span class="small"><strong>30代</strong><br><span class="muted">アンケート・2026年3月</span></span></div></li><li class="panel"><span class="stars" style="--score:4;--size:1rem" aria-hidden="true"></span><span class="visually-hidden">5点満点中4点</span><p>靴箱だけでも引き受けてもらえました。次はキッチンをお願いする予定です。</p><div class="who"><img class="avatar" style="--size:2.25rem" src="img/person-2.svg" alt=""><span class="small"><strong>50代</strong><br><span class="muted">アンケート・2026年3月</span></span></div></li><li class="panel"><span class="stars" style="--score:5;--size:1rem" aria-hidden="true"></span><span class="visually-hidden">5点満点中5点</span><p>分別表を冷蔵庫に貼り、家族で続けています。</p><div class="who"><img class="avatar" style="--size:2.25rem" src="img/person-5.svg" alt=""><span class="small"><strong>40代</strong><br><span class="muted">手紙・2026年2月</span></span></div></li><li class="panel"><span class="stars" style="--score:4;--size:1rem" aria-hidden="true"></span><span class="visually-hidden">5点満点中4点</span><p>重い棚を2階まで運んでいただきました。</p><div class="who"><img class="avatar" style="--size:2.25rem" src="img/person-4.svg" alt=""><span class="small"><strong>60代</strong><br><span class="muted">アンケート・2026年2月</span></span></div></li></ul></section>
+</main>
+<script>
+  const byId = (id) => document.getElementById(id);
+  const list = byId('list');
+  const sorts = { date: (a, b) => b.dataset.date - a.dataset.date, low: (a, b) => a.dataset.score - b.dataset.score, high: (a, b) => b.dataset.score - a.dataset.score };
+  byId('order').addEventListener('change', (event) => list.append(...[...list.children].sort(sorts[event.target.value])));
+  list.addEventListener('click', (event) => {
+    const button = event.target.closest('.useful');
+    if (!button) return;
+    const on = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', String(on));
+    button.querySelector('[data-count]').textContent = Number(button.querySelector('[data-count]').textContent) + (on ? 1 : -1);
+  });
+  const words = ['', 'とても不満', '不満', 'どちらともいえない', '満足', 'とても満足'];
+  const post = byId('post');
+  const showRate = () => { const score = post.elements.score.value; byId('rate-text').textContent = score ? `${score}点: ${words[score]}` : '星を選択してください'; };
+  post.addEventListener('change', () => { byId('rate-error').hidden = true; showRate(); });
+  post.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const score = post.elements.score.value;
+    byId('rate-error').hidden = Boolean(score);
+    byId('status').textContent = score ? '投稿を受け付けました。内容を確認し、3日以内に公開します（サンプル）' : '';
+    if (score) { post.reset(); showRate(); } else post.elements.score[0].focus();
+  });
+  byId('play').addEventListener('click', () => { byId('play-status').textContent = 'サンプルのため、動画は再生されません'; });
+</script>
+</body>
+</html>

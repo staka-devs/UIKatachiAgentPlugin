@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja" data-look="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>診断・クイズのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .quiz { min-height: 28rem; }
+  .quiz progress { width: 100%; height: .75rem; accent-color: var(--accent); }
+  .top { display: flex; justify-content: space-between; gap: 1rem; font-size: .875rem; }
+  .quiz h3 { margin: 1.25rem 0; font-size: 1.375rem; }
+  .cover { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: center; }
+  .images { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .images button { padding: .5rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+  .images button[aria-pressed="true"], .images button:hover { outline: 3px solid var(--accent); }
+  .images .photo { display: block; margin-bottom: .5rem; }
+  .sun { display: block; width: 7rem; margin: auto; }
+  input[type="range"] { width: 100%; min-height: 2.75rem; accent-color: var(--accent); }
+  .result { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; align-items: center; }
+  .bars { display: grid; grid-template-columns: auto 1fr; gap: .375rem 1rem; margin: 1rem 0; }
+  .bars dt { font-size: .875rem; }
+  .bars dd { margin: 0; align-self: center; height: .75rem; border-radius: var(--radius-l); background: linear-gradient(var(--accent), var(--accent)) 0 / var(--v) 100% no-repeat var(--line); }
+  .pick { display: grid; grid-template-columns: 5rem 1fr; gap: 1rem; align-items: center; margin: 1rem 0; padding: .75rem; border-radius: var(--radius); background: var(--accent-soft); }
+  .pick p { margin: 0; }
+  .mail { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+  .mail input { width: 15rem; max-width: 100%; }
+  .list { padding: 0; list-style: none; }
+  .list > li { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .list legend { font-weight: 700; margin-bottom: .5rem; }
+  .list .right { color: var(--accent); font-weight: 700; }
+  .gauge { display: grid; justify-items: center; }
+  .gauge svg { width: min(100%, 18rem); }
+  .gauge text { font: 700 34px system-ui, sans-serif; fill: var(--text); text-anchor: middle; }
+  .past { display: flex; align-items: end; gap: 1rem; height: 11rem; margin: 0; padding: 0; list-style: none; }
+  .past li { display: grid; justify-items: center; align-content: end; height: 100%; width: 4.5rem; font-size: .8125rem; }
+  .past i { width: 2.5rem; border-radius: var(--radius-s) 6px 0 0; background: var(--accent); }
+  @media (max-width: 40rem) { .cover, .result { grid-template-columns: 1fr; gap: 1rem; } .images { grid-template-columns: 1fr 1fr; gap: .5rem; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>診断・クイズ</h1>
+<p class="muted">架空の園芸店の診断です。結果は楽しむためのもので、回答は送信されません。</p>
+<section class="demo" aria-labelledby="q1"><header class="label"><h2 id="q1">1問ずつ答える診断</h2><p class="muted">イラスト選択、スライダー、複数選択の3種類の質問が続きます。</p></header><div class="panel quiz" id="quiz"></div></section>
+<section class="demo" aria-labelledby="q2"><header class="label"><h2 id="q2">一覧形式のクイズ・採点</h2></header><div class="panel"><form id="test"><ol class="list"><li><fieldset><legend>1. 鉢植えの水やりに適したタイミングはどちらですか</legend><div class="pills"><label><input type="radio" name="t0" value="0">毎日決まった量</label><label><input type="radio" name="t0" value="1">土の表面が乾いたとき</label></div><p data-note></p></fieldset></li><li><fieldset><legend>2. 葉が黄色くなる主な原因はどちらですか</legend><div class="pills"><label><input type="radio" name="t1" value="1">水の与えすぎ</label><label><input type="radio" name="t1" value="0">話しかけ不足</label></div><p data-note></p></fieldset></li><li><fieldset><legend>3. 植え替えに適した季節はどちらですか</legend><div class="pills"><label><input type="radio" name="t2" value="1">春</label><label><input type="radio" name="t2" value="0">真夏</label></div><p data-note></p></fieldset></li></ol><button class="button primary">答え合わせ</button><p id="test-status" role="status"></p></form><div id="score" hidden><div class="gauge"><svg viewBox="0 0 240 140" role="img" aria-labelledby="score-title"><g fill="none" stroke-width="26"><path d="M30 120A90 90 0 0175 42" stroke="#e58a78"/><path d="M75 42A90 90 0 01165 42" stroke="#efd17c"/><path d="M165 42A90 90 0 01210 120" stroke="#7fc9a4"/></g><path id="needle" d="M116 120l4-72 4 72z" fill="currentColor"/><circle cx="120" cy="120" r="9" fill="currentColor"/></svg><h3 id="score-title" tabindex="-1"></h3><p id="score-text"></p></div></div></div></section>
+<section class="demo" aria-labelledby="q3"><header class="label"><h2 id="q3">前回の結果との比較</h2></header><div class="panel"><ol class="past" id="past"><li><strong>1点</strong><i style="height:35px"></i>3月</li><li><strong>2点</strong><i style="height:70px"></i>4月</li></ol><button type="button" class="button text" id="erase">記録を削除</button><p id="erased" role="status"></p></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const box = by('quiz');
+  const total = 4;
+  let step = 0;
+  const answer = { place: null, light: 3, likes: [], water: null };
+  const frame = (title, body) => `<div class="top"><span>質問 ${step} / ${total}</span><span>残り約${(total - step + 1) * 8}秒</span></div><progress max="${total}" value="${step}" aria-label="診断の進捗"></progress><h3 tabindex="-1">${title}</h3>${body}`;
+  const images = (items, picked) => `<div class="images">${items.map(([name, image], index) => `<button type="button" data-pick="${index}" aria-pressed="${picked === index}"><img class="photo" src="img/${image}.svg" alt="">${name}</button>`).join('')}</div>`;
+  const nav = (next) => `<div class="row" style="margin-top:1.5rem">${step > 1 ? '<button type="button" class="button" data-back>戻る</button>' : ''}${next ? '<button type="button" class="button primary" data-next>次へ</button>' : ''}</div>`;
+  const suns = ['ほとんど日が当たらない', '朝だけ日が当たる', '半日ほど日が当たる', '午後まで日が当たる', '一日中よく日が当たる'];
+  const types = [
+    ['木陰でくつろぐタイプ', 'forest', '日陰でも育つ植物を、少しだけ飾る楽しみ方が合っています。', '日陰に強い観葉植物', 'olive', 1800],
+    ['小さな菜園を楽しむタイプ', 'farm', '日当たりを生かして、食べられる植物を育てるのがおすすめです。', '野菜の苗 4種類', 'vegetables', 1200],
+    ['花を飾るタイプ', 'garden', '季節ごとに花を植え替える楽しみ方が合っています。', '春の花の寄せ植え', 'planter', 2400],
+  ];
+  function draw(focus = true) {
+    if (step === 0) box.innerHTML = '<div class="cover"><img class="photo" src="img/garden.svg" alt=""><div><h3 tabindex="-1">あなたに合う植物はどれでしょう</h3><p>全4問・約30秒。置き場所と好みから、3つのタイプで診断します。</p><button type="button" class="button primary" data-next>診断を始める</button></div></div>';
+    if (step === 1) box.innerHTML = frame('どこに置きますか', images([['リビング', 'living'], ['ベランダ', 'planter'], ['玄関', 'entrance'], ['庭', 'garden']], answer.place) + nav());
+    if (step === 2) box.innerHTML = frame('日当たりはどのくらいですか', `<svg class="sun" id="sun" viewBox="0 0 100 100" aria-hidden="true"></svg><p style="text-align:center;margin-inline:auto"><output id="sun-text" for="range"></output></p><input id="range" type="range" min="1" max="5" value="${answer.light}" aria-label="日当たり"><div class="top" aria-hidden="true"><span>日陰</span><span>一日中</span></div>${nav(true)}`);
+    if (step === 3) box.innerHTML = frame('楽しみたいことを2つまで選んでください', `<div class="pills" id="likes">${['収穫', '花の観賞', '香り', 'くつろぎ', '特になし'].map((name) => `<label><input type="checkbox" value="${name}"${answer.likes.includes(name) ? ' checked' : ''}>${name}</label>`).join('')}</div><p id="limit" role="status"></p>${nav(true)}`);
+    if (step === 4) box.innerHTML = frame('お世話にかけられる頻度はどのくらいですか', images([['毎日', 'garden'], ['週に2〜3回', 'pot'], ['たまに', 'olive']], answer.water) + nav());
+    if (step === 5) result();
+    if (step === 2) sun();
+    if (focus) box.querySelector('h3').focus();
+  }
+  function sun() { const value = answer.light; by('sun').innerHTML = `<circle cx="50" cy="50" r="${12 + value * 3}" fill="#f4b73a"/><g stroke="#f4b73a" stroke-width="5" stroke-linecap="round">${Array.from({ length: 8 }, (_, index) => { const angle = index * Math.PI / 4; const from = 18 + value * 3; const to = from + value * 3; return `<path d="M${50 + Math.cos(angle) * from} ${50 + Math.sin(angle) * from}L${50 + Math.cos(angle) * to} ${50 + Math.sin(angle) * to}"/>`; }).join('')}</g>`; by('sun-text').textContent = suns[value - 1]; by('range').setAttribute('aria-valuetext', suns[value - 1]); }
+  function result() {
+    const has = (name) => (answer.likes.includes(name) ? 2 : 0);
+    const points = [6 - answer.light + has('くつろぎ') + answer.water, answer.light + has('収穫') + (2 - answer.water), 3 + has('花の観賞') + has('香り') + (answer.place === 3 ? 1 : 0)];
+    const best = points.indexOf(Math.max(...points));
+    const [name, image, text, item, photo, price] = types[best];
+    const max = Math.max(...points);
+    box.innerHTML = `<div class="result"><img class="photo" src="img/${image}.svg" alt=""><div><p class="small" style="margin:0">あなたのタイプは</p><h3 tabindex="-1" style="margin:.25rem 0 .5rem">${name}</h3><p>${text}</p><dl class="bars">${types.map(([type], index) => `<dt>${type}</dt><dd style="--v:${Math.round(points[index] / max * 100)}%"><span class="visually-hidden">${points[index]}点</span></dd>`).join('')}</dl><p class="small">「${suns[answer.light - 1]}」${answer.likes.length ? `「${answer.likes.join('、')}」` : ''}という回答に基づく結果です。</p></div></div><div class="pick"><img class="photo" src="img/${photo}.svg" alt=""><p><span class="tag">おすすめの商品</span><br><strong>${item}</strong> ${price.toLocaleString('ja-JP')}円</p></div><div class="row"><button type="button" class="button" data-save>結果を保存する</button><button type="button" class="button" data-share>リンクをコピー</button><button type="button" class="button text" data-again>もう一度診断する</button></div><details style="margin-top:1rem"><summary>結果をメールで受け取る（任意）</summary><form class="mail" id="mail"><div><label for="address">メールアドレス</label><input id="address" type="email" autocomplete="email" required></div><button class="button">送信</button></form><label class="row"><input type="checkbox"> 季節の手入れ情報も受け取る</label></details><p id="done" role="status"></p>`;
+  }
+  box.addEventListener('click', async (event) => {
+    const button = event.target.closest('button');
+    if (!button || button.closest('form')) return;
+    const data = button.dataset;
+    if (data.pick) { answer[step === 1 ? 'place' : 'water'] = Number(data.pick); step += 1; draw(); }
+    if ('next' in data) { step += 1; draw(); }
+    if ('back' in data) { step -= 1; draw(); }
+    if ('again' in data) { step = 0; draw(); }
+    if ('save' in data) by('done').textContent = 'この端末に保存しました（サンプル）';
+    if ('share' in data) { try { await navigator.clipboard.writeText(location.href); by('done').textContent = 'リンクをコピーしました。回答内容は含まれません。'; } catch { by('done').textContent = 'コピーできませんでした。アドレスバーからコピーしてください。'; } }
+  });
+  box.addEventListener('input', (event) => { if (event.target.id === 'range') { answer.light = Number(event.target.value); sun(); } });
+  box.addEventListener('change', (event) => {
+    if (!event.target.closest('#likes')) return;
+    const none = event.target.value === '特になし';
+    if (event.target.checked) by('likes').querySelectorAll('input').forEach((input) => { if (input !== event.target && (none || input.value === '特になし')) input.checked = false; });
+    const picked = [...by('likes').querySelectorAll(':checked')];
+    if (picked.length > 2) event.target.checked = false;
+    by('limit').textContent = picked.length > 2 ? '選択できるのは2つまでです。先に1つ解除してください。' : '';
+    answer.likes = [...by('likes').querySelectorAll(':checked')].map((input) => input.value);
+  });
+  box.addEventListener('submit', (event) => { event.preventDefault(); by('done').textContent = '結果を送信しました（サンプル）'; });
+  draw(false);
+
+  const notes = ['土が乾いてから、鉢底から流れ出るまでたっぷり与えます。', '根が呼吸できなくなり、葉が黄色くなります。', '根が伸び始める春が適しています。'];
+  by('test').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const picked = [0, 1, 2].map((index) => by('test').querySelector(`[name="t${index}"]:checked`));
+    const missing = picked.indexOf(null);
+    if (missing >= 0) { by('test-status').textContent = `${missing + 1}問目が未回答です。`; by('test').querySelector(`[name="t${missing}"]`).focus(); return; }
+    by('test-status').textContent = '';
+    by('test').querySelectorAll('[data-note]').forEach((note, index) => { const right = picked[index].value === '1'; note.className = right ? 'right' : 'error'; note.textContent = `${right ? '○ 正解' : '× 不正解'}。${notes[index]}`; });
+    const score = picked.filter((input) => input.value === '1').length;
+    by('score').hidden = false;
+    by('needle').setAttribute('transform', `rotate(${[-72, -24, 24, 72][score]} 120 120)`);
+    by('score-title').textContent = `3問中${score}問 正解`;
+    by('score-text').textContent = score === 3 ? '基本はばっちりです。植え替えにも挑戦してみましょう。' : score > 0 ? 'あと一歩です。間違えた問題の解説を読んでみましょう。' : 'これから覚えていけば大丈夫です。まずは水やりから始めましょう。';
+    const now = by('past').querySelector('[data-now]') ?? by('past').appendChild(document.createElement('li'));
+    now.dataset.now = '';
+    now.innerHTML = `<strong>${score}点</strong><i style="height:${Math.max(4, score * 35)}px"></i>今日`;
+    by('score-title').focus();
+  });
+  by('erase').addEventListener('click', () => { by('past').replaceChildren(); by('erased').textContent = '記録を削除しました'; });
+</script>
+</body>
+</html>

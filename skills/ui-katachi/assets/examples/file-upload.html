@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ファイルアップロードのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .pickfile { position: relative; display: inline-block; }
+  .pickfile input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .pickfile:has(:focus-visible) .button { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .drop { position: relative; display: grid; justify-items: center; gap: .5rem; padding: 2.5rem 1rem; border: 3px dashed var(--control); border-radius: var(--radius-l); background: var(--surface); text-align: center; }
+  .drop svg { width: 4rem; height: 4rem; }
+  .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .drop p { margin: 0; }
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 1rem; margin-top: 1rem; }
+  .thumbs li { position: relative; font-size: .8125rem; overflow-wrap: anywhere; }
+  .thumbs .photo { display: block; }
+  .thumbs .first { position: absolute; top: .375rem; left: .375rem; }
+  .thumbs .row { gap: .25rem; flex-wrap: nowrap; margin-top: .25rem; }
+  .thumbs .button { min-width: 2.25rem; min-height: 2.25rem; padding: 0 .25rem; flex: 1; }
+  .papers li { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .papers p { margin: 0; }
+  .camera { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: center; }
+  .finder { position: relative; border-radius: var(--radius-l); overflow: hidden; background: var(--deep); }
+  .finder svg { display: block; width: 100%; }
+  .crop { display: grid; grid-template-columns: 16rem 1fr; gap: 2rem; align-items: center; }
+  .window { position: relative; width: 16rem; max-width: 100%; aspect-ratio: 1; margin: auto; border-radius: var(--radius-l); overflow: hidden; background: #111; }
+  .window img { width: 100%; height: 100%; object-fit: cover; }
+  .window::after { content: ""; position: absolute; inset: 8%; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 9rem rgb(0 0 0 / .5); }
+  .arrows { display: grid; grid-template-columns: repeat(3, 2.75rem); gap: .25rem; }
+  .arrows .button { min-width: 0; padding: 0; }
+  input[type="range"] { width: 100%; min-height: 2.75rem; accent-color: var(--accent); }
+  .big { display: grid; grid-template-columns: 9rem 1fr; gap: 1.25rem; align-items: center; }
+  .big progress { width: 100%; height: .875rem; accent-color: var(--accent); }
+  .store { display: flex; height: 2rem; border-radius: var(--radius-s); overflow: hidden; background: var(--line); }
+  .key { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: .75rem; }
+  .key i { display: inline-block; width: 1rem; height: 1rem; margin-right: .375rem; border-radius: 4px; vertical-align: -.125rem; }
+  @media (max-width: 40rem) { .camera, .crop, .big { grid-template-columns: minmax(0, 1fr); } .big .photo { max-width: 10rem; } .papers li { grid-template-columns: auto 1fr; } .papers li > :last-child { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>ファイルアップロード</h1>
+<p class="muted">架空の町の写真募集と申請手続きを題材にしています。選択したファイルは画面内で使うだけで、送信されません。</p>
+<section class="demo" aria-labelledby="f1"><header class="label"><h2 id="f1">ボタンで選択</h2></header><div class="panel"><strong>申込書</strong><p class="small muted" id="one-hint">PDF、JPEG、PNG（1ファイル、10MBまで）</p><div class="row"><span class="pickfile"><span class="button" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5"/></svg>ファイルを選ぶ</span><input type="file" id="one" accept=".pdf,image/jpeg,image/png" aria-label="申込書のファイルを選ぶ" aria-describedby="one-hint one-status"></span><span id="one-status" role="status">選択されていません</span></div></div></section>
+<section class="demo" aria-labelledby="f2"><header class="label"><h2 id="f2">ドラッグ&ドロップ・写真のプレビュー</h2></header><div class="drop" id="drop"><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><p><strong>ここに写真をドロップ</strong></p><p class="small muted">JPEG、PNG、WebP（1枚5MB、6枚まで）</p><div class="row"><span class="pickfile"><span class="button primary" aria-hidden="true">写真を選ぶ</span><input type="file" id="many" accept="image/jpeg,image/png,image/webp" multiple aria-label="写真を選ぶ"></span><button type="button" class="button" id="demo">サンプル写真で試す</button></div></div><p id="many-status" role="status"></p><ul class="plain thumbs" id="thumbs"></ul></section>
+<section class="demo" aria-labelledby="f3"><header class="label"><h2 id="f3">書類別のアップロード欄</h2></header><div class="panel"><p id="papers-status" role="status" style="font-weight:700"></p><ul class="plain papers" id="papers"><li><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg><p><strong>本人確認書類</strong><br><span class="small">運転免許証など、いずれか1点</span></p><span class="tag tone" style="--h:150">menkyo.jpg アップロード済み</span></li><li><svg class="tone" style="--h:25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M6 9v11h12V9"/></svg><p><strong>住所確認書類</strong><br><span class="small">発行から3か月以内のもの</span></p><button type="button" class="button" data-paper>サンプルを追加</button></li><li><svg class="tone" style="--h:45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l6 8 6-8M12 12v8M7 13h10M7 17h10"/></svg><p><strong>収入証明書（任意）</strong><br><span class="small">お持ちでない方は、窓口でご相談ください</span></p><button type="button" class="button" data-paper data-option>サンプルを追加</button></li></ul></div></section>
+<section class="demo" aria-labelledby="f4"><header class="label"><h2 id="f4">カメラで撮影</h2></header><div class="camera"><div class="finder"><svg viewBox="0 0 400 280" role="img" aria-label="書類を枠に合わせて撮影する例"><rect width="400" height="280" fill="#4a3b30"/><g transform="rotate(-2 200 140)"><rect x="85" y="55" width="230" height="165" rx="10" fill="#fdfaf0"/><rect x="105" y="85" width="62" height="78" rx="4" fill="#c5dbe8"/><circle cx="136" cy="112" r="15" fill="#e8b28e"/><path d="M112 163q0-32 24-32t24 32z" fill="#2f7f79"/><path d="M185 95h105M185 118h85M185 141h95M105 190h180" stroke="#9aa7a8" stroke-width="7" stroke-linecap="round"/></g><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M60 75V35h40M300 35h40v40M340 205v40h-40M100 245H60v-40"/></g></svg></div><div><h3>書類が枠いっぱいに入るように撮影してください</h3><ul><li>反射を避け、明るい場所で撮影する</li><li>四隅が写っていることを確認する</li></ul><div class="row"><span class="pickfile"><span class="button primary" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h5l2-3h4l2 3h5v13H3zM12 17a4 4 0 100-8 4 4 0 000 8z"/></svg>カメラで撮影</span><input type="file" id="shot" accept="image/*" capture="environment" aria-label="カメラで撮影" aria-describedby="shot-status"></span><a href="#f1">保存済みの写真を選ぶ</a></div><p id="shot-status" role="status" class="small">カメラのない端末では、ファイルの選択画面が開きます。</p></div></div></section>
+<section class="demo" aria-labelledby="f5"><header class="label"><h2 id="f5">写真のトリミング</h2></header><div class="panel crop"><div class="window"><img id="face" src="img/person-3.svg" alt="トリミング前の顔写真"></div><div><label for="zoom">大きさ</label><input id="zoom" type="range" min="1" max="2.5" step=".1" value="1.3"><p class="small" style="margin:.5rem 0">位置</p><div class="arrows"><span></span><button type="button" class="button" data-move="0,-8" aria-label="写真を上に移動">↑</button><span></span><button type="button" class="button" data-move="-8,0" aria-label="写真を左に移動">←</button><button type="button" class="button" data-move="reset" aria-label="位置をリセット">⟲</button><button type="button" class="button" data-move="8,0" aria-label="写真を右に移動">→</button><span></span><button type="button" class="button" data-move="0,8" aria-label="写真を下に移動">↓</button><span></span></div><p id="crop-status" role="status" class="small"></p></div></div></section>
+<section class="demo" aria-labelledby="f6"><header class="label"><h2 id="f6">大容量ファイル</h2></header><div class="panel big"><img class="photo" src="img/stage.svg" alt=""><div><strong>natsu-shibai.mp4</strong> <span class="small muted">840MB</span><progress id="send" max="100" value="38" aria-label="動画のアップロードの進捗"></progress><p id="send-status" role="status" class="small"></p><div class="row"><button type="button" class="button" id="pause">再開</button><button type="button" class="button text" id="stop">アップロードを中止</button></div></div></div></section>
+<section class="demo" aria-labelledby="f7"><header class="label"><h2 id="f7">ストレージの空き容量</h2></header><div class="panel"><p><strong>5GB中1.1GBを利用できます</strong></p><div class="store" role="img" aria-label="写真2.4GB、動画1.2GB、書類0.3GB、空き容量1.1GB"><i style="width:48%;background:#2f8f83"></i><i style="width:24%;background:#d98b2b"></i><i style="width:6%;background:#7a5bb0"></i></div><div class="key small"><span><i style="background:#2f8f83"></i>写真 2.4GB</span><span><i style="background:#d98b2b"></i>動画 1.2GB</span><span><i style="background:#7a5bb0"></i>書類 0.3GB</span></div><p style="margin:1rem 0 0"><a href="#f7">サイズの大きいファイルを整理する</a></p></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const size = (bytes) => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1e3))}KB` : `${(bytes / 1e6).toFixed(1)}MB`);
+  by('one').addEventListener('change', () => {
+    const file = by('one').files[0];
+    if (!file) return;
+    const wrong = !/^(application\/pdf|image\/(jpeg|png))$/.test(file.type) ? '対応していない形式です。PDF、JPEG、PNGを選択してください。' : file.size > 10e6 ? '10MBを超えています。サイズを小さくしてから選択してください。' : '';
+    by('one-status').className = wrong ? 'error' : '';
+    by('one-status').textContent = wrong ? `${file.name}は${wrong}` : `${file.name}（${size(file.size)}）を選択しました`;
+    if (wrong) by('one').value = '';
+  });
+
+  let photos = [];
+  function thumbs() {
+    by('thumbs').replaceChildren(...photos.map((photo, index) => {
+      const item = document.createElement('li');
+      item.innerHTML = `<img class="photo" alt="">${index ? '' : '<span class="tag first">表紙</span>'}<span></span><div class="row"><button type="button" class="button" data-act="left">←</button><button type="button" class="button" data-act="right">→</button><button type="button" class="button" data-act="remove">×</button></div>`;
+      item.querySelector('img').src = photo.url;
+      item.querySelector('span:not(.tag)').textContent = photo.name;
+      [['left', '前へ'], ['right', '後ろへ'], ['remove', '削除']].forEach(([act, text]) => item.querySelector(`[data-act="${act}"]`).setAttribute('aria-label', `${photo.name}を${text}`));
+      return item;
+    }));
+  }
+  function add(files) {
+    const errors = [];
+    let count = 0;
+    [...files].forEach((file) => {
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) errors.push(`${file.name}は対応していない形式です`);
+      else if (file.size > 5e6) errors.push(`${file.name}は5MBを超えています`);
+      else if (photos.length >= 6) errors.push(`${file.name}は、上限の6枚を超えるため追加できませんでした`);
+      else { photos.push({ name: file.name, url: URL.createObjectURL(file) }); count += 1; }
+    });
+    by('many-status').textContent = `${count}枚を追加しました。${errors.join('。')}`;
+    thumbs();
+  }
+  by('many').addEventListener('change', () => { add(by('many').files); by('many').value = ''; });
+  ['dragenter', 'dragover'].forEach((name) => by('drop').addEventListener(name, (event) => { event.preventDefault(); by('drop').classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((name) => by('drop').addEventListener(name, (event) => { event.preventDefault(); by('drop').classList.remove('over'); }));
+  by('drop').addEventListener('drop', (event) => add(event.dataTransfer.files));
+  by('demo').addEventListener('click', () => { photos = [['mizuumi.png', 'lake'], ['yuyake.png', 'sunset'], ['fuji.png', 'wisteria']].map(([name, image]) => ({ name, url: `img/${image}.svg` })); by('many-status').textContent = 'サンプル写真を3枚追加しました'; thumbs(); });
+  by('thumbs').addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const index = [...by('thumbs').children].indexOf(button.closest('li'));
+    const act = button.dataset.act;
+    const [photo] = photos.splice(index, 1);
+    let next = index;
+    if (act !== 'remove') { next = Math.min(photos.length, Math.max(0, index + (act === 'left' ? -1 : 1))); photos.splice(next, 0, photo); }
+    else if (photo.url.startsWith('blob:')) URL.revokeObjectURL(photo.url);
+    by('many-status').textContent = act === 'remove' ? `${photo.name}を削除しました` : `${photo.name}を${next + 1}番目に移動しました`;
+    thumbs();
+    const item = by('thumbs').children[Math.min(next, photos.length - 1)];
+    (item?.querySelector(`[data-act="${act}"]`) ?? by('demo')).focus();
+  });
+
+  const papers = () => { const left = by('papers').querySelectorAll('[data-paper]:not([data-option])').length; by('papers-status').textContent = left ? `必要書類が、残り${left}点あります` : '必要書類がすべてそろいました'; };
+  by('papers').addEventListener('click', (event) => { const button = event.target.closest('[data-paper]'); if (!button) return; button.outerHTML = '<span class="tag tone" style="--h:150">sample.pdf アップロード済み</span>'; papers(); });
+  papers();
+  by('shot').addEventListener('change', () => { if (by('shot').files[0]) by('shot-status').textContent = `${by('shot').files[0].name}を選択しました。四隅が写っていることを確認してください。`; });
+
+  let x = 0;
+  let y = 0;
+  const crop = () => { by('face').style.transform = `translate(${x}px, ${y}px) scale(${by('zoom').value})`; };
+  by('zoom').addEventListener('input', crop);
+  document.querySelectorAll('[data-move]').forEach((button) => button.addEventListener('click', () => { if (button.dataset.move === 'reset') { x = 0; y = 0; } else { const [dx, dy] = button.dataset.move.split(',').map(Number); x = Math.max(-48, Math.min(48, x + dx)); y = Math.max(-48, Math.min(48, y + dy)); } crop(); by('crop-status').textContent = x || y ? `中心から横${x}、縦${y}` : '位置をリセットしました'; }));
+  crop();
+
+  let timer;
+  const state = (text) => { by('send-status').textContent = text; };
+  const hold = () => { clearInterval(timer); timer = undefined; by('pause').textContent = '再開'; state(`一時停止中・${by('send').value}%まで完了。24時間以内なら続きから再開できます`); };
+  hold();
+  by('pause').addEventListener('click', () => {
+    if (timer) { hold(); return; }
+    by('pause').textContent = '一時停止';
+    state('アップロード中・残り約3分');
+    timer = setInterval(() => { by('send').value += 4; if (by('send').value >= 100) { clearInterval(timer); timer = undefined; by('pause').hidden = true; by('stop').hidden = true; state('アップロードが完了しました（サンプル）'); } }, 250);
+  });
+  by('stop').addEventListener('click', () => { clearInterval(timer); timer = undefined; by('send').value = 0; by('pause').textContent = '最初からやり直す'; state('中止しました。送信済みのデータは削除されました'); });
+</script>
+</body>
+</html>

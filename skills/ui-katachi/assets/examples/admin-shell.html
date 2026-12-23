@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理画面のレイアウトのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .shell { display: grid; grid-template: "top top" auto "side body" 1fr / 13.5rem 1fr; min-height: 34rem; }
+  .top { grid-area: top; display: flex; align-items: center; gap: .75rem; padding: .5rem .875rem; border-bottom: 1px solid var(--line); background: var(--surface); }
+  .top form { flex: 1; min-width: 0; max-width: 24rem; }
+  .top .right { display: flex; margin-left: auto; gap: .25rem; align-items: center; }
+  .top .button.icon { border-color: transparent; position: relative; }
+  .count { position: absolute; top: .125rem; right: .125rem; min-width: 1.25rem; padding: 0 .25rem; border-radius: var(--radius-l); background: #b3261e; color: #fff; font-size: .75rem; line-height: 1.25rem; }
+  .side { grid-area: side; display: grid; align-content: start; gap: .125rem; padding: .75rem .625rem; background: var(--deep); color: #fff; }
+  .side p { margin: .75rem .75rem .25rem; font-size: .75rem; color: #b9cfca; }
+  .side a, .side .fold { display: flex; align-items: center; gap: .75rem; min-height: 2.75rem; padding: 0 .75rem; border: 0; border-radius: var(--radius-s); background: none; color: #fff; font: inherit; text-decoration: none; cursor: pointer; }
+  .side a:hover, .side .fold:hover { background: #ffffff1a; }
+  .side [aria-current] { background: #fff; color: var(--deep); font-weight: 700; }
+  .side :focus-visible { outline-color: #ffd36b; }
+  .side svg { width: 1.375rem; }
+  .shop { position: relative; }
+  .shop > button { display: grid; grid-template-columns: 2.25rem 1fr 1rem; align-items: center; gap: .625rem; width: 100%; padding: .5rem; border: 1px solid #ffffff55; border-radius: var(--radius); background: #ffffff14; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+  .shop .photo { aspect-ratio: 1; border-radius: var(--radius-s); }
+  .shop svg { width: 1rem; rotate: 180deg; }
+  .shop ul { position: absolute; z-index: 3; inset: calc(100% + .25rem) 0 auto; min-width: 12.5rem; padding: .375rem; border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: 0 12px 32px rgb(0 0 0 / .4); }
+  .shop li button { display: grid; grid-template-columns: 2rem 1fr 1.25rem; align-items: center; gap: .625rem; width: 100%; min-height: 2.75rem; padding: .25rem .5rem; border: 0; border-radius: var(--radius-s); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .shop li button:hover { background: var(--accent-soft); }
+  .shop li svg { rotate: none; visibility: hidden; } .shop [aria-pressed="true"] svg { visibility: visible; }
+  .body { grid-area: body; min-width: 0; padding: 1.25rem; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .75rem; margin-bottom: 1rem; }
+  .head nav { font-size: .875rem; }
+  .kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .75rem; }
+  .kpi .panel { padding: 1rem; }
+  .kpi b { display: block; font-size: 1.625rem; line-height: 1.4; }
+  .kpi svg.spark { display: block; width: 100%; height: 2.25rem; margin-top: .5rem; }
+  .up { color: light-dark(#006c10, #53c556); } .down { color: var(--danger); }
+  .shell.small-side { grid-template-columns: 4rem 1fr; }
+  .small-side .side { justify-items: center; padding-inline: .375rem; }
+  .small-side .side a, .small-side .side .fold { position: relative; justify-content: center; width: 2.75rem; padding: 0; }
+  .small-side .side :is(a, .fold) span { position: absolute; z-index: 4; left: calc(100% + .5rem); padding: .25rem .625rem; border-radius: var(--radius-s); background: #17211f; color: #fff; font-size: .875rem; font-weight: 400; white-space: nowrap; opacity: 0; pointer-events: none; }
+  .small-side .side :is(a, .fold):is(:hover, :focus-visible) span { opacity: 1; }
+  .small-side .side p, .small-side .shop > button > :not(.photo) { display: none; }
+  .small-side .shop > button { grid-template-columns: 2.25rem; padding: .25rem; }
+  .small-side .fold svg { rotate: 90deg; } .fold svg { rotate: -90deg; }
+  .burger { display: none; }
+  .two { display: grid; grid-template-columns: 11rem 12rem 1fr; padding: 0; overflow: hidden; }
+  .two nav { display: grid; align-content: start; gap: .125rem; padding: .75rem .5rem; border-right: 1px solid var(--line); }
+  .two nav button, .two nav a { display: flex; align-items: center; gap: .625rem; min-height: 2.75rem; padding: 0 .75rem; border: 0; border-radius: var(--radius-s); background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+  .two nav [aria-current], .two nav [aria-pressed="true"] { background: var(--accent-soft); font-weight: 700; }
+  .two nav svg { width: 1.25rem; }
+  .two > div { padding: 1.25rem; }
+  @media (max-width: 46rem) { .shell, .shell.small-side { grid-template: "top" auto "body" 1fr / minmax(0, 1fr); } .burger { display: inline-flex; } .side { position: absolute; z-index: 5; inset: 3.75rem auto 0 0; width: 14rem; } .shell:not(.open) .side, .side .fold { display: none; } .top form { display: none; } .two { grid-template-columns: 1fr; } .two nav { grid-template-columns: 1fr 1fr; border-right: 0; border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>管理画面のレイアウト</h1>
+<p class="muted">架空の修理店の管理画面です。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="n1"><header class="label"><h2 id="n1">全体レイアウト</h2><p class="muted">左のメニューは「折りたたむ」でアイコンだけになります。店舗名から、表示する店舗を切り替えられます。</p></header><div class="browser shell" id="shell" style="margin-top:1rem"><div class="top"><button type="button" class="button icon burger" id="burger" aria-label="メニュー" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><strong>なおし帳</strong><form role="search"><input type="search" aria-label="注文、顧客、商品を検索" placeholder="注文、顧客、商品を検索"></form><div class="right"><button type="button" class="button icon" aria-label="お知らせ 3件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V10a6 6 0 0112 0v7l2 2H4zM10 21h4"/></svg><span class="count" aria-hidden="true">3</span></button><button type="button" class="button icon" aria-label="ヘルプ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM9 9.5a3 3 0 115 2c-1 1-2 1.5-2 3M12 17v.5"/></svg></button><button type="button" class="button icon" aria-label="アカウント設定"><img class="avatar" src="img/person-5.svg" alt="" style="--size:2rem"></button></div></div><div class="side" id="side"><div class="shop"><button type="button" id="shop" aria-expanded="false" aria-controls="shops" aria-label="表示中の店舗: 湖口店"><img class="photo" src="img/shop.svg" alt=""><strong id="shop-name">湖口店</strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><ul class="plain" id="shops" hidden><li><button type="button" aria-pressed="true" data-name="湖口店"><img class="photo" src="img/shop.svg" alt="">湖口店<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg></button></li><li><button type="button" aria-pressed="false" data-name="山手店"><img class="photo" src="img/entrance.svg" alt="">山手店<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg></button></li><li><button type="button" aria-pressed="false" data-name="全店舗"><img class="photo" src="img/street.svg" alt="">全店舗<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg></button></li></ul></div><nav aria-label="管理メニュー" style="display:grid;gap:.125rem"><p>日常業務</p><a href="#n1" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M6 9v11h12V9"/></svg><span>ダッシュボード</span></a><a href="#n1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.5M4 12h.5M4 18h.5"/></svg><span>注文</span></a><a href="#n1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span>スケジュール</span></a><p>店舗管理</p><a href="#n1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 3a4 4 0 010 8M18 14a7 7 0 014 7"/></svg><span>顧客</span></a><a href="#n1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6a5 5 0 006 6l-9 9-4-4 9-9zM14 6l4-4M20 12l2-4"/></svg><span>部品</span></a><a href="#n2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 018 0v4"/></svg><span>設定</span></a></nav><button type="button" class="fold" id="fold" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><span>折りたたむ</span></button></div><div class="body"><div class="head"><div><nav aria-label="現在の場所"><a href="#n1">湖口店</a> / ダッシュボード</nav><div class="row" style="gap:.5rem"><h3 style="font-size:1.5rem"><span id="place">湖口店</span>の本日の状況</h3><span class="tag tone" style="--h:150">営業中</span></div></div><div class="row"><button type="button" class="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>書き出す</button><button type="button" class="button primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>注文を登録</button></div></div><div class="kpi" id="kpi"></div><p class="small muted" style="margin:.75rem 0 0">5月14日 13:00時点。先週同曜日の同時刻と比較しています。</p></div></div></section>
+<section class="demo" aria-labelledby="n2"><header class="label"><h2 id="n2">設定の2階層メニュー</h2></header><div class="panel two"><nav aria-label="設定カテゴリ" id="big"><button type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/></svg>店舗</button><button type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 3a4 4 0 010 8M18 14a7 7 0 014 7"/></svg>メンバーと権限</button><button type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l6 8 6-8M12 12v8M7 13h10M7 17h10"/></svg>会計</button></nav><nav aria-label="選択中のカテゴリの設定" id="small"></nav><div><h3 id="set-title">営業時間</h3><p class="small muted" id="set-text" style="margin:.375rem 0 0">予約と電話の受付時間に使用します。</p></div></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const wide = matchMedia('(min-width: 46.01rem)');
+  const kpis = { 湖口店: [['売上', '48,200円', 12, [30, 34, 29, 41, 38, 44, 48]], ['新規注文', '9件', -2, [12, 10, 9, 13, 8, 11, 9]], ['仕上がり待ち', '14件', 3, [9, 10, 12, 11, 13, 12, 14]], ['平均評価', '4.6', 0, [4.5, 4.6, 4.6, 4.5, 4.6, 4.6, 4.6]]], 山手店: [['売上', '31,500円', -6, [36, 33, 35, 30, 34, 33, 31]], ['新規注文', '6件', 1, [5, 4, 6, 5, 7, 5, 6]], ['仕上がり待ち', '8件', -2, [12, 11, 10, 11, 9, 10, 8]], ['平均評価', '4.4', 1, [4.2, 4.3, 4.2, 4.3, 4.3, 4.3, 4.4]]] };
+  kpis['全店舗'] = [['売上', '79,700円', 4, [66, 67, 64, 71, 72, 77, 79]], ['新規注文', '15件', -1, [17, 14, 15, 18, 15, 16, 15]], ['仕上がり待ち', '22件', 1, [21, 21, 22, 22, 22, 22, 22]], ['平均評価', '4.5', 0, [4.4, 4.5, 4.4, 4.4, 4.5, 4.5, 4.5]]];
+  function draw(name) {
+    by('kpi').innerHTML = kpis[name].map(([label, value, change, line], index) => {
+      const low = Math.min(...line);
+      const span = Math.max(...line) - low || 1;
+      const points = line.map((v, i) => [4 + i * 18.6, 30 - (v - low) / span * 24]);
+      const good = index === 2 ? change <= 0 : change >= 0; // 待ちの数だけは、減るほど良い
+      return `<div class="panel"><span class="small">${label}</span><b>${value}</b><span class="small ${change ? (good ? 'up' : 'down') : ''}">${change ? `${change > 0 ? '▲ ＋' : '▼ −'}${Math.abs(change)}${index ? '' : '%'} ${good ? '改善' : '悪化'}` : '変化なし'}</span><svg class="spark" viewBox="0 0 124 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="${points.map((p) => p.join()).join(' ')}" fill="none" stroke="var(--control)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>`;
+    }).join('');
+  }
+  draw('湖口店');
+  by('fold').addEventListener('click', () => { const on = by('shell').classList.toggle('small-side'); by('fold').setAttribute('aria-pressed', String(on)); by('fold').querySelector('span').textContent = on ? '展開する' : '折りたたむ'; });
+  by('burger').addEventListener('click', () => { const on = by('shell').classList.toggle('open'); by('burger').setAttribute('aria-expanded', String(on)); if (on) by('shop').focus(); });
+  const shops = (show) => { by('shops').hidden = !show; by('shop').setAttribute('aria-expanded', String(show)); };
+  by('shop').addEventListener('click', () => shops(by('shops').hidden));
+  by('side').addEventListener('keydown', (event) => { if (event.key !== 'Escape') return; if (!by('shops').hidden) { shops(false); by('shop').focus(); } else if (!wide.matches) { by('burger').click(); by('burger').focus(); } });
+  document.addEventListener('click', (event) => { if (!event.target.closest('.shop')) shops(false); });
+  by('shops').addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    by('shops').querySelectorAll('button').forEach((one) => one.setAttribute('aria-pressed', String(one === button)));
+    const { name } = button.dataset;
+    for (const id of ['shop-name', 'place']) by(id).textContent = name;
+    by('shop').setAttribute('aria-label', `表示中の店舗: ${name}`);
+    by('shop').querySelector('img').src = button.querySelector('img').src;
+    draw(name); shops(false); by('shop').focus();
+    by('status').textContent = `${name}に切り替えました`;
+  });
+  const groups = [[['営業時間', '予約と電話の受付時間に使用します。'], ['住所・地図', 'お客様へのご案内に掲載します。'], ['休業日', '定休日と臨時休業を分けて登録します。']], [['メンバー', '利用できるメンバーを追加・削除します。'], ['権限', '閲覧・編集できる範囲を設定します。']], [['税率', '変更後の新規注文から適用されます。'], ['支払い方法', '店舗で使える支払い方法を選びます。'], ['領収書', '宛名と番号の付け方を設定します。']]];
+  function group(index) { [...by('big').children].forEach((button, i) => button.setAttribute('aria-pressed', String(i === index))); by('small').innerHTML = groups[index].map(([title]) => `<a href="#n2">${title}</a>`).join(''); item(index, 0); }
+  function item(index, at) { [...by('small').children].forEach((link, i) => { if (i === at) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current'); }); [by('set-title').textContent, by('set-text').textContent] = groups[index][at]; }
+  [...by('big').children].forEach((button, index) => button.addEventListener('click', () => group(index)));
+  by('small').addEventListener('click', (event) => { const link = event.target.closest('a'); if (!link) return; event.preventDefault(); item([...by('big').children].findIndex((button) => button.getAttribute('aria-pressed') === 'true'), [...by('small').children].indexOf(link)); });
+  group(0);
+</script>
+</body>
+</html>

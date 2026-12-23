@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja" data-look="public">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ヘルプ・トラブル解決のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1rem; margin-block: .75rem 1.25rem; }
+  .choices label { position: relative; padding: .75rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+  .choices label:has(:checked) { outline: 3px solid var(--accent); background: var(--accent-soft); }
+  .choices label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .choices .photo { margin-bottom: .5rem; }
+  .choices input { vertical-align: -.25rem; margin-right: .375rem; }
+  .symptoms a { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; align-items: center; height: 100%; color: inherit; }
+  .fix { display: grid; grid-template-columns: 14rem 1fr; gap: 1.5rem; align-items: center; }
+  .alert { padding: 1rem 1.25rem; background: var(--danger-soft); }
+  .code { display: flex; gap: .5rem; align-items: end; max-width: 26rem; }
+  .code > div { flex: 1; }
+  .causes li { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; margin-bottom: 1rem; }
+  .causes meter { grid-column: 1 / -1; width: 100%; height: .75rem; }
+  .ways li { display: grid; gap: .5rem; align-content: start; }
+  .ways p { margin: 0; }
+  .load { display: flex; gap: .25rem; }
+  .load i { flex: 1; height: .625rem; border-radius: var(--radius-l); background: var(--line); }
+  .load .on { background: var(--gold); }
+  .ticket { display: grid; grid-template-columns: 9rem 1fr; gap: 1.25rem; align-items: center; }
+  .ticket dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: 0 0 1rem; }
+  .ticket dd { margin: 0; }
+  progress { width: 100%; height: .75rem; accent-color: var(--accent); }
+  @media (max-width: 40rem) { .fix, .ticket { grid-template-columns: 1fr; } .fix .photo, .ticket .photo { max-width: 14rem; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>ヘルプ・トラブル解決</h1>
+<p class="muted">架空の家電メーカーのサポートページです。</p>
+<p class="alert"><strong>焦げたにおいや煙に気づいたら</strong><br>すぐに電源プラグを抜き、使用を中止してお電話ください。下の手順は行わないでください。</p>
+<section class="demo" aria-labelledby="h1"><header class="label"><h2 id="h1">機種と症状の選択</h2></header><form id="pick"><fieldset><legend>お困りの製品</legend><div class="choices"><label><img class="photo" src="img/washer.svg" alt="ドラム式洗濯機"><input type="radio" name="model" value="洗濯機 W-20" checked>洗濯機 W-20</label><label><img class="photo" src="img/vacuum.svg" alt="スティック掃除機"><input type="radio" name="model" value="掃除機 V-8">掃除機 V-8</label></div></fieldset><p class="small"><a href="#h4">型番が分からない場合は、担当者にお問い合わせください</a></p><label for="symptom">症状</label><select id="symptom"></select><button class="button primary" style="margin-top:1rem">解決方法を見る</button></form></section>
+<section class="demo" aria-labelledby="h2"><header class="label"><h2 id="h2">症状別カード</h2></header><ul class="plain grid symptoms"><li class="panel"><a href="#h3"><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s7 7 7 11a7 7 0 01-14 0c0-4 7-11 7-11z"/></svg><span><strong>水が出ない</strong><br><span class="small muted">運転が始まらない、音だけがする</span></span></a></li><li class="panel"><a href="#h3"><svg class="tone" style="--h:25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6M19 6a8 8 0 010 12"/></svg><span><strong>音が大きい</strong><br><span class="small muted">脱水時に揺れる、床に響く</span></span></a></li><li class="panel"><a href="#h3"><svg class="tone" style="--h:340" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9M7 6a8 8 0 1010 0"/></svg><span><strong>電源が入らない</strong><br><span class="small muted">ボタンを押しても画面がつかない</span></span></a></li></ul></section>
+<section class="demo" aria-labelledby="h3"><header class="label"><h2 id="h3">手順ごとの案内</h2></header><div class="panel fix"><img class="photo" src="img/washer.svg" alt=""><div><p class="small muted" id="fix-step"></p><h3 id="fix-title" tabindex="-1"></h3><p id="fix-text"></p><p>解決しましたか</p><div class="row"><button type="button" class="button primary" id="fixed">解決した</button><button type="button" class="button" id="still">解決しない</button></div></div></div></section>
+<section class="demo" aria-labelledby="h5"><header class="label"><h2 id="h5">エラーコード検索</h2></header><form class="code" id="code"><div><label for="number">エラーコード</label><input id="number" placeholder="例: E-12" autocomplete="off" required></div><button class="button primary">検索</button></form><p id="meaning" role="status" style="margin-top:1rem"></p></section>
+<section class="demo" aria-labelledby="h6"><header class="label"><h2 id="h6">自動診断</h2></header><div class="panel"><p id="test-text" role="status">洗濯機に接続し、3つの箇所を診断します。所要時間は約5秒です。</p><progress id="test" max="3" value="0" aria-label="診断の進捗"></progress><div class="row" style="margin-top:1rem"><button type="button" class="button primary" id="run">診断を開始</button><button type="button" class="button" id="cancel" hidden>診断を中止</button></div><ol class="causes" id="causes" hidden><li><strong>給水フィルターの詰まり</strong><span>可能性: 高</span><meter min="0" max="10" value="8" aria-label="フィルターの詰まりの可能性">高い</meter></li><li><strong>蛇口の閉め忘れ</strong><span>可能性: 中</span><meter min="0" max="10" value="4" aria-label="蛇口の閉め忘れの可能性">中</meter></li></ol></div></section>
+<section class="demo" aria-labelledby="h4"><header class="label"><h2 id="h4">お問い合わせ窓口の選択</h2></header><ul class="plain grid ways"><li class="panel"><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><h3>チャット</h3><p>使い方のご質問</p><div class="load" aria-hidden="true"><i class="on"></i><i></i><i></i></div><p class="small">待ち時間 約2分・24時間</p><a class="button primary" href="#main">チャットで相談する</a></li><li class="panel"><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h4l2 5-3 2a12 12 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 014 5a2 2 0 012-2z"/></svg><h3>電話</h3><p>お急ぎの故障</p><div class="load" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></div><p class="small">混雑中・約15分待ち・9〜18時</p><a class="button" href="tel:0000000000">電話で相談する</a></li><li class="panel"><svg class="tone" style="--h:25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/></svg><h3>店頭</h3><p>持ち運べる製品</p><div class="load" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></div><p class="small">予約制・最短で明日10時</p><a class="button" href="#main">来店を予約する</a></li></ul></section>
+<section class="demo" aria-labelledby="h7"><header class="label"><h2 id="h7">修理依頼への引き継ぎ</h2></header><div class="panel ticket"><img class="photo" src="img/washer.svg" alt=""><div><h3>選択した内容で修理を依頼できます</h3><dl><dt>機種</dt><dd id="t-model"></dd><dt>症状</dt><dd id="t-symptom"></dd><dt>費用の目安</dt><dd>保証期間内は無料。期間終了後は8,000円から</dd></dl><a class="button primary" href="#main">この内容で修理を依頼する</a></div></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const symptoms = { '洗濯機 W-20': ['水が出ない', '脱水時に揺れる', '扉が開かない'], '掃除機 V-8': ['吸引力が弱い', '充電できない'] };
+  const pick = by('pick');
+  const model = () => pick.elements.model.value;
+  const ticket = () => { by('t-model').textContent = model(); by('t-symptom').textContent = by('symptom').value; };
+  const list = () => { by('symptom').replaceChildren(...symptoms[model()].map((text) => new Option(text))); ticket(); };
+  pick.addEventListener('change', (event) => { if (event.target.name === 'model') list(); else ticket(); });
+  pick.addEventListener('submit', (event) => { event.preventDefault(); by('fix-title').focus(); });
+  list();
+
+  const steps = [['蛇口を確認する', '蛇口を左に回して全開にします。ほかの蛇口から水が出るかも確認してください。'], ['給水ホースを確認する', '折れ曲がったり、物の下敷きになったりしていないか確認します。'], ['フィルターを洗う', '蛇口を閉めてからホースを外し、中のフィルターを歯ブラシで洗います。']];
+  let step = 0;
+  const show = (focus) => { by('fix-step').textContent = `手順 ${step + 1} / ${steps.length}`; [by('fix-title').textContent, by('fix-text').textContent] = steps[step]; if (focus) by('fix-title').focus(); };
+  const end = (title, text) => { by('fix-step').textContent = '確認完了'; by('fix-title').textContent = title; by('fix-text').innerHTML = text; by('fixed').parentElement.hidden = true; by('fix-text').nextElementSibling.hidden = true; by('fix-title').focus(); };
+  by('still').addEventListener('click', () => { step += 1; if (step < steps.length) show(true); else end('部品が故障している可能性があります', '<a href="#h7">選択した内容で修理を依頼する</a>'); });
+  by('fixed').addEventListener('click', () => end('解決できてよかったです', 'フィルターを月に1度洗うと、詰まりを防げます。'));
+  show(false);
+
+  const codes = { E12: '給水が不足しています。蛇口とフィルターを確認してください。', E31: '扉が閉まっていません。衣類が挟まっていないか確認してください。' };
+  by('code').addEventListener('submit', (event) => { event.preventDefault(); const key = by('number').value.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, ''); by('meaning').textContent = codes[key] ? `${key}: ${codes[key]}` : `「${by('number').value}」に該当する情報が見つかりません。コードをもう一度確認するか、窓口でお伝えください。`; });
+
+  const parts = ['給水', '排水', '扉'];
+  let timer;
+  const stop = (text) => { clearInterval(timer); by('run').hidden = false; by('cancel').hidden = true; by('test-text').textContent = text; };
+  by('run').addEventListener('click', () => {
+    let done = 0;
+    by('test').value = 0;
+    by('causes').hidden = true;
+    by('run').hidden = true;
+    by('cancel').hidden = false;
+    by('cancel').focus();
+    by('test-text').textContent = `${parts[0]}を診断中です（1 / 3）`;
+    timer = setInterval(() => {
+      done += 1;
+      by('test').value = done;
+      if (done < parts.length) by('test-text').textContent = `${parts[done]}を診断中です（${done + 1} / 3）`;
+      else { stop('診断が完了しました。給水に問題がある可能性があります（サンプル）'); by('causes').hidden = false; by('run').textContent = 'もう一度診断する'; by('run').focus(); }
+    }, 1500);
+  });
+  by('cancel').addEventListener('click', () => { stop('診断を中止しました'); by('test').value = 0; by('run').focus(); });
+</script>
+</body>
+</html>

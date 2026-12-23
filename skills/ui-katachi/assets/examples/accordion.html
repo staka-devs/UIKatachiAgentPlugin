@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja" data-look="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アコーディオンのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  details { border-bottom: 1px solid var(--line); }
+  summary { display: flex; align-items: center; gap: .75rem; min-height: 3.5rem; padding: .75rem 0; font-weight: 700; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; flex: none; width: .625rem; height: .625rem; margin: 0 .5rem 0 auto; border: solid var(--accent); border-width: 0 2.5px 2.5px 0; rotate: 45deg; transition: rotate .2s; }
+  details[open] > summary::after { rotate: 225deg; }
+  details > :not(summary) { padding-bottom: 1rem; }
+  .nest details { margin-left: 1.25rem; }
+  .nest .button { margin-bottom: .5rem; }
+  .value { margin-left: auto; color: var(--accent); font-weight: 600; }
+  .value + * { margin: 0; }
+  summary:has(.value)::after { margin-left: 0; }
+  .pick label { display: flex; gap: .75rem; align-items: center; min-height: 2.75rem; font-weight: 400; }
+  .cards { align-items: start; }
+  .cards details { padding: 0 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .cards summary { padding-block: 1.25rem; }
+  .cards summary span { font-weight: 400; }
+  .cards strong { display: block; }
+  .more { position: relative; max-width: 42rem; }
+  .steps { counter-reset: n; }
+  .steps li { counter-increment: n; position: relative; padding-left: 3.75rem; }
+  .steps li::before { content: counter(n); position: absolute; z-index: 1; left: 0; top: .625rem; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .steps li:not(:last-child)::after { content: ""; position: absolute; left: 1.0625rem; top: 2.5rem; bottom: -.75rem; width: 2px; background: var(--control); }
+  .steps .photo { max-width: 14rem; margin-bottom: .75rem; }
+  .aside { border: 0; }
+  .aside summary { width: fit-content; min-height: 2.75rem; padding: 0; color: var(--accent); text-decoration: underline; }
+  .aside div { padding: 1rem 1.25rem; background: var(--accent-soft); }
+  .wide { display: flex; gap: .5rem; height: 24rem; }
+  .wide > div { position: relative; flex: 1; min-width: 4rem; overflow: hidden; border-radius: var(--radius); transition: flex .35s; }
+  .wide > div.open { flex: 6; }
+  .wide .photo { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
+  .wide button { position: absolute; inset: 0; display: flex; align-items: end; justify-content: center; width: 100%; padding: 0 0 1.25rem; border: 0; background: linear-gradient(transparent 40%, rgb(0 0 0 / .85)); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .wide button span { writing-mode: vertical-rl; }
+  .wide button:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+  .wide .open button { display: none; }
+  .wide section { position: absolute; inset: auto 0 0; padding: 1.25rem; background: rgb(0 0 0 / .78); color: #fff; }
+  .wide section a { color: #fff; }
+  .wide section p { margin: .25rem 0; }
+  @media (max-width: 40rem) { .wide { flex-direction: column; height: 34rem; } .wide > div { min-height: 3.5rem; } .wide button { align-items: center; padding: 0; background: rgb(0 0 0 / .62); } .wide button span { writing-mode: horizontal-tb; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>アコーディオン</h1>
+<p class="muted">架空の家具店とキャンプ場を題材にしています。</p>
+<section class="demo" aria-labelledby="a1"><header class="label"><h2 id="a1">1つだけ開く</h2></header>
+<details name="care" open><summary><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8"/></svg>木製デスクのお手入れ</summary><p>乾いた布で、木目に沿って拭いてください。輪じみは、固く絞った布で早めに拭き取ります。</p></details>
+<details name="care"><summary><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s7 7 7 11a7 7 0 01-14 0c0-4 7-11 7-11z"/></svg>布張りソファのお手入れ</summary><p>カバーを外し、30℃以下の水で洗ってください。縮みの原因になるため、乾燥機は使えません。</p></details>
+<details name="care"><summary><svg class="tone" style="--h:25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6a5 5 0 006 6l-9 9-4-4 9-9zM14 6l4-4M20 12l2-4"/></svg>がたつきの調整</summary><p>付属の六角レンチで、4本の脚を均等に少しずつ締めます。</p></details></section>
+<section class="demo" aria-labelledby="a2"><header class="label"><h2 id="a2">一括開閉・2階層</h2></header><div class="nest"><button type="button" class="button" id="all">すべて開く</button><div id="tree"><details><summary>配送</summary><details><summary>大型家具</summary><p>スタッフ2名で伺い、お部屋の中まで搬入します。</p></details><details><summary>小型の雑貨</summary><p>翌日に発送します。宅配ボックスでの受け取りも選べます。</p></details></details><details><summary>返品</summary><details><summary>色がイメージと違った場合</summary><p>未使用品に限り、お届けから14日以内であれば返品できます。</p></details></details></div></div></section>
+<section class="demo" aria-labelledby="a3"><header class="label"><h2 id="a3">選択内容の要約つき</h2></header><div class="panel pick" id="order"><details name="order"><summary><svg class="tone" style="--h:210" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2zM14 10h4l4 4v2h-8M6 19a2 2 0 100-4 2 2 0 000 4zM18 19a2 2 0 100-4 2 2 0 000 4z"/></svg>配送方法 <span class="value">室内まで搬入</span></summary><div><label><input type="radio" name="ship" value="室内まで搬入" checked> 室内まで搬入（1,500円）</label><label><input type="radio" name="ship" value="玄関先でお渡し"> 玄関先でお渡し（無料）</label></div></details><details name="order"><summary><svg class="tone" style="--h:265" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l4 2M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg>時間帯 <span class="value">午前</span></summary><div><label><input type="radio" name="time" value="午前" checked> 午前（9〜12時）</label><label><input type="radio" name="time" value="午後"> 午後（13〜18時）</label></div></details></div></section>
+<section class="demo" aria-labelledby="a4"><header class="label"><h2 id="a4">カード型</h2></header><div class="grid cards"><details><summary><svg class="tone" style="--h:25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M6 9v11h12V9"/></svg><span><strong>テントのレンタル</strong>4人用から</span></summary><div><img class="photo" src="img/tent.svg" alt=""><p style="margin:.75rem 0 0">1泊4,500円。設営のお手伝いは無料です。</p></div></details><details><summary><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8"/></svg><span><strong>食材の手配</strong>近隣の農家の野菜</span></summary><div><img class="photo" src="img/vegetables.svg" alt=""><p style="margin:.75rem 0 0">1人分1,800円。2日前の正午までにご予約ください。</p></div></details><details><summary><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s7 7 7 11a7 7 0 01-14 0c0-4 7-11 7-11z"/></svg><span><strong>温泉のご案内</strong>徒歩8分</span></summary><div><img class="photo" src="img/onsen.svg" alt=""><p style="margin:.75rem 0 0">ご宿泊の方は500円でご利用いただけます（21時まで）。</p></div></details></div></section>
+<section class="demo" aria-labelledby="a5"><header class="label"><h2 id="a5">本文の折りたたみ</h2></header><div class="more"><p>このデスクの素材は、川の上流で育った栗の木です。水に強く腐りにくいため、昔は橋の材料にも使われていました。</p><div id="rest" hidden><p tabindex="-1">伐採後に2年間乾燥させ、反りの落ち着いた板だけを使います。節のある板は、裏側など目立たない部分に回します。</p><p>はじめは明るい色合いですが、5年ほどかけて深い茶色に変わっていきます。</p></div><button type="button" class="button" id="more" aria-expanded="false" aria-controls="rest">続きを読む（残り2段落）</button></div></section>
+<section class="demo" aria-labelledby="a6"><header class="label"><h2 id="a6">番号つきの手順</h2></header><ol class="plain steps"><li><details open><summary>天板と脚を並べる</summary><div><img class="photo" src="img/workshop.svg" alt=""><p>床に毛布を敷き、天板を裏返して置きます。</p></div></details></li><li><details><summary>脚を仮止めする</summary><p>ねじは締め切らず、少し動く程度にとどめます。</p></details></li><li><details><summary>水平を確認して本締めする</summary><p>起こして軽く揺らし、がたつきがなければすべてのねじを締めます。<a href="#a1">がたつきの調整方法を見る</a></p></details></li></ol></section>
+<section class="demo" aria-labelledby="a7"><header class="label"><h2 id="a7">補足の開閉</h2></header><p>配送には、ご注文者のお名前と電話番号を使用します。</p><details class="aside"><summary>ご注文者以外の方が受け取る場合</summary><div>受け取る方の電話番号もご入力ください。配達当日の朝にご連絡します。</div></details></section>
+<section class="demo" aria-labelledby="a8"><header class="label"><h2 id="a8">横に開く（狭い画面では縦）</h2></header><div class="wide" id="wide"><div class="open"><img class="photo" src="img/lake.svg" alt=""><button type="button" aria-expanded="true" aria-controls="w1"><span>湖畔サイト</span></button><section id="w1" aria-label="湖畔サイト"><h3>湖畔サイト</h3><p>湖に昇る朝日を望めます。風の強い日は、林間サイトへ変更できます。</p><a href="#main">空き状況を見る</a></section></div><div><img class="photo" src="img/forest.svg" alt=""><button type="button" aria-expanded="false" aria-controls="w2"><span>林間サイト</span></button><section id="w2" aria-label="林間サイト" hidden><h3>林間サイト</h3><p>夏も木陰が多く、焚き火台を備えています。</p><a href="#main">空き状況を見る</a></section></div><div><img class="photo" src="img/night.svg" alt=""><button type="button" aria-expanded="false" aria-controls="w3"><span>星見の丘サイト</span></button><section id="w3" aria-label="星見の丘サイト" hidden><h3>星見の丘サイト</h3><p>21時に屋外照明を消灯します。足元を照らすライトをお持ちください。</p><a href="#main">空き状況を見る</a></section></div></div></section>
+</main>
+<script>
+  const all = document.getElementById('all');
+  const folds = [...document.querySelectorAll('#tree details')];
+  const label = () => { all.textContent = folds.every((fold) => fold.open) ? 'すべて閉じる' : 'すべて開く'; };
+  all.addEventListener('click', () => { const open = !folds.every((fold) => fold.open); folds.forEach((fold) => { fold.open = open; }); label(); });
+  folds.forEach((fold) => fold.addEventListener('toggle', label));
+
+  document.getElementById('order').addEventListener('change', (event) => { event.target.closest('details').querySelector('.value').textContent = event.target.value; });
+
+  const more = document.getElementById('more');
+  more.addEventListener('click', () => {
+    const rest = document.getElementById('rest');
+    rest.hidden = !rest.hidden;
+    more.setAttribute('aria-expanded', String(!rest.hidden));
+    more.textContent = rest.hidden ? '続きを読む（残り2段落）' : '閉じる';
+  });
+
+  const bands = [...document.querySelectorAll('#wide > div')];
+  bands.forEach((band) => band.querySelector('button').addEventListener('click', () => {
+    bands.forEach((other) => {
+      const on = other === band;
+      other.classList.toggle('open', on);
+      other.querySelector('button').setAttribute('aria-expanded', String(on));
+      other.querySelector('section').hidden = !on;
+    });
+    band.querySelector('a').focus();
+  }));
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>請求・支払いのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .fail { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; border: 2px solid var(--danger); background: var(--danger-soft); }
+  .wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .wrap table { width: 100%; border-collapse: collapse; }
+  .wrap th, .wrap td { padding: .625rem .75rem; border-bottom: 1px solid var(--line); text-align: start; white-space: nowrap; }
+  .wrap .n { text-align: end; font-variant-numeric: tabular-nums; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .paper { max-width: 44rem; padding: clamp(1rem, 4vw, 2.5rem); border: 1px solid #c9cfcd; background: #fff; color: #17211f; box-shadow: 0 12px 32px rgb(0 0 0 / .18); color-scheme: light; --line: #d5dcda; --muted: #53605d; }
+  .paper h3 { margin-bottom: 1rem; text-align: center; font-size: 1.5rem; letter-spacing: .4em; }
+  .paper .top { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.5rem; }
+  .paper .sum { display: inline-block; padding: .25rem .5rem; border-bottom: 3px double #17211f; font-size: 1.375rem; font-weight: 700; }
+  .paper table { width: 100%; margin: 1.25rem 0; border-collapse: collapse; font-size: .9375rem; }
+  .paper th, .paper td { padding: .5rem .375rem; border-bottom: 1px solid #d5dcda; text-align: start; }
+  .paper .n { text-align: end; }
+  .seal { display: inline-grid; place-items: center; width: 3.5rem; height: 3.5rem; border: 3px double #b3261e; border-radius: var(--radius-s); color: #b3261e; font-weight: 800; line-height: 1.1; rotate: -4deg; }
+  .guess { font-size: 2rem; font-weight: 700; }
+  .use li { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; padding-block: .625rem; border-bottom: 1px solid var(--line); }
+  .use progress { grid-column: 1 / -1; width: 100%; height: .5rem; accent-color: var(--accent); }
+  .pays { display: grid; gap: .75rem; }
+  .pays li { display: grid; grid-template-columns: 4rem 1fr auto; gap: .875rem; align-items: center; }
+  .chip { display: grid; place-items: end; height: 2.5rem; padding: .25rem .5rem; border-radius: var(--radius-s); background: var(--a); color: #fff; font: 700 .75rem ui-monospace, monospace; }
+  .fields { display: grid; gap: .875rem; }
+  .fields div > label:not(.row) { display: block; margin-bottom: .25rem; }
+  .moves li { display: grid; grid-template-columns: 2.5rem 1fr auto; gap: .875rem; align-items: center; padding-block: .625rem; border-bottom: 1px solid var(--line); }
+  .moves svg.tone { width: 2.5rem; height: 2.5rem; padding: .5625rem; }
+  .switch { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+  .switch label { display: grid; justify-items: center; gap: .5rem; padding: 1rem; border: 1px solid var(--control); border-radius: var(--radius); text-align: center; cursor: pointer; }
+  .switch label:has(:checked) { border: 2px solid var(--accent); background: var(--accent-soft); }
+  @media (max-width: 40rem) { .fail { grid-template-columns: auto 1fr; } .fail .row { grid-column: 1 / -1; } .paper .top { grid-template-columns: 1fr; } .pays li { grid-template-columns: 4rem 1fr; } .pays li > .button { grid-column: 2; justify-self: start; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>請求・支払い</h1>
+<p class="muted">架空の業務サービスの請求画面です。会社名も登録番号も実在しません。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="b1"><header class="label"><h2 id="b1">決済エラーの通知</h2></header><div class="panel fail" id="fail"><svg class="tone" style="--h:10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18"/></svg><span><strong>5月分の21,780円をお支払いいただけませんでした</strong><br><span class="small">カードの有効期限が切れている可能性があります。5月17日に再度決済を行います。5月24日までにお支払いがない場合、編集機能を停止します（閲覧は引き続き可能です）</span></span><span class="row"><a class="button primary" href="#b5">カード情報を更新</a></span></div></section>
+<section class="demo" aria-labelledby="b2"><header class="label"><h2 id="b2">請求書一覧・まとめて支払い</h2></header><div class="wrap" tabindex="0" role="region" aria-label="請求書"><table id="list"><thead><tr><th scope="col"><span class="visually-hidden">選択</span></th><th scope="col">請求書番号</th><th scope="col">対象期間</th><th scope="col">ステータス</th><th scope="col">支払期限</th><th scope="col" class="n">金額（税込）</th><th scope="col">書類</th></tr></thead><tbody><tr><td><input type="checkbox" data-yen="21780" checked aria-label="K-2605を選択"></td><td>K-2605</td><td>2026年5月</td><td><span class="tag tone" style="--h:10">未払い</span></td><td>5月10日</td><td class="n">21,780円</td><td><a href="#b3">表示</a></td></tr><tr><td><input type="checkbox" data-yen="19800" checked aria-label="K-2604を選択"></td><td>K-2604</td><td>2026年4月</td><td><span class="tag tone" style="--h:10">未払い</span></td><td>4月10日</td><td class="n">19,800円</td><td><a href="#b3">表示</a></td></tr><tr><td></td><td>K-2603</td><td>2026年3月</td><td><span class="tag tone" style="--h:150">支払い済み</span></td><td>3月10日</td><td class="n">19,800円</td><td><a href="#b3">表示</a></td></tr></tbody></table></div><div class="row" style="justify-content:space-between;margin-top:.75rem"><strong id="total" role="status"></strong><button type="button" class="button primary" id="pay">まとめて支払う</button></div></section>
+<section class="demo" aria-labelledby="b3"><header class="label"><h2 id="b3">請求書の詳細・宛名の指定</h2></header><div class="row" style="align-items:end;margin-bottom:1rem"><div style="flex:1;min-width:13rem"><label for="to">宛名</label><input id="to" value="株式会社みどり設計" maxlength="40" style="margin-top:.375rem"></div><button type="button" class="button" id="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>この宛名でPDFを発行</button></div><div class="paper"><h3>請求書</h3><div class="top"><div><strong style="font-size:1.125rem"><span id="to-show">株式会社みどり設計</span> 御中</strong><p style="margin:1rem 0 .25rem">2026年5月分として、下記のとおりご請求申し上げます。</p><span class="sum">合計 21,780円（税込）</span></div><div class="small">番号 K-2605<br>発行日 2026年5月1日<br>支払期限 2026年5月10日<br><br><strong>湖口システム株式会社</strong><br>登録番号 T0000000000000<br>湖口県湖口市1-1 <span class="seal" aria-hidden="true">湖口<br>之印</span></div></div><div style="overflow-x:auto" tabindex="0" role="region" aria-label="請求明細"><table><thead><tr><th scope="col">品目</th><th scope="col" class="n">数量</th><th scope="col" class="n">単価</th><th scope="col" class="n">金額</th></tr></thead><tbody><tr><td>基本利用料</td><td class="n">12人</td><td class="n">1,500</td><td class="n">18,000</td></tr><tr><td>追加ストレージ</td><td class="n">1</td><td class="n">1,800</td><td class="n">1,800</td></tr></tbody><tfoot><tr><td colspan="3" class="n">10%対象（税抜）</td><td class="n">19,800</td></tr><tr><td colspan="3" class="n">消費税 10%</td><td class="n">1,980</td></tr></tfoot></table></div><p class="small" style="margin:0">振込先: 架空銀行 本店 普通 0000000</p></div></section>
+<div class="pair">
+<section class="demo" aria-labelledby="b4"><header class="label"><h2 id="b4">次回の請求見込み</h2></header><div class="panel"><span class="small">6月1日の請求額（見込み）</span><div class="guess">約23,900円</div><p class="small">現在のペースで利用した場合の見込みです。5月31日時点の利用状況で確定します。</p><ul class="plain use"><li><span>利用料 12人</span><strong>19,800円</strong></li><li><span>ストレージ +210GB</span><strong>4,100円</strong><progress max="250" value="210" aria-label="追加ストレージ 250GB中210GBを使用"></progress></li></ul><button type="button" class="button" style="margin-top:1rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V10a6 6 0 0112 0v7l2 2H4zM10 21h4"/></svg>25,000円を超えたら通知する</button></div></section>
+<section class="demo" aria-labelledby="b5"><header class="label"><h2 id="b5">登録済みの支払い方法</h2></header><ul class="plain pays" id="pays"><li class="panel"><span class="chip" style="--a:#1f4d6b" aria-hidden="true">4242</span><span><strong>カード 4242</strong><br><span class="small">既定</span> <span class="tag tone" style="--h:10">有効期限切れ（4月）</span></span><button type="button" class="button">更新</button></li><li class="panel"><span class="chip" style="--a:#7a4a1e" aria-hidden="true">0005</span><span><strong>カード 0005</strong><br><span class="small">有効期限 2028年2月</span></span><button type="button" class="button" id="main-card">既定</button></li></ul><button type="button" class="button text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>追加</button></section>
+<section class="demo" aria-labelledby="b6"><header class="label"><h2 id="b6">カード払いと銀行振込の切り替え</h2></header><form class="panel" id="kind"><fieldset><legend>支払い方法</legend><div class="switch" style="margin-top:.5rem"><label><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18"/></svg><span>カード</span><input type="radio" name="kind" value="card" checked></label><label><svg class="tone" style="--h:30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l6 8 6-8M12 12v8M7 13h10M7 17h10"/></svg><span>銀行振込（請求書払い）</span><input type="radio" name="kind" value="bank"></label></div></fieldset><p id="kind-text" class="small" role="status" style="margin:1rem 0"></p><button class="button primary">この方法に変更</button></form></section>
+<section class="demo" aria-labelledby="b7"><header class="label"><h2 id="b7">請求先の設定</h2></header><form class="panel fields" id="whom" novalidate><div><label for="company">会社名・部署名</label><input id="company" value="株式会社みどり設計 総務部" autocomplete="organization"></div><div><label for="sends">請求書の送付先メールアドレス（複数の場合はカンマ区切り）</label><input id="sends" value="keiri@example.com, soumu@example.com"></div><div><label for="number">適格請求書発行事業者の登録番号（任意）</label><input id="number" placeholder="Tに続けて13桁の数字" aria-describedby="number-error"><p class="error" id="number-error" role="alert"></p></div><button class="button primary" style="justify-self:start">保存する</button></form></section>
+<section class="demo" aria-labelledby="b8"><header class="label"><h2 id="b8">返金・残高の履歴</h2></header><ul class="plain panel moves"><li><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span><strong>返金</strong><br><span class="small">4月22日・3人分の減員による返金</span></span><strong>＋4,950円</strong></li><li><svg class="tone" style="--h:265" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16v4H4zM6 13v8h12v-8M12 9v12M12 9c-6 0-5-6-2-5 2 .5 2 5 2 5zM12 9c6 0 5-6 2-5-2 .5-2 5-2 5z"/></svg><span><strong>お詫びのクレジット付与</strong><br><span class="small">4月10日・障害発生のため</span></span><strong>＋1,000円</strong></li><li><svg class="tone" style="--h:30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span><strong>クレジットの利用</strong><br><span class="small">5月1日・K-2605に充当</span></span><strong>−1,000円</strong></li></ul></section>
+<section class="demo" aria-labelledby="b9"><header class="label"><h2 id="b9">一括ダウンロード</h2></header><form class="panel fields" id="zip"><div class="row"><div style="flex:1"><label for="from">開始月</label><input type="month" id="from" value="2025-04"></div><div style="flex:1"><label for="until">終了月</label><input type="month" id="until" value="2026-03"></div></div><fieldset class="row"><legend style="margin-bottom:.375rem">対象の書類</legend><label class="row"><input type="checkbox" checked>請求書</label><label class="row"><input type="checkbox" checked>領収書</label><label class="row"><input type="checkbox">利用明細</label></fieldset><p class="error" id="zip-error" role="alert" style="margin:0"></p><button class="button primary" style="justify-self:start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v4H3zM5 9v11h14V9M10 13h4"/></svg><span id="zip-text">12か月分をダウンロード</span></button></form></section>
+</div>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const boxes = [...by('list').querySelectorAll('input')];
+  function total() { const picked = boxes.filter((box) => box.checked); by('total').textContent = picked.length ? `${picked.length}件・${picked.reduce((sum, box) => sum + +box.dataset.yen, 0).toLocaleString()}円` : '支払う請求書を選択してください'; by('pay').disabled = !picked.length; }
+  by('list').addEventListener('change', total);
+  by('pay').addEventListener('click', () => say(`${by('total').textContent}の支払い内容を確認します（サンプル）`));
+  total();
+  by('to').addEventListener('input', () => { by('to-show').textContent = by('to').value || '（宛名なし）'; });
+  by('out').addEventListener('click', () => { const ok = by('to').value.trim(); say(ok ? `${ok} 宛てに発行しました。書類には「再発行」と記載されます（サンプル）` : '宛名を入力してください'); if (!ok) by('to').focus(); });
+  by('main-card').addEventListener('click', () => { by('main-card').textContent = '✓ 更新しました'; say('5月17日の決済から、カード 0005を使用します（サンプル）'); });
+  function kind() { by('kind-text').textContent = by('kind').querySelector(':checked').value === 'card' ? '毎月10日に、登録済みのカードで決済します。' : '6月分から銀行振込に変わります。月末に請求書をお送りしますので、翌月末までにお支払いください。振込手数料はお客様のご負担となります。'; }
+  by('kind').addEventListener('change', kind);
+  by('kind').addEventListener('submit', (event) => { event.preventDefault(); say('支払い方法を変更しました（サンプル）'); });
+  kind();
+  by('whom').addEventListener('submit', (event) => { event.preventDefault(); const value = by('number').value.trim(); const ok = !value || /^T\d{13}$/.test(value); by('number-error').textContent = ok ? '' : `Tに続けて13桁の数字を入力してください（現在${value.replace(/\D/g, '').length}桁）`; by('number').setAttribute('aria-invalid', String(!ok)); if (ok) say('請求先を保存しました（サンプル）'); else by('number').focus(); });
+  function months() { const [a, b] = ['from', 'until'].map((id) => { const [year, month] = by(id).value.split('-').map(Number); return year * 12 + month; }); return b - a + 1; }
+  by('zip').addEventListener('change', () => { const count = months(); by('zip-error').textContent = count > 0 ? '' : '終了月には、開始月以降の月を選んでください'; if (count > 0) by('zip-text').textContent = `${count}か月分をダウンロード`; });
+  by('zip').addEventListener('submit', (event) => { event.preventDefault(); if (months() > 0) { by('zip-text').textContent = '準備中です'; say('準備ができ次第、メールでお知らせします（サンプル）'); } });
+</script>
+</body>
+</html>

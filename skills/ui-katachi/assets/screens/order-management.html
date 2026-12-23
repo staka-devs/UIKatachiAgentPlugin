@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>受注管理 | 湖口商会 販売管理</title>
+<link rel="stylesheet" href="../examples/base.css">
+<link rel="stylesheet" href="screen.css">
+<style>
+  .search { padding: 1rem 1.25rem; }
+  .fields { display: grid; grid-template-columns: minmax(12rem, 1.4fr) auto minmax(18rem, 2fr); gap: .75rem 1.5rem; align-items: end; }
+  .dates { display: flex; align-items: center; gap: .5rem; } .dates input { width: 10rem !important; }
+  .search details { margin-top: .75rem; } .search summary { width: fit-content; padding: .25rem 0; cursor: pointer; font-weight: 600; }
+  .more { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: end; padding-top: .5rem; }
+  .search > .row { margin-top: 1rem; }
+  .applied { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 1rem 0 .5rem; min-height: 2.25rem; }
+  .applied .button { min-height: 1.75rem; padding: 0 .625rem; font-size: .8125rem; font-weight: 400; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding: .5rem .75rem; border: 1px solid var(--line); border-bottom: 0; background: var(--surface); }
+  .bar select { width: auto; } .bar label.row { gap: .5rem; }
+  .bar.on { background: var(--accent-soft); }
+  .wrap { max-height: max(24rem, 100dvh - 8rem); overflow: auto; border: 1px solid var(--line); background: var(--surface); }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  th, td { padding: var(--y, .5rem) .75rem; border-bottom: 1px solid var(--line); text-align: start; white-space: nowrap; }
+  th.n { text-align: end; }
+  .dense { --y: .0625rem; }
+  .list thead th { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom-color: var(--control); }
+  .list .c { position: sticky; left: 0; z-index: 1; width: 2.75rem; background: var(--surface); } .list .c input { display: block; }
+  .list .k { position: sticky; left: 2.75rem; z-index: 1; background: var(--surface); font-weight: 600; }
+  .list thead .c, .list thead .k { z-index: 3; background: var(--bg); }
+  .list tbody tr:hover > * { background: light-dark(#f4f6f8, #242a31); }
+  .list tbody tr:has(:checked) > * { background: var(--accent-soft); }
+  .list td a { display: inline-block; min-height: 1.5rem; }
+  .sort { display: inline-flex; align-items: center; gap: .25rem; min-height: 1.75rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+  .sort i { width: 1em; font-style: normal; }
+  .late { color: var(--danger); font-weight: 700; }
+  .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .75rem; }
+  .pager [aria-current] { background: var(--accent); color: var(--on-accent); }
+  .zero { padding: 2.5rem 1.25rem; text-align: center; } .zero p { margin-inline: auto; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 1.25rem; padding: 0; list-style: none; }
+  .steps li { padding-top: .5rem; border-top: 4px solid var(--line); color: var(--muted); }
+  .steps .done { border-color: var(--accent); color: var(--text); } .steps [aria-current] { font-weight: 700; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1.25rem; align-items: start; }
+  .two > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; min-width: 0; }
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1.5rem; margin: .75rem 0 0; }
+  .facts > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-items: center; min-height: 2.25rem; }
+  .facts .wide { grid-column: 1 / -1; } .facts dt { color: var(--muted); } .facts dd { margin: 0; }
+  .changed { background: light-dark(#fff3c4, #453a12) !important; }
+  .lines { overflow-x: auto; margin-top: .75rem; } .lines .photo { width: 2.75rem; }
+  .lines input { width: 5rem !important; margin-left: auto; text-align: end; }
+  .lines tfoot td, .lines tfoot th { border: 0; } .lines tfoot tr:last-child { font-size: 1.125rem; font-weight: 700; }
+  .log li { padding: .625rem 0; border-bottom: 1px solid var(--line); } .log del { color: var(--muted); } .log ins { font-weight: 700; text-decoration: none; }
+  .save { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-top: 1.25rem; padding: .75rem 1.25rem; border: 1px solid var(--control); background: var(--surface); }
+  .clash { margin-bottom: 1.25rem; border-color: var(--danger); }
+  .clash fieldset { margin-top: .75rem; } .clash .pills label { font-weight: 400; }
+  @media (max-width: 60rem) { .fields, .two { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 40rem) { .facts { grid-template-columns: minmax(0, 1fr); } .dates { flex-wrap: wrap; } .list .k { padding-inline: .5rem; } .steps { font-size: .8125rem; } }
+</style>
+</head>
+<body>
+<header class="top"><strong>湖口商会 販売管理</strong>
+  <nav aria-label="メインメニュー"><a href="#" aria-current="page">受注</a><a href="slip-entry.html">売上伝票</a><a href="partner-master.html">取引先</a></nav>
+  <span class="row" style="gap:.5rem"><img class="avatar" src="../examples/img/person-1.svg" alt="">里見（営業部）</span></header>
+<main id="main">
+  <section id="list-view" aria-labelledby="list-title">
+    <div class="head"><h1 id="list-title" tabindex="-1">受注</h1><button type="button" class="button" id="csv">CSVをダウンロード</button></div>
+    <form class="panel search" id="search" role="search" aria-label="受注の検索">
+      <div class="fields">
+        <div><label for="q">受注番号・取引先</label><input id="q" name="q" type="search" autocomplete="off"></div>
+        <fieldset><legend>受注日</legend><div class="dates"><input type="date" name="from" aria-label="受注日の開始"><span>〜</span><input type="date" name="to" aria-label="受注日の終了"></div></fieldset>
+        <fieldset><legend>ステータス</legend><div class="pills" id="states"></div></fieldset>
+      </div>
+      <details id="more"><summary>詳細条件</summary><div class="more">
+        <div><label for="staff">担当者</label><select id="staff" name="staff"><option value="">すべて</option></select></div>
+        <label class="row"><input type="checkbox" name="late" value="1">納期を過ぎた受注のみ</label></div></details>
+      <div class="row"><button class="button primary">検索する</button><button type="button" class="button text" id="clear">条件をクリア</button></div>
+    </form>
+    <div class="applied"><strong id="count" role="status"></strong><span id="chips" class="row" style="gap:.375rem"></span></div>
+    <div id="results">
+      <div class="bar" id="bar">
+        <div class="row" id="bulk" hidden><strong id="picked"></strong><button type="button" class="button text" id="all"></button><button type="button" class="button primary" id="ship">出荷を指示する</button><button type="button" class="button" id="none">選択を解除</button></div>
+        <div class="row" id="view"><fieldset class="row"><legend class="visually-hidden">行の高さ</legend><label class="row"><input type="radio" name="dense" value="" checked>標準</label><label class="row"><input type="radio" name="dense" value="1">詰めて表示</label></fieldset>
+        <label class="row">表示件数<select id="size"><option>20</option><option>50</option><option>100</option></select></label></div>
+      </div>
+      <div class="wrap" id="wrap" tabindex="0" role="region" aria-label="検索結果の表"><table class="list" id="table"><caption class="visually-hidden">受注の検索結果</caption><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table></div>
+      <nav class="pager" aria-label="ページ送り"><span id="range"></span><span class="row" style="gap:.375rem" id="pages"></span></nav>
+    </div>
+    <div class="panel zero" id="zero" hidden><p><strong>条件に合う受注はありません</strong><br><span id="zero-text"></span></p><button type="button" class="button" id="zero-clear">条件をクリア</button></div>
+  </section>
+  <section id="detail-view" aria-labelledby="detail-title" hidden></section>
+  <p class="note">サンプル用の架空のデータです。今日の日付は2026年5月14日としています。操作の結果は、ページを再読み込みすると元に戻ります。</p>
+</main>
+<p id="say" class="visually-hidden" role="status"></p>
+<dialog id="leave" aria-labelledby="leave-title"><h2 id="leave-title">保存していない変更があります</h2><p id="leave-text"></p><div class="row"><button type="button" class="button primary" id="stay">編集を続ける</button><button type="button" class="button" id="discard">変更を破棄して移動</button></div></dialog>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('say').textContent = ''; requestAnimationFrame(() => { by('say').textContent = text; }); };
+  const safe = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const yen = (value) => `${value.toLocaleString()}円`;
+  const day = (iso) => new Date(`${iso}T00:00`).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric', weekday: 'short' });
+  const TODAY = '2026-05-14';
+  const states = [['受付', 205], ['引当済み', 40], ['出荷済み', 145], ['取消', 0]];
+  const flow = ['受付', '引当済み', '出荷済み', '請求済み'];
+  const staff = ['里見', '森', '小島', '日野'];
+  const partners = [['000120', '株式会社みなと食堂', 'shop'], ['000121', '並木町カフェ', 'lounge'], ['000122', '有限会社山手旅館', 'washitsu'], ['000123', '川辺ガーデン株式会社', 'garden'], ['000124', '北町文具店', 'paper-shelf'], ['000125', '合同会社ひだまり', 'nursery']];
+  const goods = [['A-0012', '赤土の湯のみ', 'mug', 1800, 10], ['A-0031', '藍色の大皿', 'plate', 4200, 10], ['A-0045', '急須', 'teapot', 5400, 10], ['B-0008', '湯沸かし', 'kettle', 7800, 10], ['C-0102', '葉柄の布バッグ', 'tote', 2600, 10], ['F-0003', '野菜の詰め合わせ', 'vegetables', 2400, 8]];
+  const shift = (days) => { const d = new Date('2026-05-14T12:00'); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); };
+  const total = (order) => { const base = { 8: 0, 10: 0 }; order.lines.forEach(([i, count]) => { base[goods[i][4]] += goods[i][3] * count; }); const tax = { 8: Math.floor(base[8] * 8 / 100), 10: Math.floor(base[10] / 10) }; return { base, tax, all: base[8] + base[10] + tax[8] + tax[10] }; };
+  const orders = Array.from({ length: 128 }, (_, i) => {
+    const date = shift(-Math.floor(i / 5)); const state = i < 14 ? '受付' : i % 17 === 0 ? '取消' : i < 40 ? (i % 3 ? '引当済み' : '受付') : '出荷済み';
+    return { id: `${date.slice(2).replaceAll('-', '')}-${String(9 - i % 5).padStart(3, '0')}`, date, due: shift(-Math.floor(i / 5) + 4 + i % 4), partner: [0, 3, 1, 5, 2, 4, 0, 2, 3, 1, 4][i % 11], staff: staff[[0, 1, 2, 0, 3, 1, 2][i % 7]], state, version: 1, memo: i % 4 ? '' : '午前中の配達を希望',
+      lines: [[i % 6, 2 + i % 9], [(i + 2) % 6, 1 + i % 4], ...(i % 3 ? [] : [[(i + 5) % 6, 6]])], log: [[`${day(date)} 10:0${i % 10}`, staff[i % 4], '受注を登録']] };
+  });
+  const isLate = (order) => order.due < TODAY && ['受付', '引当済み'].includes(order.state);
+
+  // 検索条件、並び順、ページ、開いている受注はURLに置く。戻る操作、再読み込み、共有で同じ画面になる
+  const params = () => new URLSearchParams(location.hash.slice(1));
+  const go = (change, base = params()) => { for (const [key, value] of Object.entries(change)) { base.delete(key); [value].flat().forEach((one) => { if (one) base.append(key, one); }); } location.hash = base.toString(); };
+  const columns = [['id', '受注番号'], ['date', '受注日'], ['partner', '取引先'], ['state', 'ステータス'], ['due', '納期'], ['amount', '金額', 'n'], ['staff', '担当者']];
+  const value = (order, key) => key === 'amount' ? total(order).all : key === 'partner' ? partners[order.partner][0] : key === 'state' ? flow.concat('取消').indexOf(order.state) : order[key];
+  function find(p = params()) {
+    const words = (p.get('q') ?? '').normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean); const on = p.getAll('state');
+    const [, minus, key] = (p.get('sort') ?? '-date').match(/(-?)(.+)/);
+    return orders.filter((o) => words.every((word) => `${o.id} ${partners[o.partner][1]} ${partners[o.partner][0]}`.toLowerCase().includes(word)) && (!on.length || on.includes(o.state)) && (!p.get('from') || o.date >= p.get('from')) && (!p.get('to') || o.date <= p.get('to')) && (!p.get('staff') || o.staff === p.get('staff')) && (!p.get('late') || isLate(o)))
+      .sort((a, b) => { const x = value(a, key), y = value(b, key); return (x < y ? -1 : x > y ? 1 : 0) * (minus ? -1 : 1) || (a.id < b.id ? 1 : -1); });
+  }
+  const badge = (state) => { const hue = states.find(([name]) => name === state)?.[1]; return `<span class="state ${state === '取消' ? '' : 'tone'}" style="--h:${hue};${state === '取消' ? 'text-decoration:line-through;border:1px solid var(--control)' : ''}">${state}</span>`; };
+
+  by('states').innerHTML = states.map(([name]) => `<label><input type="checkbox" name="state" value="${name}">${name}</label>`).join('');
+  by('staff').insertAdjacentHTML('beforeend', staff.map((name) => `<option>${name}</option>`).join(''));
+  const picked = new Set(); let back = null;
+
+  function list() {
+    const p = params(); const form = by('search'); form.reset();
+    for (const name of ['q', 'from', 'to', 'staff']) form.elements[name].value = p.get(name) ?? '';
+    form.elements.late.checked = !!p.get('late'); by('states').querySelectorAll('input').forEach((box) => { box.checked = p.getAll('state').includes(box.value); });
+    if (p.get('staff') || p.get('late')) by('more').open = true;
+    const hits = find(p); const size = +(p.get('size') ?? 20); const last = Math.max(1, Math.ceil(hits.length / size)); const page = Math.min(last, +(p.get('page') ?? 1)); const start = (page - 1) * size; const shown = hits.slice(start, start + size);
+    const chips = [['q', p.get('q'), `「${p.get('q')}」を含む`], ['from', p.get('from') || p.get('to'), `受注日 ${[p.get('from'), p.get('to')].map((d) => d ? d.replaceAll('-', '/') : '').join('〜')}`], ['state', p.getAll('state').length, `ステータス ${p.getAll('state').join('・')}`], ['staff', p.get('staff'), `担当者 ${p.get('staff')}`], ['late', p.get('late'), '納期超過']].filter(([, on]) => on);
+    by('count').textContent = `${hits.length}件`;
+    by('chips').innerHTML = chips.map(([key, , text]) => `<button type="button" class="button" data-drop="${key}" aria-label="${safe(text)}の条件を解除">${safe(text)} <span aria-hidden="true">×</span></button>`).join('');
+    by('zero').hidden = !!hits.length; by('results').hidden = !hits.length;
+    if (!hits.length) { const best = chips.map(([key, , text]) => { const less = new URLSearchParams(p); less.delete(key); if (key === 'from') less.delete('to'); return [find(less).length, text]; }).sort((a, b) => b[0] - a[0])[0]; by('zero-text').textContent = best?.[0] ? `「${best[1].replace(/[「」]/g, '')}」の条件を外すと、${best[0]}件見つかります。` : '条件を減らして、もう一度検索してください。'; }
+    const [, minus, key] = (p.get('sort') ?? '-date').match(/(-?)(.+)/);
+    by('heads').innerHTML = `<th scope="col" class="c"><input type="checkbox" id="page-all" aria-label="このページの${shown.length}件をすべて選択"></th>${columns.map(([id, name, n]) => `<th scope="col" class="${id === 'id' ? 'k' : n ?? ''}" ${id === key ? `aria-sort="${minus ? 'descending' : 'ascending'}"` : ''}><button type="button" class="sort" data-sort="${id}">${name}<i aria-hidden="true">${id === key ? (minus ? '↓' : '↑') : '↕'}</i></button></th>`).join('')}`;
+    by('rows').innerHTML = shown.map((o) => `<tr><td class="c"><input type="checkbox" value="${o.id}" aria-label="${o.id}を選択" ${picked.has(o.id) ? 'checked' : ''}></td><th scope="row" class="k"><a href="#${link(o.id)}" data-id="${o.id}">${o.id}</a></th><td>${day(o.date)}</td><td>${partners[o.partner][1]}</td><td>${badge(o.state)}</td><td>${isLate(o) ? `<span class="late">${day(o.due)} 超過</span>` : day(o.due)}</td><td class="n">${yen(total(o).all)}</td><td>${o.staff}</td></tr>`).join('');
+    by('range').textContent = `${hits.length}件中 ${start + 1}〜${start + shown.length}件`; by('size').value = size; by('table').classList.toggle('dense', !!p.get('dense')); document.querySelectorAll('[name="dense"]').forEach((r) => { r.checked = r.value === (p.get('dense') ?? ''); });
+    const near = [...new Set([1, page - 1, page, page + 1, last])].filter((n) => n >= 1 && n <= last);
+    by('pages').innerHTML = `<button type="button" class="button" data-page="${page - 1}" ${page === 1 ? 'disabled' : ''}>前へ</button>${near.map((n, i) => `${i && n - near[i - 1] > 1 ? '<span>…</span>' : ''}<button type="button" class="button" data-page="${n}" aria-label="${n}ページ目" ${n === page ? 'aria-current="page"' : ''}>${n}</button>`).join('')}<button type="button" class="button" data-page="${page + 1}" ${page === last ? 'disabled' : ''}>次へ</button>`;
+    choose();
+  }
+  const link = (id) => { const p = params(); p.set('id', id); return p.toString(); };
+  function choose() {
+    const boxes = [...by('rows').querySelectorAll('input')]; const on = boxes.filter((box) => box.checked).length; const hits = find();
+    const all = by('page-all'); if (all) { all.checked = on > 0 && on === boxes.length; all.indeterminate = on > 0 && on < boxes.length; }
+    by('bulk').hidden = !picked.size; by('view').hidden = !!picked.size; by('bar').classList.toggle('on', !!picked.size);
+    by('picked').textContent = picked.size === hits.length && hits.length > boxes.length ? `検索結果の${hits.length}件すべてを選択中` : `${picked.size}件を選択中`;
+    by('all').hidden = picked.size === hits.length || on !== boxes.length; by('all').textContent = `検索結果の${hits.length}件すべてを選択`;
+  }
+
+  by('search').addEventListener('submit', (event) => { event.preventDefault(); const data = new FormData(event.target); let [from, to] = [data.get('from'), data.get('to')]; if (from && to && from > to) [from, to] = [to, from]; picked.clear(); const next = { q: data.get('q').trim(), from, to, state: data.getAll('state'), staff: data.get('staff'), late: data.get('late'), page: '' }; go(next); requestAnimationFrame(() => say(`${find().length}件見つかりました`)); });
+  const clear = () => { picked.clear(); go({ q: '', from: '', to: '', state: [], staff: '', late: '', page: '' }); by('q').focus(); };
+  by('clear').addEventListener('click', clear); by('zero-clear').addEventListener('click', clear);
+  by('chips').addEventListener('click', (event) => { const key = event.target.closest('button')?.dataset.drop; if (key) { picked.clear(); go({ [key]: '', ...(key === 'from' && { to: '' }), page: '' }); by('q').focus(); } });
+  by('heads').addEventListener('click', (event) => { const key = event.target.closest('[data-sort]')?.dataset.sort; if (key) { const now = params().get('sort') ?? '-date'; keep = `[data-sort="${key}"]`; go({ sort: now === key ? `-${key}` : key, page: '' }); } });
+  by('pages').addEventListener('click', (event) => { const page = event.target.closest('[data-page]')?.dataset.page; if (page) { picked.clear(); keep = '#pages [aria-current]'; toTop = true; go({ page: page === '1' ? '' : page }); } });
+  by('size').addEventListener('change', (event) => { picked.clear(); keep = '#size'; go({ size: event.target.value === '20' ? '' : event.target.value, page: '' }); });
+  by('view').addEventListener('change', (event) => { if (event.target.name === 'dense') { keep = `[name="dense"][value="${event.target.value}"]`; go({ dense: event.target.value }); } });
+  by('table').addEventListener('change', (event) => { const boxes = event.target.id === 'page-all' ? [...by('rows').querySelectorAll('input')] : [event.target]; boxes.forEach((box) => { box.checked = event.target.checked; picked[box.checked ? 'add' : 'delete'](box.value); }); choose(); });
+  by('all').addEventListener('click', () => { find().forEach((o) => picked.add(o.id)); choose(); by('ship').focus(); });
+  by('none').addEventListener('click', () => { picked.clear(); list(); by('page-all').focus(); });
+  by('ship').addEventListener('click', () => { const some = orders.filter((o) => picked.has(o.id)); const ready = some.filter((o) => o.state === '引当済み'); ready.forEach((o) => { o.state = '出荷済み'; o.version++; o.log.unshift(['今日 14:35', '里見', '出荷を指示']); }); picked.clear(); list(); const rest = some.length - ready.length; toast(`${ready.length}件の出荷を指示しました${rest ? `。引当が済んでいない、または出荷・取消済みの${rest}件は対象外です` : ''}`); by('page-all').focus(); });
+  by('csv').addEventListener('click', () => { const hits = find(); const cell = (v) => `"${/^[=+\-@]/.test(v) ? `'${v}` : v}"`; const text = [['受注番号', '受注日', '取引先コード', '取引先', 'ステータス', '納期', '金額', '担当者'], ...hits.map((o) => [o.id, o.date, partners[o.partner][0], partners[o.partner][1], o.state, o.due, total(o).all, o.staff])].map((row) => row.map(cell).join(',')).join('\r\n'); const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob(['\ufeff', text], { type: 'text/csv' })), download: '受注_20260514.csv' }); a.click(); URL.revokeObjectURL(a.href); toast(`検索結果の${hits.length}件をCSVでダウンロードしました`); });
+  function toast(text) { document.querySelector('.toast')?.remove(); const box = Object.assign(document.createElement('p'), { className: 'toast panel', textContent: text }); by('main').querySelector('section:not([hidden]) .head').after(box); say(text); }
+
+  // 詳細。普段は閲覧用に表示し、「編集する」を押したときだけ入力欄に変える
+  let draft = null, opened = null, clash = null;
+  const dirty = () => draft ? Object.keys(draft).filter((key) => JSON.stringify(draft[key]) !== JSON.stringify(opened[key])) : [];
+  const names = { due: '納期', staff: '担当者', memo: '備考', lines: '数量' };
+  const show = (key, v) => key === 'due' ? day(v) : key === 'lines' ? v.map(([i, c]) => `${goods[i][1]} ${c}点`).join('、') : v || '（なし）';
+  const title = (text) => `<h1 id="detail-title" tabindex="-1">${text}</h1>`;
+  function detail(focus) {
+    const id = params().get('id'); const o = orders.find((one) => one.id === id); const box = by('detail-view');
+    const listUrl = (() => { const p = params(); p.delete('id'); return p.toString(); })();
+    if (!o) { box.innerHTML = `<div class="panel zero">${title('受注が見つかりません')}<p>受注番号「${safe(id)}」は削除されたか、番号が間違っている可能性があります。</p><a class="button" href="#${listUrl}">受注一覧に戻る</a></div>`; by('detail-title').focus(); return; }
+    const hits = find(); const at = hits.indexOf(o); const now = draft ?? o; const sum = total(now); const mod = dirty(); const edit = !!draft; const mark = (key) => mod.includes(key) ? 'changed' : '';
+    const step = flow.indexOf(o.state); const partner = partners[o.partner];
+    box.innerHTML = `<p style="margin:0 0 .5rem"><a href="#${listUrl}" id="to-list">受注一覧に戻る</a></p>
+    <div class="head"><div class="row">${title(`受注 ${o.id}`)}${badge(o.state)}</div><div class="row">${edit ? '' : `${at >= 0 ? `<span class="small muted">検索結果 ${at + 1} / ${hits.length}件</span><button type="button" class="button" data-go="${hits[at - 1]?.id ?? ''}" ${at ? '' : 'disabled'}>前の受注</button><button type="button" class="button" data-go="${hits[at + 1]?.id ?? ''}" ${at < hits.length - 1 ? '' : 'disabled'}>次の受注</button>` : ''}<button type="button" class="button primary" id="edit" ${['受付', '引当済み'].includes(o.state) ? '' : 'disabled aria-describedby="why"'}>編集する</button>`}</div></div>
+    ${['受付', '引当済み'].includes(o.state) ? '' : `<p id="why" class="small muted">${o.state === '取消' ? '取り消した受注は編集できません。' : '出荷済みの受注は編集できません。変更が必要な場合は、売上伝票で訂正してください。'}</p>`}
+    ${clash ? `<div class="panel clash" role="alert"><strong>編集中に、森さんがこの受注を更新しました（14:32）</strong><p style="margin:.25rem 0 0">重なった項目だけ、残す内容を選んでください。ほかの項目は自動でまとめます。</p>${clash.map(([key, theirs]) => `<fieldset><legend>${names[key]}</legend><div class="pills"><label><input type="radio" name="clash-${key}" value="mine" checked>自分の変更: ${show(key, draft[key])}</label><label><input type="radio" name="clash-${key}" value="theirs">森さんの変更: ${show(key, theirs)}</label></div></fieldset>`).join('')}<button type="button" class="button primary" id="merge" style="margin-top:.75rem">選んだ内容で保存する</button></div>` : ''}
+    ${o.state === '取消' ? '' : `<ol class="steps" aria-label="処理の進み具合">${flow.map((name, i) => `<li class="${i <= step ? 'done' : ''}" ${i === step ? 'aria-current="step"' : ''}>${name}</li>`).join('')}</ol>`}
+    <div class="two"><div>
+      <section class="panel" aria-labelledby="base"><h2 id="base">受注内容</h2><dl class="facts">
+        <div><dt>取引先</dt><dd>${partner[1]}</dd></div><div><dt>取引先コード</dt><dd>${partner[0]}</dd></div>
+        <div><dt>受注日</dt><dd>${day(o.date)}</dd></div>
+        <div><dt>${edit ? '<label for="due">納期</label>' : '納期'}</dt><dd>${edit ? `<input id="due" type="date" value="${now.due}" min="${o.date}" class="${mark('due')}">` : isLate(o) ? `<span class="late">${day(o.due)} 超過</span>` : day(o.due)}</dd></div>
+        <div><dt>${edit ? '<label for="who">担当者</label>' : '担当者'}</dt><dd>${edit ? `<select id="who" class="${mark('staff')}">${staff.map((name) => `<option ${name === now.staff ? 'selected' : ''}>${name}</option>`).join('')}</select>` : o.staff}</dd></div>
+        <div class="wide"><dt>${edit ? '<label for="memo">備考</label>' : '備考'}</dt><dd>${edit ? `<input id="memo" value="${safe(now.memo)}" class="${mark('memo')}">` : safe(o.memo) || '<span class="muted">なし</span>'}</dd></div></dl></section>
+      <section class="panel" aria-labelledby="items"><h2 id="items">明細</h2><div class="lines" tabindex="0" role="region" aria-label="明細の表"><table><thead><tr><th scope="col" colspan="2">商品</th><th scope="col" class="n">単価</th><th scope="col" class="n">数量</th><th scope="col" class="n">税率</th><th scope="col" class="n">金額（税抜）</th></tr></thead><tbody>${now.lines.map(([i, count], n) => `<tr><td style="width:3.5rem"><img class="photo" src="../examples/img/${goods[i][2]}.svg" alt=""></td><th scope="row" style="font-weight:400">${goods[i][1]}<br><span class="small muted">${goods[i][0]}</span></th><td class="n">${yen(goods[i][3])}</td><td class="n">${edit ? `<input type="text" inputmode="numeric" data-line="${n}" value="${count}" aria-label="${goods[i][1]}の数量" class="${opened.lines[n][1] !== count ? 'changed' : ''}">` : count}</td><td class="n">${goods[i][4]}%${goods[i][4] === 8 ? ' ※' : ''}</td><td class="n" data-sum="${n}">${yen(goods[i][3] * count)}</td></tr>`).join('')}</tbody><tfoot id="foot">${foot(sum)}</tfoot></table></div>${sum.base[8] ? '<p class="hint">※は軽減税率の対象です</p>' : ''}</section>
+    </div><div>
+      <section class="panel" aria-labelledby="who-title"><img class="photo" src="../examples/img/${partner[2]}.svg" alt="" style="aspect-ratio:16/9;margin-bottom:.75rem"><h2 id="who-title">${partner[1]}</h2><p class="small" style="margin:0">架空県湖口市並木町2-8<br><a href="tel:0000000000">000-000-0000</a><br>20日締め・翌月末払い</p></section>
+      <section class="panel" aria-labelledby="log"><h2 id="log">変更履歴</h2><ul class="plain log">${o.log.map(([when, who, what]) => `<li><span class="small muted">${when} ${who}</span><br>${what}</li>`).join('')}</ul></section>
+    </div></div>
+    ${edit ? `<p class="note" style="margin-top:1.25rem">サンプル用の操作: <button type="button" class="button" id="other">森さんが同時に更新した状態にする</button></p><div class="save"><strong id="save-text" role="status"></strong><span class="row"><button type="button" class="button" id="cancel">キャンセル</button>${clash ? '' : '<button type="button" class="button primary" id="save">保存する</button>'}</span></div>` : ''}`;
+    if (edit) saveText();
+    if (focus) (box.querySelector(focus) ?? by('detail-title')).focus();
+  }
+  const foot = (sum) => `${[8, 10].filter((r) => sum.base[r]).map((r) => `<tr><th scope="row" colspan="5" class="n" style="font-weight:400">${r}%対象 ${yen(sum.base[r])}　消費税</th><td class="n">${yen(sum.tax[r])}</td></tr>`).join('')}<tr><th scope="row" colspan="5" class="n">合計（税込）</th><td class="n">${yen(sum.all)}</td></tr>`;
+  const saveText = () => { const mod = dirty(); by('save-text').textContent = mod.length ? `未保存の変更: ${mod.map((key) => names[key]).join('、')}` : '変更はありません'; };
+  function save(o, how) { const mod = dirty(); const changes = mod.map((key) => `${names[key]}を <del>${safe(show(key, o[key]))}</del> から <ins>${safe(show(key, draft[key]))}</ins> に変更`); Object.assign(o, structuredClone(draft)); o.version++; if (changes.length) o.log.unshift(['今日 14:35', '里見', changes.join('<br>')]); draft = opened = clash = null; detail('#edit'); toast(how); }
+  by('detail-view').addEventListener('input', (event) => {
+    const t = event.target; if (!draft || t.name?.startsWith('clash')) return;
+    if (t.dataset.line) { const n = Math.max(0, parseInt(t.value.normalize('NFKC').replace(/\D/g, '') || 0, 10)); const line = draft.lines[t.dataset.line]; line[1] = n; by('detail-view').querySelector(`[data-sum="${t.dataset.line}"]`).textContent = yen(goods[line[0]][3] * n); by('foot').innerHTML = foot(total(draft)); t.classList.toggle('changed', opened.lines[t.dataset.line][1] !== n); }
+    else { const key = { due: 'due', who: 'staff', memo: 'memo' }[t.id]; draft[key] = t.value; t.classList.toggle('changed', dirty().includes(key)); }
+    saveText();
+  });
+  by('detail-view').addEventListener('click', (event) => {
+    const t = event.target.closest('button, a'); if (!t) return; const o = orders.find((one) => one.id === params().get('id'));
+    if (t.dataset.go) { keep = '#detail-title'; go({ id: t.dataset.go }); }
+    if (t.id === 'edit') { opened = structuredClone({ due: o.due, staff: o.staff, memo: o.memo, lines: o.lines }); opened.version = o.version; draft = structuredClone({ due: o.due, staff: o.staff, memo: o.memo, lines: o.lines }); detail('#due'); }
+    if (t.id === 'cancel') { if (dirty().length) ask(() => { draft = opened = clash = null; detail('#edit'); }); else { draft = opened = clash = null; detail('#edit'); } }
+    if (t.id === 'other') { o.due = shift(9); o.staff = '森'; o.version++; o.log.unshift(['今日 14:32', '森', `納期を <ins>${day(o.due)}</ins> に、担当者を <ins>森</ins> に変更`]); t.disabled = true; say('森さんがこの受注を更新しました'); }
+    if (t.id === 'save') {
+      const empty = draft.lines.findIndex(([, count]) => !count); if (empty >= 0) { const input = by('detail-view').querySelector(`[data-line="${empty}"]`); input.setAttribute('aria-invalid', 'true'); toast('数量は1以上で入力してください'); input.focus(); return; }
+      if (!draft.due) { by('due').setAttribute('aria-invalid', 'true'); toast('納期を入力してください'); by('due').focus(); return; }
+      if (o.version === opened.version) { save(o, dirty().length ? '変更を保存しました' : '変更がないため、そのまま閉じました'); return; }
+      const theirs = ['due', 'staff', 'memo', 'lines'].filter((key) => JSON.stringify(o[key]) !== JSON.stringify(opened[key])); const mine = dirty();
+      theirs.filter((key) => !mine.includes(key)).forEach((key) => { draft[key] = structuredClone(o[key]); opened[key] = structuredClone(o[key]); });
+      const both = theirs.filter((key) => mine.includes(key) && JSON.stringify(draft[key]) !== JSON.stringify(o[key]));
+      if (!both.length) { save(o, '森さんの更新とあわせて保存しました'); return; }
+      clash = both.map((key) => [key, structuredClone(o[key])]); detail('.clash input');
+    }
+    if (t.id === 'merge') { clash.forEach(([key, theirs]) => { if (by('detail-view').querySelector(`[name="clash-${key}"]:checked`).value === 'theirs') draft[key] = theirs; }); save(o, '選んだ内容で保存しました'); }
+  });
+
+  // 未保存のまま移動しようとしたときだけ確認する
+  let keep = null, toTop = false, here = location.hash, after = null;
+  function ask(next) { after = next; by('leave-text').textContent = `${dirty().map((key) => names[key]).join('、')}の変更は、まだ保存されていません。`; by('leave').showModal(); }
+  by('stay').addEventListener('click', () => by('leave').close());
+  by('discard').addEventListener('click', () => { by('leave').close(); after(); });
+  addEventListener('beforeunload', (event) => { if (dirty().length) event.preventDefault(); });
+  document.addEventListener('click', (event) => { const a = event.target.closest('#rows a'); if (a) back = { id: a.dataset.id, wrap: by('wrap').scrollTop, y: scrollY }; });
+  addEventListener('hashchange', () => {
+    if (dirty().length) { const next = location.hash; history.pushState(null, '', here || '#'); ask(() => { draft = opened = clash = null; location.hash = next; }); return; }
+    draft = opened = clash = null; const was = new URLSearchParams(here.slice(1)).get('id'); here = location.hash; render(was);
+  });
+  function render(was) {
+    const id = params().get('id'); by('list-view').hidden = !!id; by('detail-view').hidden = !id; document.querySelectorAll('.toast').forEach((box) => box.remove());
+    if (id) { detail(); if (!was) scrollTo(0, 0); if (was !== undefined) by('detail-title').focus({ preventScroll: true }); }
+    else {
+      const { scrollLeft } = by('wrap'); list(); by('wrap').scrollLeft = scrollLeft; if (toTop) { by('wrap').scrollTop = 0; toTop = false; }
+      // 詳細から戻ったら、見ていた行へフォーカスとスクロール位置を戻す
+      if (was) { const row = by('rows').querySelector(`[data-id="${was}"]`); if (back?.id === was) { by('wrap').scrollTop = back.wrap; scrollTo(0, back.y); } (row ?? by('list-title')).focus({ preventScroll: back?.id === was }); }
+      else if (keep) document.querySelector(keep)?.focus({ preventScroll: true });
+    }
+    keep = null;
+  }
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>オンボーディングのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .phones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0 2rem; }
+  .phones > * { min-width: 0; }
+  .page { display: grid; grid-template-rows: auto 1fr auto; gap: 1rem; height: 100%; padding: 1rem 1.125rem 1.25rem; overflow: auto; }
+  .page h3 { font-size: 1.375rem; } .page p { margin: 0; }
+  .top { display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; }
+  .body { display: grid; align-content: center; gap: 1rem; }
+  .dots { display: flex; justify-content: center; gap: .5rem; } .dots i { width: .5rem; height: .5rem; border-radius: var(--radius-l); background: var(--control); } .dots .on { width: 1.5rem; background: var(--accent); }
+  .act { display: grid; gap: .5rem; }
+  .choose { display: grid; grid-template-columns: 1fr 1fr; gap: .625rem; }
+  .choose label { display: grid; justify-items: center; gap: .375rem; padding: .625rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); text-align: center; cursor: pointer; }
+  .choose label:has(:checked) { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .choose .photo { border-radius: var(--radius-s); }
+  .line { flex: 1; height: .5rem; margin-inline: .5rem; border-radius: var(--radius-l); background: linear-gradient(90deg, var(--accent) var(--v), var(--line) 0); }
+  .code { display: flex; justify-content: center; gap: .375rem; } .code input { width: 2.5rem; padding: 0; text-align: center; font-size: 1.25rem; text-transform: uppercase; }
+  .task { display: grid; gap: .75rem; }
+  .task li { display: grid; grid-template-columns: 2rem 1fr; gap: .75rem; align-items: center; } .task b { display: grid; place-items: center; width: 2rem; height: 2rem; border: 2px solid var(--control); border-radius: 50%; } .task .ok b { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>オンボーディング</h1>
+<p class="muted">架空のガーデニングアプリです。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<div class="phones">
+<section class="demo" aria-labelledby="n1"><header class="label"><h2 id="n1">機能紹介・質問に応じた提案</h2></header><div class="device" style="--tall:40rem"><div id="flow" style="height:100%"></div></div></section>
+<section class="demo" aria-labelledby="n2"><header class="label"><h2 id="n2">登録前のお試し・必要な時点での会員登録</h2></header><div class="device" style="--tall:40rem"><div class="page" style="grid-template-rows:auto 1fr"><div class="top"><span class="tag">お試し利用中・データはこの端末にのみ保存されます</span></div><div class="body" style="align-content:start"><img class="photo" src="img/olive.svg" alt="鉢に植えたオリーブ"><h3>オリーブ</h3><p>次の水やりは明後日です。</p><button type="button" class="button" id="family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 3a4 4 0 010 8M18 14a7 7 0 014 7"/></svg>家族と共有する</button></div></div><div class="scrim" id="veil"></div><div class="sheet" id="join"><h3 style="font-size:1.25rem">共有するには会員登録が必要です</h3><p class="small" style="margin:.5rem 0 1rem">これまでのオリーブの記録は、そのまま引き継がれます。</p><div class="act"><button type="button" class="button primary" id="join-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg>メールアドレスで登録</button><button type="button" class="button text" id="join-no">登録せずに続ける</button></div></div></div></section>
+<section class="demo" aria-labelledby="n3"><header class="label"><h2 id="n3">以前の端末からの引き継ぎ</h2></header><div class="device" style="--tall:40rem"><form class="page" id="move" novalidate><div class="top"><button type="button" class="button text">‹ 戻る</button></div><div class="body"><img class="photo" src="img/gift.svg" alt=""><h3>記録を引き継ぐ</h3><p>以前の端末の「設定 › 引き継ぎ」に表示される、4文字のコードを入力してください。</p><div class="code" id="code" role="group" aria-label="引き継ぎコード"><input maxlength="1" aria-label="1文字目" autocomplete="off"><input maxlength="1" aria-label="2文字目" autocomplete="off"><input maxlength="1" aria-label="3文字目" autocomplete="off"><input maxlength="1" aria-label="4文字目" autocomplete="off"></div><p class="error" id="move-text" role="status" style="text-align:center"></p></div><div class="act"><button class="button primary">引き継ぐ</button><p class="small">写真と記録を引き継ぎます。通知の設定は引き継がれません。</p></div></form></div></section>
+<section class="demo" aria-labelledby="n4"><header class="label"><h2 id="n4">最初の登録をサポート</h2></header><div class="device" style="--tall:40rem"><div class="page"><div class="top"><strong>はじめての植物</strong><span class="small" id="task-count" role="status"></span></div><div class="body" style="align-content:start"><img class="photo" src="img/pot.svg" alt="植物"><ol class="plain task" id="task"><li><b>1</b><button type="button" class="button" data-step>名前を付ける</button></li><li><b>2</b><button type="button" class="button" data-step disabled>置き場所を選ぶ</button></li><li><b>3</b><button type="button" class="button" data-step disabled>水やりの日を決める</button></li></ol></div><button type="button" class="button text" id="sample">サンプルの植物で始める</button></div></div></section>
+</div>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const slides = [['olive', '水やりの日をお知らせ', '土の種類と季節に合わせて、適した日を提案します。'], ['garden', '成長を写真で記録', '同じ角度で撮影すると、並べて比較できます。'], ['vegetables', '収穫までサポート', '困ったときは、写真を送って相談できます。']];
+  const asks = [['place', 'どこで育てますか', [['porch', 'ベランダ'], ['living', '室内'], ['garden', '庭'], ['field', '畑']]], ['wish', '何を楽しみたいですか', [['vegetables', '収穫'], ['wisteria', '花'], ['olive', '観葉植物'], ['dye', 'まだ決めていない']]]];
+  const answers = {};
+  let at = 0;
+  function flow(focus) {
+    const slide = slides[at];
+    const ask = asks[at - 3];
+    if (slide) by('flow').innerHTML = `<div class="page"><div class="top"><span></span><button type="button" class="button text" data-go="3">スキップ</button></div><div class="body"><img class="photo" src="img/${slide[0]}.svg" alt=""><h3 tabindex="-1">${slide[1]}</h3><p>${slide[2]}</p></div><div class="act"><div class="dots" role="img" aria-label="${slides.length}枚中${at + 1}枚目">${slides.map((_, i) => `<i class="${i === at ? 'on' : ''}"></i>`).join('')}</div><button type="button" class="button primary" data-go="${at + 1}">${at === 2 ? 'はじめる' : '次へ'}</button></div></div>`;
+    else if (ask) by('flow').innerHTML = `<div class="page"><div class="top"><button type="button" class="button text" data-go="${at - 1}">‹ 戻る</button><span class="line" style="--v:${(at - 2) * 50}%" role="img" aria-label="2問中${at - 2}問目"></span><button type="button" class="button text" data-go="${at + 1}">スキップ</button></div><fieldset class="body"><legend class="visually-hidden">${ask[1]}</legend><h3 tabindex="-1">${ask[1]}</h3><div class="choose">${ask[2].map(([image, name]) => `<label><img class="photo" src="img/${image}.svg" alt=""><span><input type="radio" name="${ask[0]}" value="${name}" ${answers[ask[0]] === name ? 'checked' : ''}> ${name}</span></label>`).join('')}</div></fieldset><button type="button" class="button primary" data-go="${at + 1}">次へ</button></div>`;
+    else { const eat = answers.wish === '収穫'; by('flow').innerHTML = `<div class="page"><div class="top"><button type="button" class="button text" data-go="4">‹ 戻る</button></div><div class="body" style="align-content:start"><h3 tabindex="-1">${answers.place ? `${answers.place}に合う` : '育てやすい'}${eat ? '、収穫を楽しめる' : ''}植物3選</h3>${(eat ? [['vegetables', 'ミニトマト', '約60日で収穫できます'], ['salad', 'リーフレタス', '約30日で収穫できます']] : [['olive', 'オリーブ', '水やりは週に1度が目安です'], ['wisteria', '藤の鉢植え', '春に花が咲きます']]).map(([image, name, note]) => `<div class="row" style="flex-wrap:nowrap"><img class="photo" src="img/${image}.svg" alt="" style="width:6rem"><span><strong>${name}</strong><br><span class="small">${note}</span></span></div>`).join('')}</div><button type="button" class="button primary" data-go="0">最初から見る</button></div>`; }
+    if (focus) by('flow').querySelector('h3').focus();
+  }
+  by('flow').addEventListener('click', (event) => { const go = event.target.closest('button')?.dataset.go; if (go) { at = +go; flow(true); } });
+  by('flow').addEventListener('change', ({ target }) => { answers[target.name] = target.value; });
+  flow();
+  const join = (open) => { by('join').hidden = by('veil').hidden = !open; (open ? by('join-go') : by('family')).focus(); };
+  by('join-no').addEventListener('click', () => join(false));
+  by('family').addEventListener('click', () => join(true));
+  by('join-go').addEventListener('click', () => { join(false); by('family').textContent = '✓ 登録が完了しました。家族を招待する'; say('登録が完了し、元の画面に戻りました（サンプル）'); });
+  const code = [...by('code').children];
+  code.forEach((input, i) => {
+    input.addEventListener('input', () => { if (input.value && code[i + 1]) code[i + 1].focus(); });
+    input.addEventListener('keydown', (event) => { if (event.key === 'Backspace' && !input.value && i) code[i - 1].focus(); });
+    input.addEventListener('paste', (event) => { event.preventDefault(); [...event.clipboardData.getData('text').trim()].slice(0, 4).forEach((mark, j) => { code[j].value = mark; }); code[3].focus(); });
+  });
+  by('move').addEventListener('submit', (event) => { event.preventDefault(); const empty = code.find((input) => !input.value.trim()); by('move-text').textContent = empty ? '4文字すべて入力してください' : '✓ 12件の記録を引き継ぎました（サンプル）'; empty?.focus(); });
+  const steps = [...by('task').querySelectorAll('[data-step]')];
+  const count = () => { by('task-count').textContent = `${by('task').querySelectorAll('.ok').length} / 3`; };
+  by('task').addEventListener('click', (event) => { const button = event.target.closest('[data-step]'); if (!button) return; const row = button.closest('li'); row.classList.add('ok'); row.querySelector('b').textContent = '✓'; button.textContent = ['名前: はっぱ', '置き場所: 窓際', '水やり: 水曜と土曜'][steps.indexOf(button)]; const next = steps[steps.indexOf(button) + 1]; if (next) { next.disabled = false; next.focus(); } count(); });
+  by('sample').addEventListener('click', () => { by('sample').textContent = 'サンプルを削除（いつでも削除できます）'; say('サンプルの植物を追加しました（サンプル）'); });
+  count();
+</script>
+</body>
+</html>

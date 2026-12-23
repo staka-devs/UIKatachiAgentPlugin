@@ -1,0 +1,10 @@
+{
+  "name": "ui-katachi",
+  "version": "0.1.0",
+  "displayName": "UI Katachi",
+  "description": "目的に合うUIの型を選び、使いやすく実装するためのスキル。Web・アプリの画面を国際基準と各プラットフォームの指針に沿って作る",
+  "author": { "name": "UI Katachi contributors" },
+  "license": "MIT",
+  "keywords": ["ui", "ui-patterns", "components", "ux", "design", "accessibility", "html", "css"],
+  "dependencies": ["frontend-design@claude-plugins-official"]
+}

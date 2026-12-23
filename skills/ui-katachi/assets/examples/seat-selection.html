@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>座席選択のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .hall { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 2rem; align-items: start; }
+  .front { margin: 0 auto 1.25rem; padding: .5rem; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: linear-gradient(#8a5d3f, #6b432b); color: #fff; text-align: center; font-weight: 700; }
+  .rows { display: grid; gap: .375rem; }
+  .line { display: grid; grid-template-columns: 1.5rem repeat(4, minmax(0, 2.5rem)) .5rem repeat(4, minmax(0, 2.5rem)); gap: .25rem; align-items: center; justify-content: center; }
+  .seat { position: relative; display: grid; place-items: center; aspect-ratio: 1; margin: 0; border: 2px solid var(--kind, var(--accent)); border-radius: var(--radius-s) 8px 12px 12px; background: color-mix(in srgb, var(--kind, var(--accent)) 22%, var(--surface)); font-size: .8125rem; font-weight: 700; cursor: pointer; }
+  .seat input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .seat:has(:checked) { border-color: var(--text); background: var(--text); color: var(--bg); }
+  .seat:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .seat:has(:disabled) { border: 1px dashed var(--control); background: none; color: var(--muted); }
+  .seat:has(:disabled)::after { content: "×" / ""; position: absolute; font-size: 1.25rem; }
+  .seat:has(:disabled) span { visibility: hidden; }
+  .legend { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1rem 0 0; padding: 0; list-style: none; font-size: .875rem; }
+  .legend i { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; margin-right: .375rem; border: 2px solid var(--kind, var(--accent)); border-radius: 5px; background: color-mix(in srgb, var(--kind, var(--accent)) 22%, var(--surface)); font: 700 .6875rem system-ui, sans-serif; vertical-align: -.25rem; }
+  .gold { --kind: #a87413; } .blue { --kind: #2d6fa8; } .green { --kind: #2f8a58; }
+  .view { position: relative; overflow: hidden; border-radius: var(--radius); background: #17101d; }
+  .view .photo { transition: transform .4s; }
+  .sum { position: sticky; top: 1rem; }
+  .train { max-width: 40rem; padding: 1rem 1.5rem 1rem 4rem; border: 3px solid var(--control); border-radius: 5rem 1rem 1rem 5rem; background: var(--surface); overflow-x: auto; }
+  .train > div { display: grid; grid-template-columns: repeat(8, minmax(2rem, 1fr)); gap: .375rem; min-width: 20rem; }
+  .train .aisle { margin: .5rem 0; text-align: center; grid-column: 1 / -1; font-size: .8125rem; }
+  .zone { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; align-items: center; }
+  .zone svg { width: 100%; }
+  .zone path { stroke: var(--bg); stroke-width: 5; cursor: pointer; }
+  .zone path.on { stroke: var(--text); }
+  .zone text { font: 700 18px system-ui, sans-serif; fill: #17201f; text-anchor: middle; pointer-events: none; }
+  .kinds li { display: grid; grid-template-columns: 6rem 1fr auto; gap: 1rem; align-items: center; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  .kinds p { margin: 0; }
+  .kinds select { width: auto; }
+  .kinds label { display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
+  .floor { position: relative; width: 100%; max-width: 42rem; aspect-ratio: 3 / 2; border: 6px solid light-dark(#b8a78c, #6d6250); border-radius: var(--radius-s); background: light-dark(#f5e9d5, #302a21); }
+  .floor > * { position: absolute; left: var(--x); top: var(--y); }
+  .table { display: grid; place-content: center; width: var(--w); aspect-ratio: var(--r, 1); padding: 0; border: 3px solid #7a5238; border-radius: var(--radius); background: #c99a68; color: #17201f; font: 700 .875rem system-ui, sans-serif; cursor: pointer; }
+  .table.round { border-radius: 50%; }
+  .table small { display: block; font-size: .75rem; }
+  .table[aria-pressed="true"] { background: #0b514d; color: #fff; border-color: #0b514d; }
+  .table:disabled { border-style: dashed; background: none; color: var(--muted); cursor: default; }
+  .wall { width: 34%; height: 46%; border: solid light-dark(#b8a78c, #6d6250); border-width: 5px 0 0 5px; }
+  .wall-name { font-size: .75rem; }
+  .desks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+  .desks button { display: grid; gap: .5rem; padding: .75rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .desks button[aria-pressed="true"] { outline: 3px solid var(--accent); background: var(--accent-soft); }
+  .desks button:disabled { opacity: .65; border-style: dashed; cursor: default; }
+  .busy { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; }
+  .busy i { height: .75rem; background: var(--accent); border-radius: 2px; }
+  .busy .no { background: var(--line); }
+  .busy .now { outline: 2px solid var(--text); }
+  .who { margin-bottom: 1rem; }
+  @media (max-width: 40rem) { .hall, .zone { grid-template-columns: 1fr; } .line { grid-template-columns: 1rem repeat(4, minmax(0, 1fr)) .25rem repeat(4, minmax(0, 1fr)); } .kinds li { grid-template-columns: 4rem 1fr; } .kinds li > :last-child { grid-column: 2; } .train { padding: 1rem; border-radius: 2rem 1rem 1rem 2rem; } .table { font-size: .75rem; } .table small { font-size: .6875rem; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>座席選択</h1>
+<p class="muted">架空の劇場、列車、レストラン、コワーキングスペースを題材にしています。</p>
+<section class="demo" aria-labelledby="s1"><header class="label"><h2 id="s1">劇場の座席・価格別の色分け・座席からの眺め</h2></header><div class="hall"><div><div class="front">舞台</div><div class="rows" id="rows" role="group" aria-labelledby="s1"></div><ul class="legend"><li><i class="gold">S</i>前方 5,000円</li><li><i class="blue">A</i>中央 3,500円</li><li><i class="green">車</i>車椅子席・同伴者席 3,500円</li><li>× 販売済み</li></ul></div><div class="panel sum"><h3>座席からの眺め</h3><div class="view"><img class="photo" id="view" src="img/stage.svg" alt=""></div><p class="small muted">イラストによるイメージです。</p><p id="picked" role="status" style="font-weight:700"></p><button type="button" class="button primary" id="buy">この席で次へ進む</button></div></div></section>
+<section class="demo" aria-labelledby="s2"><header class="label"><h2 id="s2">同行者への割り当て</h2></header><div class="pills who" role="group" aria-label="座席を割り当てる方" id="who"></div><div class="train"><div id="train" role="group" aria-label="3号車の座席"></div></div><p class="small">左が進行方向です。A・D席が窓側で、電源は窓側にあります。</p></section>
+<section class="demo" aria-labelledby="s3"><header class="label"><h2 id="s3">エリアからの座席選択</h2></header><div class="zone"><svg id="arena" viewBox="0 0 520 340" aria-hidden="true"><path data-zone="0" d="M60 120Q110 20 260 20t200 100l-90 40q-30-60-110-60t-110 60z" fill="#e7bd63"/><path data-zone="1" d="M60 220Q110 320 260 320t200-100l-90-40q-30 60-110 60t-110-60z" fill="#8bbce0"/><path data-zone="2" d="M52 130Q30 170 52 210l90-36v-8z" fill="#a4d3a0"/><path data-zone="3" d="M468 130q22 40 0 80l-90-36v-8z" fill="#d5d8d7"/><rect x="185" y="125" width="150" height="90" rx="20" fill="#6fb06f"/><path d="M260 125v90" style="stroke:#fff;stroke-width:3"/><text x="260" y="68">メインスタンド</text><text x="260" y="288">バックスタンド</text><text x="88" y="176">左</text><text x="432" y="176">右</text></svg><div><div class="pills" role="group" aria-label="エリア" id="zones"></div><div class="panel" style="margin-top:1rem" id="zone" aria-live="polite"></div></div></div></section>
+<section class="demo" aria-labelledby="s4"><header class="label"><h2 id="s4">券種と枚数の選択</h2></header><ul class="plain kinds" id="kinds"><li><img class="photo" src="img/stadium.svg" alt=""><div><p><strong>芝生自由席</strong></p><p class="small">1,500円・先着順でご着席</p></div><label><span class="visually-hidden">芝生自由席の枚数</span><select data-price="1500"><option>0</option><option>1</option><option selected>2</option><option>3</option></select> 枚</label></li><li><img class="photo" src="img/stage.svg" alt=""><div><p><strong>屋根つき指定席</strong></p><p class="small">3,000円・4枚まで連席可</p></div><label><span class="visually-hidden">屋根つき指定席の枚数</span><select data-price="3000"><option>0</option><option>1</option><option>2</option><option>3</option></select> 枚</label></li></ul><p id="kinds-sum" role="status" style="font-weight:700"></p></section>
+<section class="demo" aria-labelledby="s5"><header class="label"><h2 id="s5">テーブル・個室の選択</h2></header><div class="pills who" role="group" aria-label="人数" id="party"><button type="button" class="button" data-size="2" aria-pressed="true">2人</button><button type="button" class="button" data-size="4" aria-pressed="false">4人</button><button type="button" class="button" data-size="6" aria-pressed="false">6人</button></div><div class="floor" id="floor"><span class="wall" style="--x:66%;--y:0"></span><span class="wall-name" style="--x:70%;--y:2%">個室</span><span class="wall-name" style="--x:4%;--y:88%">入口</span><span class="wall-name" style="--x:38%;--y:2%">窓</span><button type="button" class="table round" data-size="2" data-name="窓際の丸テーブル" style="--x:6%;--y:10%;--w:17%"><span>1<small>2人</small></span></button><button type="button" class="table round" data-size="2" data-name="中央の丸テーブル" style="--x:32%;--y:12%;--w:17%"><span>2<small>2人</small></span></button><button type="button" class="table" data-size="4" data-name="壁際のテーブル" style="--x:6%;--y:52%;--w:22%"><span>3<small>4人</small></span></button><button type="button" class="table" data-size="4" data-name="奥のテーブル" style="--x:36%;--y:52%;--w:22%"><span>4<small>4人</small></span></button><button type="button" class="table" data-size="6" data-name="個室" style="--x:72%;--y:15%;--w:22%;--r:1.2"><span>5<small>6人</small></span></button></div><p id="table" role="status"></p></section>
+<section class="demo" aria-labelledby="s6"><header class="label"><h2 id="s6">デスク・会議室の時間貸し</h2></header><label for="hour">利用開始時刻</label><select id="hour" style="max-width:12rem"></select><div class="desks" id="desks"></div><p id="desk" role="status"></p></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const sold = ['A3', 'A4', 'B5', 'C2', 'C7', 'C8', 'D1'];
+  const kindOf = (row, number) => (row === 'E' && number < 5 ? ['green', '車椅子・同伴者席', 3500] : 'AB'.includes(row) ? ['gold', '前方', 5000] : ['blue', '中央', 3500]);
+  by('rows').innerHTML = [...'ABCDE'].map((row) => `<div class="line"><strong aria-hidden="true">${row}</strong>${Array.from({ length: 8 }, (_, index) => { const number = index + 1; const [name, kind, price] = kindOf(row, number); const label = name === 'green' ? (number % 2 ? '車' : '伴') : number; return `${number === 5 ? '<span></span>' : ''}<label class="seat ${name}"><input type="checkbox" value="${row}${number}" aria-label="${label} ${row}列 ${number}番 ${name === 'green' ? (number % 2 ? '車椅子席' : '同伴者席') : kind} ${price.toLocaleString('ja-JP')}円"${sold.includes(row + number) ? ' disabled' : ''}><span aria-hidden="true">${label}</span></label>`; }).join('')}</div>`).join('');
+  function seats(last) {
+    const picked = [...by('rows').querySelectorAll(':checked')].map((box) => box.value);
+    const sum = picked.reduce((total, seat) => total + kindOf(seat[0], Number(seat[1]))[2], 0);
+    by('picked').textContent = picked.length ? `${picked.join('、')}・${picked.length}枚 ${sum.toLocaleString('ja-JP')}円` : '座席を選択すると、眺めと合計金額を表示します';
+    const seat = last ?? picked.at(-1);
+    if (seat) by('view').style.transform = `scale(${1.9 - 'ABCDE'.indexOf(seat[0]) * .22}) translateX(${(4.5 - Number(seat[1])) * 2.5}%)`;
+  }
+  by('rows').addEventListener('change', (event) => {
+    if (by('rows').querySelectorAll(':checked').length > 4) { event.target.checked = false; by('picked').textContent = '一度に選択できるのは4席までです'; return; }
+    seats(event.target.checked ? event.target.value : undefined);
+  });
+  seats();
+  by('buy').addEventListener('click', () => { by('picked').textContent = by('rows').querySelector(':checked') ? '座席を10分間確保します（サンプル）' : '先に座席を選択してください'; });
+
+  const people = [['森川 あおい', 3], ['森 ゆき', 2], ['木内 誠', 4]];
+  const places = ['4A', '4B', null];
+  let person = 2;
+  const taken = ['1A', '1B', '2D', '3C', '6A', '6B', '7D', '8C'];
+  function train() {
+    by('who').innerHTML = people.map(([name, face], index) => `<button type="button" class="button" aria-pressed="${index === person}"><img class="avatar" src="img/person-${face}.svg" alt="" style="--size:2rem">${name} ${places[index] ?? '未定'}</button>`).join('');
+    const row = (letter) => Array.from({ length: 8 }, (_, index) => { const seat = `${index + 1}${letter}`; const owner = places.indexOf(seat); return `<label class="seat"><input type="checkbox" value="${seat}" aria-label="${seat}${owner >= 0 ? ` ${people[owner][0]}` : ''}"${owner >= 0 ? ' checked' : ''}${taken.includes(seat) ? ' disabled' : ''}><span aria-hidden="true">${seat}</span></label>`; }).join('');
+    by('train').innerHTML = `${row('A')}${row('B')}<span class="aisle">通路</span>${row('C')}${row('D')}`;
+  }
+  by('who').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; person = [...by('who').children].indexOf(button); train(); by('who').children[person].focus(); });
+  by('train').addEventListener('change', (event) => { const seat = event.target.value; const owner = places.indexOf(seat); if (owner >= 0) places[owner] = null; if (owner !== person) places[person] = seat; const next = places.indexOf(null); if (next >= 0) person = next; train(); by('train').querySelector(`[value="${seat}"]`).focus(); });
+  train();
+
+  const zones = [['メインスタンド', 6000, 84, '屋根あり。選手の入場を間近で見られます。'], ['バックスタンド', 4500, 152, '夕方は西日が当たります。'], ['左', 3000, 31, '自由席。立って応援できます。'], ['右', 3000, 0, '完売しました。']];
+  by('zones').innerHTML = zones.map(([name]) => `<button type="button" class="button">${name}</button>`).join('');
+  function zone(index) {
+    [...by('zones').children].forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    by('arena').querySelectorAll('[data-zone]').forEach((path, i) => path.classList.toggle('on', i === index));
+    const [name, price, rest, text] = zones[index];
+    by('zone').innerHTML = `<h3 style="margin:0">${name} ${price.toLocaleString('ja-JP')}円</h3><p>${text}</p>${rest ? `<p>残り${rest}席</p><a class="button primary" href="#s1">このエリアの座席を選ぶ</a>` : '<a class="button" href="#s4">ほかの券種を見る</a>'}`;
+  }
+  by('zones').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) zone([...by('zones').children].indexOf(button)); });
+  by('arena').addEventListener('click', (event) => { if (event.target.dataset.zone) zone(Number(event.target.dataset.zone)); });
+  zone(0);
+
+  const total = () => { const boxes = [...by('kinds').querySelectorAll('select')]; by('kinds-sum').textContent = `合計 ${boxes.reduce((sum, box) => sum + box.value * box.dataset.price, 0).toLocaleString('ja-JP')}円（${boxes.reduce((sum, box) => sum + Number(box.value), 0)}枚）`; };
+  by('kinds').addEventListener('change', total);
+  total();
+
+  const tables = [...by('floor').querySelectorAll('button')];
+  function party(size) {
+    [...by('party').children].forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.size) === size)));
+    tables.forEach((table) => { table.disabled = Number(table.dataset.size) < size || Number(table.dataset.size) > size + 2; table.setAttribute('aria-pressed', 'false'); });
+    by('table').textContent = `${size}名様用のテーブルは${tables.filter((table) => !table.disabled).length}卓です。点線のテーブルは、人数の条件に合いません。`;
+  }
+  by('party').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) party(Number(button.dataset.size)); });
+  tables.forEach((table) => table.addEventListener('click', () => { tables.forEach((other) => other.setAttribute('aria-pressed', String(other === table))); by('table').textContent = `${table.dataset.name}を選択しました`; }));
+  party(2);
+
+  const desks = [['窓際のデスク', 'planter', '001100010'], ['静音室のデスク', 'books', '110000111'], ['6名用の会議室', 'seminar', '000111000']];
+  by('hour').innerHTML = Array.from({ length: 9 }, (_, index) => `<option value="${index}">${index + 9}:00</option>`).join('');
+  function desk() {
+    const hour = Number(by('hour').value);
+    by('desks').innerHTML = desks.map(([name, image, busy]) => `<button type="button" aria-pressed="false"${busy[hour] === '1' ? ' disabled' : ''}><img class="photo" src="img/${image}.svg" alt=""><strong>${name}</strong><span class="busy" aria-hidden="true">${[...busy].map((state, index) => `<i class="${state === '1' ? 'no' : ''}${index === hour ? ' now' : ''}"></i>`).join('')}</span><span class="small">${busy[hour] === '1' ? '使用中' : `${(busy.indexOf('1', hour) < 0 ? 9 : busy.indexOf('1', hour)) + 9}:00まで利用できます`}</span></button>`).join('');
+    by('desk').textContent = '';
+  }
+  by('hour').addEventListener('change', desk);
+  by('desks').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; [...by('desks').children].forEach((other) => other.setAttribute('aria-pressed', String(other === button))); by('desk').textContent = `${button.querySelector('strong').textContent}を${Number(by('hour').value) + 9}:00から選択しました`; });
+  desk();
+</script>
+</body>
+</html>

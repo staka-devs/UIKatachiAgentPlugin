@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNSシェア・公式アカウントのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .story { display: grid; grid-template-columns: 3.5rem 1fr; gap: 1.5rem; }
+  .side { position: sticky; top: 1rem; display: grid; gap: .5rem; align-self: start; }
+  .round { display: grid; place-items: center; width: 3rem; height: 3rem; border: 1px solid var(--control); border-radius: 50%; background: var(--surface); color: var(--text); font-weight: 800; text-decoration: none; cursor: pointer; }
+  .round:hover { background: var(--accent-soft); }
+  .round svg { width: 1.375rem; height: 1.375rem; }
+  .story .photo { aspect-ratio: 16 / 8; }
+  .end { margin-top: 1.5rem; padding: 1.5rem; border-radius: var(--radius); background: var(--accent-soft); text-align: center; }
+  .end .row { justify-content: center; margin-top: .75rem; }
+  .bubble { position: absolute; z-index: 5; display: flex; border-radius: var(--radius); background: #17211f; box-shadow: 0 6px 18px rgb(0 0 0 / .3); }
+  .bubble button, .bubble a { min-height: 2.75rem; padding: 0 .875rem; border: 0; background: none; color: #fff; font: 600 .875rem/2.75rem system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+  .bubble :focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
+  .bubble::after { content: ""; position: absolute; left: 1.5rem; top: 100%; border: .5rem solid transparent; border-top-color: #17211f; }
+  .quote { font-size: 1.125rem; }
+  .preview { display: grid; grid-template-columns: 9rem 1fr; overflow: hidden; padding: 0; max-width: 32rem; }
+  .preview .photo { height: 100%; border-radius: 0; }
+  .preview div { padding: 1rem; }
+  .follow li { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; align-items: center; }
+  .follow .button { grid-column: 1 / -1; margin-top: .5rem; }
+  .follow .stats { display: flex; gap: .25rem; grid-column: 1 / -1; margin-top: .5rem; }
+  .follow .stats img { flex: 1; min-width: 0; aspect-ratio: 1; }
+  .posts { display: grid; grid-template-columns: repeat(4, 1fr); gap: .375rem; }
+  .posts a { position: relative; display: block; overflow: hidden; border-radius: var(--radius-s); color: #fff; }
+  .posts .photo { aspect-ratio: 1; border-radius: 0; }
+  .posts span { position: absolute; inset: auto 0 0; padding: 1.5rem .5rem .375rem; background: linear-gradient(transparent, rgb(0 0 0 / .8)); font-size: .8125rem; font-weight: 700; }
+  .who { justify-content: space-between; margin-bottom: 1rem; }
+  @media (max-width: 40rem) { .story { grid-template-columns: 1fr; } .side { position: static; display: flex; order: 1; justify-content: center; padding: .75rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); } .posts { grid-template-columns: 1fr 1fr; } .preview { grid-template-columns: 6rem 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>SNSシェア・公式アカウント</h1>
+<p class="muted">架空の記事とアカウントです。文字だけの丸は仮のアイコンです。製品では、各社の公式ロゴを使用してください。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="n1"><header class="label"><h2 id="n1">追従するシェアボタン・選択テキストの共有・記事末尾のボタン</h2></header><div class="story"><div class="side" role="group" aria-label="この記事をシェア"><a class="round" data-share="x" target="_blank" rel="noopener" aria-label="Xでシェア（別ウィンドウ）">X</a><a class="round" data-share="line" target="_blank" rel="noopener" aria-label="LINEでシェア（別ウィンドウ）"><span class="small">LINE</span></a><button type="button" class="round" data-copy aria-label="リンクをコピー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/></svg></button></div><article id="article"><img class="photo" src="img/paper-making.svg" alt="紙漉きの道具"><h3 style="margin-top:1rem">紙を1枚ずつ手で漉く理由</h3><p class="small muted">下の文章を選択すると、小さなボタンが表示されます。</p><p class="quote" id="quote">機械なら、1時間に何千枚もの紙を作れます。それでも手で漉き続けるのは、同じ水でも季節によって厚みが変わり、その違いを求める人がいるからです。</p><p>冬の冷たい水の中では、繊維がゆっくりと沈みます。夏よりわずかに厚く、丈夫な紙に仕上がります。</p><div class="end"><strong>この記事をシェアする</strong><div class="row"><a class="button" data-share="x" target="_blank" rel="noopener">Xでシェア</a><a class="button" data-share="line" target="_blank" rel="noopener">LINEで送る</a><a class="button" data-share="facebook" target="_blank" rel="noopener">Facebookでシェア</a><button type="button" class="button primary" data-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/></svg><span>リンクをコピー</span></button></div></div></article></div><div class="bubble" id="bubble" role="group" aria-label="選択したテキスト" hidden><a id="bubble-x" target="_blank" rel="noopener">Xでシェア</a><button type="button" id="bubble-copy">引用をコピー</button></div></section>
+<section class="demo" aria-labelledby="n2"><header class="label"><h2 id="n2">端末の共有メニューを開く</h2></header><div class="panel preview"><img class="photo" src="img/paper-making.svg" alt=""><div><strong>紙を1枚ずつ手で漉く理由</strong><p class="small muted">example.com</p><button type="button" class="button primary" id="native"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>共有する</button></div></div><p id="native-status" role="status" class="small"></p></section>
+<section class="demo" aria-labelledby="n3"><header class="label"><h2 id="n3">公式アカウントの案内</h2></header><ul class="plain grid follow"><li class="panel"><span class="round" aria-hidden="true">写</span><div><strong>写真アカウント</strong><br><span class="small">工房の朝を、毎日1枚ずつ</span></div><div class="stats"><img class="photo" src="img/dye.svg" alt=""><img class="photo" src="img/craft-gear.svg" alt=""><img class="photo" src="img/lake.svg" alt=""></div><a class="button" href="#n3">写真アカウントを見る</a></li><li class="panel"><span class="round" aria-hidden="true">動</span><div><strong>動画アカウント</strong><br><span class="small">制作の様子を、月に2本配信</span></div><div class="stats"><img class="photo" src="img/book-binding.svg" alt=""><img class="photo" src="img/workshop.svg" alt=""><img class="photo" src="img/miso.svg" alt=""></div><a class="button" href="#n3">動画アカウントを見る</a></li><li class="panel"><span class="round" aria-hidden="true">話</span><div><strong>お知らせアカウント</strong><br><span class="small">休業日と新しいイベントのご案内</span></div><div class="stats"><img class="photo" src="img/leaflet.svg" alt=""><img class="photo" src="img/market.svg" alt=""><img class="photo" src="img/shop.svg" alt=""></div><a class="button" href="#n3">お知らせアカウントを見る</a></li></ul></section>
+<section class="demo" aria-labelledby="n4"><header class="label"><h2 id="n4">最近の投稿の埋め込み</h2></header><div class="row who"><div class="row"><img class="avatar" src="img/person-5.svg" alt="" style="--size:3.5rem"><div><strong>湖の工房</strong><br><span class="small">紙と布と、湖の毎日</span></div></div><a class="button" href="#n4">アカウントを見る</a></div><div class="posts"><a href="#n4"><img class="photo" src="img/dye.svg" alt="干した3枚の藍染めの布"><span>5月11日</span></a><a href="#n4"><img class="photo" src="img/cat.svg" alt="こちらを見る茶色の猫"><span>5月9日</span></a><a href="#n4"><img class="photo" src="img/sunset.svg" alt="夕日に染まる湖と山"><span>5月6日</span></a><a href="#n4"><img class="photo" src="img/cake.svg" alt="苺をのせたケーキ"><span>5月2日</span></a></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const url = 'https://example.com/paper';
+  const title = '紙を1枚ずつ手で漉く理由';
+  const share = { x: (text) => `https://x.com/intent/post?${new URLSearchParams({ text, url })}`, line: () => `https://social-plugins.line.me/lineit/share?${new URLSearchParams({ url })}`, facebook: () => `https://www.facebook.com/sharer/sharer.php?${new URLSearchParams({ u: url })}` };
+  document.querySelectorAll('[data-share]').forEach((link) => { link.href = share[link.dataset.share](title); });
+  async function copy(text) { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } }
+  document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+    const done = await copy(url);
+    by('status').textContent = done ? 'リンクをコピーしました' : `コピーできませんでした。${url} を選択してコピーしてください`;
+    const label = button.querySelector('span');
+    if (label) { label.textContent = done ? 'コピーしました' : 'コピーできませんでした'; setTimeout(() => { label.textContent = 'リンクをコピー'; }, 2000); }
+  }));
+  by('native').addEventListener('click', async () => {
+    if (navigator.share) { try { await navigator.share({ title, url }); } catch (error) { if (error.name !== 'AbortError') by('native-status').textContent = '共有できませんでした。'; } return; }
+    by('native-status').textContent = (await copy(url)) ? 'この端末は共有メニューに対応していないため、リンクをコピーしました。' : `リンク: ${url}`;
+  });
+
+  let picked = '';
+  document.addEventListener('selectionchange', () => {
+    const selection = getSelection();
+    picked = selection.toString().trim();
+    const inside = selection.rangeCount && by('quote').contains(selection.anchorNode);
+    if (!picked || !inside) { if (!by('bubble').contains(document.activeElement)) by('bubble').hidden = true; return; }
+    by('bubble').hidden = false;
+    const box = selection.getRangeAt(0).getBoundingClientRect();
+    by('bubble').style.top = `${box.top + scrollY - by('bubble').offsetHeight - 12}px`;
+    by('bubble').style.left = `${Math.max(8, Math.min(innerWidth - by('bubble').offsetWidth - 8, box.left + scrollX))}px`;
+    by('bubble-x').href = share.x(`「${picked}」 ${title}`);
+  });
+  by('bubble-copy').addEventListener('click', async () => { by('status').textContent = (await copy(`「${picked}」 ${title} ${url}`)) ? '引用をコピーしました' : 'コピーできませんでした'; by('bubble-copy').textContent = by('status').textContent; setTimeout(() => { by('bubble').hidden = true; by('bubble-copy').textContent = '引用をコピー'; }, 1500); });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') by('bubble').hidden = true; });
+</script>
+</body>
+</html>

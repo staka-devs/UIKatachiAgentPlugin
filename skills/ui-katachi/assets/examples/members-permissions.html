@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>メンバー・権限管理のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .wrap table { width: 100%; border-collapse: collapse; } .wrap th, .wrap td { padding: .625rem .875rem; border-bottom: 1px solid var(--line); text-align: start; white-space: nowrap; }
+  .wrap select { width: auto; }
+  .dot::before { content: ""; display: inline-block; width: .625rem; height: .625rem; margin-right: .5rem; border-radius: 50%; background: var(--c); }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .fields { display: grid; gap: 1rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .375rem; padding: .375rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); }
+  .chips span { display: inline-flex; align-items: center; gap: .25rem; padding-left: .75rem; border-radius: var(--radius-l); background: var(--accent-soft); font-size: .9375rem; }
+  .chips span.bad { background: var(--danger-soft); outline: 2px solid var(--danger); }
+  .chips button { width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 1.125rem; cursor: pointer; }
+  .chips input:not([type="checkbox"]) { flex: 1; min-width: 10rem; width: auto; min-height: 2rem; border: 0; }
+  .roles { display: grid; gap: .5rem; }
+  .roles label { display: grid; grid-template-columns: auto 2.5rem 1fr; gap: .25rem .75rem; align-items: center; padding: .75rem 1rem; border: 1px solid var(--control); border-radius: var(--radius); cursor: pointer; }
+  .roles label:has(:checked) { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .roles svg.tone { width: 2.5rem; height: 2.5rem; padding: .5625rem; } .roles .small { font-weight: 400; }
+  .wait li { display: grid; grid-template-columns: 1fr auto; gap: .5rem 1rem; align-items: center; padding-block: .75rem; border-bottom: 1px solid var(--line); }
+  .can { display: inline-flex; align-items: center; gap: .375rem; } .can svg { width: 1.125rem; } .can.no { color: var(--muted); }
+  .log li { display: grid; grid-template-columns: 2.25rem 1fr auto; gap: .75rem; align-items: center; padding-block: .625rem; border-bottom: 1px solid var(--line); }
+  .hand { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; }
+  .hand > div:first-child { text-align: center; }
+  .hand li { display: grid; grid-template-columns: 2.5rem 1fr 10rem; gap: .75rem; align-items: center; padding-block: .625rem; border-bottom: 1px solid var(--line); }
+  .hand svg.tone { width: 2.5rem; height: 2.5rem; padding: .5625rem; }
+  @media (max-width: 40rem) { .hand { grid-template-columns: 1fr; } .wait li { grid-template-columns: 1fr; } .hand li { grid-template-columns: 2.5rem 1fr; } .hand li select { grid-column: 2; } .log li { grid-template-columns: 2.25rem 1fr; } .log li > .small { grid-column: 2; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>メンバー・権限管理</h1>
+<p class="muted">架空の修理店のチーム管理画面です。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="r1"><header class="label"><h2 id="r1">メンバー一覧</h2></header><div class="row" style="justify-content:space-between;margin-bottom:.75rem"><input type="search" id="find" aria-label="氏名・メールアドレスで検索" placeholder="氏名・メールアドレスで検索" style="max-width:18rem"><a class="button primary" href="#r2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>招待する</a></div><div class="wrap" tabindex="0" role="region" aria-label="メンバー"><table><thead><tr><th scope="col">氏名</th><th scope="col">ロール</th><th scope="col">最終利用日</th><th scope="col">2段階認証</th></tr></thead><tbody id="people"></tbody></table></div><p class="small" id="found" role="status" style="margin-top:.5rem"></p></section>
+<div class="pair">
+<section class="demo" aria-labelledby="r2"><header class="label"><h2 id="r2">招待・ロールの選択</h2></header><form class="panel fields" id="invite" novalidate><div><label for="mail">メールアドレス（Enterで追加）</label><div class="chips" id="chips" style="margin-top:.375rem"><input id="mail" type="email" autocomplete="off" aria-describedby="mail-error"></div><p class="error" id="mail-error" role="alert"></p></div><fieldset><legend style="margin-bottom:.375rem">ロール</legend><div class="roles"><label><input type="radio" name="role" value="受付" checked><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>受付<br><span class="small">注文を受け付けます。売上は閲覧できません</span></span></label><label><input type="radio" name="role" value="職人"><svg class="tone" style="--h:30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6a5 5 0 006 6l-9 9-4-4 9-9zM14 6l4-4M20 12l2-4"/></svg><span>職人<br><span class="small">作業を管理します。お客様の電話番号は閲覧できません</span></span></label><label><input type="radio" name="role" value="店長"><svg class="tone" style="--h:265" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15a4 4 0 100-8 4 4 0 000 8zM12 11h9v4M17 11v3"/></svg><span>店長<br><span class="small">すべての情報を閲覧でき、メンバーを追加できます</span></span></label></div></fieldset><button class="button primary" id="invite-go"></button></form></section>
+<section class="demo" aria-labelledby="r3"><header class="label"><h2 id="r3">招待中のメンバー</h2></header><ul class="plain panel wait" id="wait"><li><span><strong>sora@example.com</strong><br><span class="small">職人・有効期限まで5日</span></span><span class="row"><button type="button" class="button">再送</button><button type="button" class="button text">取り消す</button></span></li><li><span><strong>rin@example.com</strong><br><span class="tag tone" style="--h:10">期限切れ</span> <span class="small">受付・4月28日に招待</span></span><span class="row"><button type="button" class="button">再送</button><button type="button" class="button text">取り消す</button></span></li></ul></section>
+</div>
+<section class="demo" aria-labelledby="r4"><header class="label"><h2 id="r4">権限の一覧表</h2></header><div class="wrap" tabindex="0" role="region" aria-label="ロール別の権限"><table><thead><tr><th scope="col">機能</th><th scope="col">受付</th><th scope="col">職人</th><th scope="col">店長</th></tr></thead><tbody id="grid"></tbody></table></div><p class="small" id="grid-text" style="margin-top:.5rem">変更は、次に画面を開いたときから反映されます。店長の権限は変更できません。</p></section>
+<div class="pair">
+<section class="demo" aria-labelledby="r5"><header class="label"><h2 id="r5">操作履歴</h2></header><div class="panel"><select id="kind" aria-label="操作の種類で絞り込み"><option value="">すべての操作</option><option value="担当者">メンバー・権限</option><option value="金銭">金銭</option><option value="ログイン">ログイン・ログアウト</option></select><ol class="plain log" id="log"></ol></div></section>
+<section class="demo" aria-labelledby="r6"><header class="label"><h2 id="r6">削除前の引き継ぎ</h2></header><form class="panel hand" id="hand" novalidate><div><img class="avatar" src="img/person-3.svg" alt="" style="--size:6rem"><br><strong>あおいさん</strong><br><span class="small">職人</span></div><div><strong>担当業務を引き継ぐ</strong><ul class="plain"><li><svg class="tone" style="--h:40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.5M4 12h.5M4 18h.5"/></svg><span>進行中の注文<br><span class="small">3件</span></span><select aria-label="注文の引き継ぎ先"><option value="">選択してください</option><option>里見</option><option>みなと</option></select></li><li><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span>今後の予約<br><span class="small">2件</span></span><select aria-label="予約の引き継ぎ先"><option value="">選択してください</option><option>里見</option><option>みなと</option></select></li></ul><p class="error" id="hand-error" role="alert"></p><p class="small">削除すると、直ちにログインできなくなります。作成した記録と名前は残ります。</p><button class="button danger">あおいさんを削除</button></div></form></section>
+</div>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const people = [{ name: '里見 はる（あなた）', mail: 'haru@example.com', face: 5, role: '店長', last: '今日', two: true }, { name: 'みなと あき', mail: 'aki@example.com', face: 2, role: '店長', last: '今日', two: true }, { name: 'あおい りょう', mail: 'ryo@example.com', face: 3, role: '職人', last: '昨日', two: false }, { name: '森 ゆう', mail: 'yu@example.com', face: 1, role: '受付', last: '94日前', two: true }];
+  function table() { const word = by('find').value.trim(); const list = people.filter((person) => (person.name + person.mail).includes(word)); by('people').innerHTML = list.map((person) => `<tr><td><span class="row" style="flex-wrap:nowrap"><img class="avatar" src="img/person-${person.face}.svg" alt="" style="--size:2.5rem"><span><strong>${person.name}</strong><br><span class="small">${person.mail}</span></span></span></td><td><select data-mail="${person.mail}" aria-label="${person.name}のロール">${['受付', '職人', '店長'].map((role) => `<option ${role === person.role ? 'selected' : ''}>${role}</option>`).join('')}</select></td><td><span class="dot" style="--c:${person.last.includes('94') ? '#b0502c' : '#2f8f62'}">${person.last}${person.last.includes('94') ? '・長期間利用なし' : ''}</span></td><td>${person.two ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6"/></svg> 有効' : '<span class="tag tone" style="--h:40">未設定</span>'}</td></tr>`).join('') || '<tr><td colspan="4">該当するメンバーがいません</td></tr>'; by('found').textContent = `${list.length}人・店長${people.filter((person) => person.role === '店長').length}人`; }
+  by('find').addEventListener('input', table);
+  by('people').addEventListener('change', ({ target }) => { const person = people.find((one) => one.mail === target.dataset.mail); if (person.role === '店長' && people.filter((one) => one.role === '店長').length === 1) { target.value = '店長'; by('found').textContent = '店長が不在になるため、変更できません'; return; } person.role = target.value; table(); by('people').querySelector(`[data-mail="${person.mail}"]`).focus(); say(`${person.name}を${person.role}に変更しました（サンプル）`); });
+  table();
+
+  let mails = ['nagi@example.com'];
+  const good = (mail) => /^\S+@\S+\.\S+$/.test(mail);
+  function chips(focus) { by('chips').querySelectorAll('span').forEach((chip) => chip.remove()); mails.forEach((mail, i) => { const chip = document.createElement('span'); chip.className = good(mail) ? '' : 'bad'; chip.append(mail); const button = document.createElement('button'); button.type = 'button'; button.textContent = '×'; button.setAttribute('aria-label', `${mail}を削除`); button.addEventListener('click', () => { mails.splice(i, 1); chips(true); }); chip.append(button); by('mail').before(chip); }); const wrong = mails.filter((mail) => !good(mail)); by('mail-error').textContent = wrong.length ? `${wrong.join('、')} は、メールアドレスの形式が正しくありません` : ''; by('invite-go').disabled = !mails.length; by('invite-go').textContent = mails.length ? `${mails.length}人を「${by('invite').querySelector(':checked').value}」として招待` : 'メールアドレスを入力してください'; if (focus) by('mail').focus(); }
+  const add = () => { const list = by('mail').value.split(/[\s,、]+/).filter(Boolean); if (!list.length) return false; mails = [...new Set([...mails, ...list])]; by('mail').value = ''; chips(true); return true; };
+  by('mail').addEventListener('keydown', (event) => { if (event.isComposing) return; if ((event.key === 'Enter' || event.key === ',') && by('mail').value.trim()) { event.preventDefault(); add(); } if (event.key === 'Backspace' && !by('mail').value && mails.length) { mails.pop(); chips(true); } });
+  by('mail').addEventListener('change', add);
+  by('invite').addEventListener('change', (event) => { if (event.target.name === 'role') chips(); });
+  by('invite').addEventListener('submit', (event) => { event.preventDefault(); if (mails.some((mail) => !good(mail))) { by('mail').focus(); return; } say(`${mails.length}人に招待を送信しました（サンプル）`); mails = []; chips(); });
+  chips();
+  by('wait').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; const row = button.closest('li'); const mail = row.querySelector('strong').textContent; if (button.textContent === '取り消す') { row.remove(); say(`${mail}の招待を取り消しました（サンプル）`); } else { button.textContent = '✓ 送信済み'; row.querySelector('.tag')?.remove(); row.querySelector('.small').textContent = '有効期限まで7日'; say(`${mail}へ招待を再送しました（サンプル）`); } });
+
+  const levels = ['なし', '閲覧', '編集'];
+  const grid = { 注文: [2, 2, 2], お客様の電話番号: [2, 0, 2], 売上: [0, 0, 2], メンバー: [0, 0, 2] };
+  by('grid').innerHTML = Object.entries(grid).map(([name, list]) => `<tr><th scope="row">${name}</th>${list.map((level, i) => (i === 2 ? `<td><span class="can"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg>${levels[level]}</span></td>` : `<td><select data-name="${name}" data-old="${level}" aria-label="${['受付', '職人'][i]}の「${name}」">${levels.map((text, value) => `<option value="${value}" ${value === level ? 'selected' : ''}>${text}</option>`).join('')}</select></td>`)).join('')}</tr>`).join('');
+  by('grid').addEventListener('change', () => { const count = [...by('grid').querySelectorAll('select')].filter((select) => select.value !== select.dataset.old).length; by('grid-text').textContent = count ? `${count}件の権限を変更しました。次に画面を開いたときから反映されます（サンプル）` : '変更はありません'; });
+
+  const log = [['担当者', 2, 'みなと', '森さんのロールを「受付」に変更しました', '今日 11:02'], ['金銭', 5, '里見', 'N-109の代金3,200円を返金しました', '今日 09:48'], ['ログイン', 1, '森', '新しい端末からログインしました（湖口市）', '昨日 20:15'], ['担当者', 5, '里見', 'sora@example.com を招待しました', '5月12日']];
+  const history = () => { by('log').innerHTML = log.filter(([kind]) => !by('kind').value || kind === by('kind').value).map(([, face, who, what, when]) => `<li><img class="avatar" src="img/person-${face}.svg" alt="" style="--size:2.25rem"><span><strong>${who}</strong><br>${what}</span><span class="small">${when}</span></li>`).join(''); };
+  by('kind').addEventListener('change', history);
+  history();
+  by('hand').addEventListener('submit', (event) => { event.preventDefault(); const empty = [...by('hand').querySelectorAll('select')].find((select) => !select.value); by('hand-error').textContent = empty ? '引き継ぎ先をすべて選択してください' : ''; if (empty) empty.focus(); else say('最終確認へ進みます（サンプル）'); });
+</script>
+</body>
+</html>

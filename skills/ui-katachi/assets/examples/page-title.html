@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja" data-look="inn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ページタイトルのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .band { margin-top: 1rem; padding: 2rem 1.5rem; background: var(--accent-soft); border-radius: var(--radius); }
+  .band p { margin-bottom: 0; }
+  .title { margin: 0 0 .5rem; font-size: 1.75rem; }
+  .local { display: flex; flex-wrap: wrap; gap: .25rem .5rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+  .local a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 .875rem; border-radius: var(--radius); color: inherit; }
+  .local [aria-current] { background: var(--surface); font-weight: 700; text-decoration: none; }
+  .pick { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem 1.25rem; margin-top: 1.25rem; }
+  .x-photo { position: relative; display: grid; }
+  .x-photo > * { grid-area: 1 / 1; }
+  .x-photo .photo { height: 100%; min-height: 15rem; max-height: 24rem; aspect-ratio: auto; }
+  .x-photo div { align-self: end; padding: 1.25rem 1.5rem; background: rgb(0 0 0 / .76); color: #fff; border-radius: 0 0 var(--radius) var(--radius); }
+  .x-photo h3, .x-photo p { margin: 0; }
+  .x-action { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>ページタイトル</h1>
+  <p class="muted">3つの型を並べるため、見出しに <code>h3</code> を使用しています。実際のページでは <code>h1</code> を使用してください。</p>
+  <section class="demo" aria-labelledby="lead-title"><header class="label"><h2 id="lead-title">カテゴリー名と要約つき</h2></header>
+    <div class="band">
+      <p class="muted">ごみ・資源</p>
+      <h3 class="title">粗大ごみの出し方</h3>
+      <p>受付の予約、手数料、当日の置き場所を順にご説明します。</p>
+    </div>
+  </section>
+  <section class="demo" aria-labelledby="local-title"><header class="label"><h2 id="local-title">同じカテゴリーのリンクつき</h2></header>
+    <div class="band">
+      <h3 class="title">会社の沿革</h3>
+      <nav aria-label="会社案内">
+        <ul class="local"><li><a href="#main">会社概要</a></li><li><a href="#main" aria-current="page">沿革</a></li><li><a href="#main">所在地</a></li></ul>
+      </nav>
+    </div>
+  </section>
+  <section class="demo" aria-labelledby="filter-title"><header class="label"><h2 id="filter-title">絞り込みつき</h2></header>
+    <div class="band">
+      <h3 class="title">イベント</h3>
+      <div class="pick">
+        <div><label for="state">開催状況</label><select id="state"><option value="">すべて</option><option>開催中</option><option>開催予定</option></select></div>
+        <p id="count" role="status"></p>
+      </div>
+    </div>
+    <ul id="events"><li data-state="開催中">草木染めの展示（開催中）</li><li data-state="開催予定">春の写生会（開催予定）</li><li data-state="開催予定">親子木工教室（開催予定）</li></ul>
+  </section>
+  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">写真を背景にした型</h2></header><div class="x-photo"><img class="photo" src="img/tent.svg" alt=""><div><p>施設案内</p><h3 class="title">川辺のキャンプ場</h3></div></div></section>
+  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">主要ボタンつき</h2></header><div class="band x-action"><div><h3 class="title">春の写生会</h3><p>5月10日（日）・中央公園・無料</p></div><a class="button primary" href="#x2">参加を申し込む</a></div></section>
+  <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">背景なし</h2></header><h3 class="title">お知らせの配信設定</h3><p>手続きや設定の画面では、見出しの直後から作業を始められるようにします。</p></section>
+</main>
+<script>
+  const state = document.getElementById('state');
+  const events = [...document.querySelectorAll('#events li')];
+  function filter() {
+    events.forEach((item) => { item.hidden = Boolean(state.value) && item.dataset.state !== state.value; });
+    document.getElementById('count').textContent = `${events.filter((item) => !item.hidden).length}件`;
+  }
+  state.addEventListener('change', filter);
+  filter();
+</script>
+</body>
+</html>

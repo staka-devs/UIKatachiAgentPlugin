@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会員証・チケットのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .phone { width: min(100%, 22rem); }
+  .pass { position: relative; padding: 1.5rem; border-radius: var(--radius-l); background: #0f5a54; color: #fff; overflow: hidden; }
+  .pass > * { position: relative; }
+  .pass h3 { margin: 0; color: #fff; }
+  .pass .row svg { flex: none; width: 2.25rem; height: 2.25rem; }
+  .code { display: grid; justify-items: center; margin-top: 1.25rem; padding: 1rem; border-radius: var(--radius); background: #fff; color: #17201f; }
+  .bars { width: 100%; height: 4.5rem; }
+  .code p { margin: .5rem 0 0; font: 700 1rem ui-monospace, monospace; letter-spacing: .15em; }
+  .stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; max-width: 28rem; margin: 0; padding: 0; list-style: none; }
+  .stamps li { display: grid; place-items: center; aspect-ratio: 1; border: 2px dashed var(--control); border-radius: 50%; font-weight: 700; color: var(--muted); }
+  .stamps .on { border: 3px solid #b83a2b; color: #b83a2b; background: #fbe6e0; rotate: calc(var(--r) * 1deg); }
+  .stamps .goal { border-color: var(--gold); border-style: solid; }
+  .stamps svg { width: 60%; }
+  .rest { display: grid; grid-template-columns: 11rem 1fr; gap: 1.5rem; align-items: center; }
+  .tear { display: grid; grid-template-columns: repeat(5, 1fr); gap: .25rem; margin: 1rem 0; }
+  .tear span { padding: .75rem 0; border: 2px dashed var(--accent); border-radius: var(--radius-s); background: var(--accent-soft); text-align: center; font-weight: 700; }
+  .tear .used { border-color: var(--line); background: none; color: var(--muted); text-decoration: line-through; }
+  .ticket { border-radius: var(--radius-l); background: var(--surface); box-shadow: 0 10px 28px rgb(0 0 0 / .2); overflow: hidden; }
+  .ticket > .photo { border-radius: 0; aspect-ratio: 2; display: block; }
+  .ticket > div { padding: 1.25rem; }
+  .ticket dl { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 0; }
+  .ticket dt { font-size: .8125rem; color: var(--muted); }
+  .ticket dd { margin: 0; font-weight: 700; }
+  .stub { position: relative; border-top: 3px dotted var(--control); text-align: center; }
+  .stub::before, .stub::after { content: ""; position: absolute; top: -.75rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--bg); }
+  .stub::before { left: -.75rem; } .stub::after { right: -.75rem; }
+  .qr { width: 10rem; padding: .75rem; border-radius: var(--radius-s); background: #fff; }
+  .used .qr { opacity: .15; }
+  .used-mark { position: absolute; left: 50%; top: 5.5rem; translate: -50% -50%; rotate: -14deg; padding: .25rem 1rem; border: 4px solid #b83a2b; border-radius: var(--radius-s); color: #b83a2b; font-size: 1.75rem; font-weight: 800; background: #fff; }
+  .pair { display: grid; grid-template-columns: minmax(0, 22rem) 1fr; gap: 2rem; align-items: start; }
+  .share li { display: flex; align-items: center; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  .share li > :last-child { margin-left: auto; }
+  .cannot li { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; }
+  .cannot h3, .cannot p { margin: 0 0 .375rem; }
+  .wallet { display: inline-flex; align-items: center; gap: .75rem; min-height: 3.25rem; padding: .5rem 1.5rem; border: 0; border-radius: .75rem; background: #111; color: #fff; font: inherit; font-weight: 700; cursor: pointer; outline-offset: 3px; }
+  .wallet svg { width: 2rem; height: 2rem; }
+  @media (max-width: 40rem) { .pair, .rest { grid-template-columns: 1fr; } .rest .photo { max-width: 11rem; } .share li { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>会員証・チケット</h1>
+<p class="muted">架空の植物園の会員証とチケットです。バーコードとQRコード風の図柄は飾りで、読み取れません。</p>
+<section class="demo" aria-labelledby="m1"><header class="label"><h2 id="m1">会員証</h2></header><div class="phone pass"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>みどり湖植物園</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8"/></svg></div><p style="margin:1.25rem 0 0">森川 あおい さん<br><span class="small">有効期限 2027年3月31日</span></p><div class="code"><svg class="bars" id="bars" viewBox="0 0 190 40" preserveAspectRatio="none" aria-hidden="true"></svg><p>1042 7730 18</p></div></div><p class="small">読み取れない場合は、会員番号を係員にお伝えください。</p></section>
+<section class="demo" aria-labelledby="m2"><header class="label"><h2 id="m2">スタンプカード</h2></header><div class="panel" style="max-width:32rem"><p id="stamp-text" role="status"></p><ol class="stamps" id="stamps"></ol><button type="button" class="button" id="stamp" style="margin-top:1rem">来園スタンプを押す（サンプル）</button><p class="small" style="margin:.75rem 0 0">有効期限は、最後のスタンプから1年間です。</p></div></section>
+<section class="demo" aria-labelledby="m3"><header class="label"><h2 id="m3">回数券</h2></header><div class="panel rest"><img class="photo" src="img/pool.svg" alt="25mプール"><div><h3>温水プール 5回券</h3><p style="margin:0">残り <strong style="font-size:2rem">3</strong> 回</p><div class="tear" aria-hidden="true"><span class="used">1</span><span class="used">2</span><span>3</span><span>4</span><span>5</span></div><p class="small" style="margin:0">有効期限 9月30日・前回利用 5月8日</p></div></div></section>
+<section class="demo" aria-labelledby="m4"><header class="label"><h2 id="m4">電子チケット（分配・入場処理）</h2></header><div class="pair"><div class="ticket" id="ticket"><img class="photo" src="img/stage.svg" alt="幕の上がった舞台"><div><h3>湖畔の夏公演</h3><dl><div><dt>日時</dt><dd>7月18日（土）17:00</dd></div><div><dt>開場</dt><dd>16:15</dd></div><div><dt>席</dt><dd>C列 5番</dd></div><div><dt>入口</dt><dd>東口</dd></div></dl></div><div class="stub"><svg class="qr" id="qr" viewBox="0 0 21 21" role="img" aria-label="入場用コードの見本" shape-rendering="crispEdges"></svg><p class="small" id="ticket-state" role="status" style="margin:.5rem 0 1rem">入口でこの画面をご提示ください</p><button type="button" class="button" id="use">係員用: 入場処理</button></div></div><div><h3>チケット4枚のうち、3枚を分配できます</h3><p class="small">相手が受け取るまでは、分配を取り消せます。</p><ul class="plain share" id="share"><li><img class="avatar" src="img/person-3.svg" alt="" style="--size:3rem"><span>C列 5番<br><span class="small">ご本人</span></span><span class="tag tone" style="--h:150">保有中</span></li><li><img class="avatar" src="img/person-2.svg" alt="" style="--size:3rem"><span>C列 6番<br><span class="small">森 ゆき</span></span><span class="tag tone" style="--h:205">受け取り済み</span></li><li><svg class="tone" style="--h:45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg><span>C列 7番<br><span class="small" data-to>未分配</span></span><button type="button" class="button" data-give aria-label="C列 7番を分配する">分配する</button></li><li><svg class="tone" style="--h:45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg><span>C列 8番<br><span class="small" data-to>未分配</span></span><button type="button" class="button" data-give aria-label="C列 8番を分配する">分配する</button></li></ul></div></div></section>
+<section class="demo" aria-labelledby="m5"><header class="label"><h2 id="m5">使用できないチケット</h2></header><ul class="plain grid cannot"><li class="panel"><svg class="tone" style="--h:45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l4 2M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg><div><h3>入場時間前</h3><p>16:15からご入場いただけます。</p><a href="#m4">開場時刻を確認</a></div></li><li class="panel"><svg class="tone" style="--h:10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><div><h3>有効期限切れ</h3><p>有効期限は3月31日でした。</p><a href="#m3">新しいチケットを購入</a></div></li><li class="panel"><svg class="tone" style="--h:265" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg><div><h3>使用済みです</h3><p>本日16:21に東口で使用されました。</p><a href="#m5">お心当たりのない場合</a></div></li></ul></section>
+<section class="demo" aria-labelledby="m6"><header class="label"><h2 id="m6">ウォレットへの追加</h2></header><div class="panel"><div class="row"><button type="button" class="wallet" id="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18"/></svg>ウォレットへの追加</button><a href="#m4">画面に表示して使用</a></div><p id="wallet-text" role="status"></p><p class="small muted">実際の製品では、各社が配布する公式のボタンを使用してください。</p></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  let seed = 7;
+  const random = () => { seed = seed * 16807 % 2147483647; return seed / 2147483647; };
+  let at = 0;
+  let bars = '';
+  while (at < 186) { const width = 1 + Math.floor(random() * 3); bars += `<rect x="${at}" width="${width}" height="40"/>`; at += width + 1 + Math.floor(random() * 3); }
+  by('bars').innerHTML = bars;
+  const eye = (x, y) => `<path d="M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5zM${x + 2} ${y + 2}h3v3h-3z" fill-rule="evenodd"/>`;
+  let dots = eye(0, 0) + eye(14, 0) + eye(0, 14);
+  for (let y = 0; y < 21; y += 1) for (let x = 0; x < 21; x += 1) if (!((x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12)) && random() > .52) dots += `<path d="M${x} ${y}h1v1h-1z"/>`;
+  by('qr').innerHTML = dots;
+
+  let stamps = 7;
+  const leaf = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8"/></svg>';
+  function card() {
+    by('stamps').innerHTML = Array.from({ length: 10 }, (_, index) => `<li class="${index < stamps ? 'on' : index === 9 ? 'goal' : ''}" style="--r:${(index * 37) % 30 - 15}">${index < stamps ? `${leaf}<span class="visually-hidden">${index + 1} スタンプ済み</span>` : index === 9 ? '苗木' : index + 1}</li>`).join('');
+    by('stamp-text').innerHTML = stamps === 10 ? '<strong>スタンプが10個たまりました。苗木を1つプレゼントします。</strong>' : `<strong>あと${10 - stamps}個</strong>で、お好きな苗木を1つプレゼント。`;
+    by('stamp').setAttribute('aria-disabled', String(stamps === 10));
+  }
+  by('stamp').addEventListener('click', () => { if (stamps < 10) { stamps += 1; card(); } });
+  card();
+
+  let sure = false;
+  by('use').addEventListener('click', () => {
+    if (!sure) { sure = true; by('use').textContent = 'もう一度押すと入場済みになります'; by('ticket-state').textContent = '入場済みにすると、取り消せません'; return; }
+    by('ticket').classList.add('used');
+    by('qr').insertAdjacentHTML('afterend', '<span class="used-mark" aria-hidden="true">入場済み</span>');
+    by('ticket-state').textContent = '7月18日 16:21に東口から入場しました';
+    by('use').hidden = true;
+  });
+  by('share').addEventListener('click', (event) => { const button = event.target.closest('[data-give]'); if (!button) return; const given = button.textContent === '分配する'; const seat = button.getAttribute('aria-label').slice(0, 5); button.textContent = given ? '取り消す' : '分配する'; button.setAttribute('aria-label', `${seat}を${button.textContent}`); button.previousElementSibling.querySelector('[data-to]').textContent = given ? '受け取り待ち（サンプル）' : '未分配'; });
+  by('wallet').addEventListener('click', () => { by('wallet-text').textContent = '追加しました。入口に近づくと、チケットが自動で表示されます（サンプル）'; });
+</script>
+</body>
+</html>

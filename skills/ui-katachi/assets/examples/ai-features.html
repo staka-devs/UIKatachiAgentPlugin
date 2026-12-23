@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIアシスト機能のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .ai { --h: 268; display: inline-flex; align-items: center; gap: .375rem; padding: .125rem .75rem .125rem .5rem; border: 1px solid; border-radius: var(--radius-l); font-size: .8125rem; font-weight: 700; }
+  .ai svg { width: 1rem; height: 1rem; }
+  .made { position: relative; }
+  .made .ai { position: absolute; left: .75rem; bottom: .75rem; }
+  .panel textarea { margin-top: .375rem; }
+  .draft { margin-bottom: 1rem; padding: 1rem; border-radius: var(--radius); }
+  .draft .pills label { min-height: 2.75rem; }
+  .draft label { color: var(--text); }
+  .ghost { position: relative; margin-top: .375rem; }
+  .ghost textarea { position: relative; margin: 0; background: none; min-height: 7rem; }
+  .ghost div { position: absolute; inset: 0; padding: .5rem .75rem; border: 1px solid transparent; border-radius: var(--radius); background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; color: transparent; }
+  .ghost span { color: var(--muted); }
+  kbd { padding: .0625rem .4375rem; border: 1px solid var(--control); border-radius: 5px; background: var(--surface); font: 600 .8125rem/1.5 ui-monospace, monospace; }
+  .gist { padding: 1rem 1.25rem; border-radius: var(--radius); }
+  .gist ul { margin: .5rem 0 0; padding-left: 1.25rem; }
+  .gist li { padding-block: .25rem; color: var(--text); }
+  .talk :target { outline: 4px solid var(--gold); }
+  .talk [id] { scroll-margin-top: 1rem; }
+  .result { min-height: 6.5rem; }
+  .tools { display: flex; flex-wrap: wrap; gap: .375rem; align-items: center; }
+  .tools .button { padding-inline: .75rem; }
+  .tools [aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .page { font-size: 1.0625rem; line-height: 2.1; }
+  .page del { background: var(--danger-soft); text-decoration-color: var(--danger); text-decoration-thickness: 2px; }
+  .page ins { background: var(--accent-soft); text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+  .page [data-fix].now { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+  .fix { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding-top: .75rem; border-top: 1px solid var(--line); }
+  .page mark { background: color-mix(in srgb, #7b61c9 28%, transparent); color: inherit; }
+  .bubble { width: fit-content; margin-bottom: .5rem; display: flex; flex-wrap: wrap; border-radius: var(--radius); background: #17211f; box-shadow: 0 6px 18px rgb(0 0 0 / .3); }
+  .bubble button { display: inline-flex; align-items: center; gap: .375rem; min-height: 2.75rem; padding: 0 .875rem; border: 0; background: none; color: #fff; font: 600 .9375rem/1.4 system-ui, sans-serif; cursor: pointer; }
+  .bubble svg { width: 1.125rem; }
+  .bubble :focus-visible { outline-color: #fff; outline-offset: -4px; }
+  .cite a { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; margin-inline: .125rem; border-radius: var(--radius-s); background: var(--accent-soft); font-size: .8125rem; font-weight: 700; text-decoration: none; }
+  .papers { display: grid; gap: .625rem; }
+  .papers li { display: grid; grid-template-columns: auto 1fr; gap: .875rem; align-items: center; padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius); }
+  .papers li:target { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold); }
+  .papers svg.tone { width: 2.75rem; height: 2.75rem; padding: .625rem; }
+  .plan li { display: grid; grid-template-columns: 2rem 1fr auto; gap: .75rem; align-items: center; min-height: 3.25rem; border-bottom: 1px solid var(--line); }
+  .plan .mark { display: grid; place-items: center; width: 1.875rem; height: 1.875rem; border: 2px solid var(--control); border-radius: 50%; font-weight: 700; }
+  .plan .ok .mark { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .plan .now .mark { border-color: var(--line); border-top-color: var(--accent); color: transparent; animation: turn .8s linear infinite; }
+  @keyframes turn { to { rotate: 1turn; } }
+  .over { display: grid; grid-template-columns: repeat(6, 1fr); gap: .375rem; margin-block: .75rem; }
+  .over .photo { aspect-ratio: 1; border-radius: var(--radius-s); }
+  @media (max-width: 40rem) { .over { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>AIアシスト機能</h1>
+<p class="muted">実際のAIには接続していません。文章も回答も、あらかじめ用意したサンプルです。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<div class="pair">
+<section class="demo" aria-labelledby="a1"><header class="label"><h2 id="a1">AI利用の表示</h2></header><article class="panel"><div class="made"><img class="photo" src="img/forest.svg" alt="朝の森の小道"><span class="ai tone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg>AI生成画像</span></div><h3 style="margin-top:1rem">梅雨入り前に歩きたい、森の散歩道3選</h3><p style="margin:.5rem 0"><span class="ai tone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg>AIが下書き・編集部が確認</span></p><p class="small" style="margin:0">佐野 遥が5月10日に3コースを歩き、所要時間と通行状況を確認しました。<a href="#a1">AIの利用方針</a></p></article></section>
+<section class="demo" aria-labelledby="a2"><header class="label"><h2 id="a2">下書きの生成・再生成・評価</h2></header><div class="panel"><form class="draft tone" id="draft" style="--h:268"><label for="memo">伝えたい内容</label><textarea id="memo" rows="2">土曜は雨。ガーデニングの会は来週に延期。</textarea><fieldset style="margin-block:.75rem"><legend class="visually-hidden">文体</legend><div class="pills"><label><input type="radio" name="tone" value="0" checked>丁寧</label><label><input type="radio" name="tone" value="1">カジュアル</label><label><input type="radio" name="tone" value="2">簡潔</label></div></fieldset><button class="button primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg>下書きを生成</button></form><strong>下書き <span class="small" id="which"></span></strong><p class="result" id="result" style="margin:.375rem 0"></p><div class="tools"><button type="button" class="button" id="prev" aria-label="前の案">←</button><button type="button" class="button" id="next" aria-label="次の案">→</button><button type="button" class="button" id="remake"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg>再生成</button><button type="button" class="button" id="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h11v12H9zM5 15H4V3h11v2"/></svg>コピー</button><button type="button" class="button" data-rate="良い回答" aria-label="良い回答" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11v9H3v-9zM7 11l4-8c2 0 3 1 3 3v4h5c1.5 0 2 1 2 2l-2 6c0 1-1 2-2 2H7"/></svg></button><button type="button" class="button" data-rate="改善が必要" aria-label="改善が必要" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 13V4h4v9zM17 13l-4 8c-2 0-3-1-3-3v-4H5c-1.5 0-2-1-2-2l2-6c0-1 1-2 2-2h10"/></svg></button></div><p id="rated" role="status" class="small" style="margin:.5rem 0 0"></p></div></section>
+</div>
+<div class="pair">
+<section class="demo" aria-labelledby="a3"><header class="label"><h2 id="a3">入力候補の表示</h2></header><div class="panel"><label for="ghost">お礼の返信</label><div class="ghost"><div aria-hidden="true"><i id="typed" style="font-style:normal"></i><span id="more"></span></div><textarea id="ghost" aria-describedby="ghost-help">先日は、庭の手入れを</textarea></div><p class="small" id="ghost-help" style="margin:.5rem 0"><kbd>Tab</kbd> で候補を入力　<kbd>Esc</kbd> で消去</p><button type="button" class="button" id="take">候補を入力</button></div></section>
+<section class="demo" aria-labelledby="a4"><header class="label"><h2 id="a4">会話の要約</h2></header><div class="panel" style="padding:0;overflow:hidden"><div style="padding:1rem 1rem 0"><div class="gist tone" style="--h:268"><span class="ai tone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg>AIによる要約</span><ul><li>ガーデニングの会は5月30日に変更 <a href="#talk1">元の発言</a></li><li>道具は佐野さんが用意 <a href="#talk2">元の発言</a></li></ul></div></div><ul class="talk"><li id="talk1"><img class="avatar" src="img/person-6.svg" alt=""><div>土曜は雨の予報ですね。30日に延期しませんか。</div></li><li><img class="avatar" src="img/person-5.svg" alt=""><div>賛成です。30日なら空いています。</div></li><li id="talk2"><img class="avatar" src="img/person-2.svg" alt=""><div>では30日にしましょう。はさみと手袋は、私が人数分用意します。</div></li></ul></div></section>
+</div>
+<section class="demo" aria-labelledby="a5"><header class="label"><h2 id="a5">修正案の確認</h2></header><div class="panel"><p class="page" id="page">ガーデニングの会は、<span data-fix data-why="意味が重複しています"><del>まず最初に</del><ins>はじめに</ins></span>草取りをします。<span data-fix data-why="人数を具体的に書くと、準備しやすくなります"><del>何人か参加するので</del><ins>8人が参加するので</ins></span>、手袋をご用意ください。終了後は、<span data-fix data-why="冗長な表現を短くします"><del>みんなで一緒にお茶を飲むことができます</del><ins>お茶の時間を設けます</ins></span>。</p><div class="fix" id="fix"><span id="why" role="status"></span><span class="row"><button type="button" class="button primary" data-take="yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg>修正する</button><button type="button" class="button" data-take="no">そのままにする</button><button type="button" class="button text" id="undo">すべて元に戻す</button></span></div></div></section>
+<div class="pair">
+<section class="demo" aria-labelledby="a6"><header class="label"><h2 id="a6">選択した文章の書き換え</h2></header><div class="panel"><div class="bubble" id="bubble" role="toolbar" aria-label="選択した文章をAIで編集"><button type="button" data-ask="short"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg>短くする</button><button type="button" data-ask="soft">やさしくする</button><button type="button" data-ask="undo" hidden>元に戻す</button></div><p class="page" style="margin:0">明日は朝9時に集合します。<mark id="mark">雨天時の開催可否につきましては、当日の午前7時までにご連絡いたします。</mark>歩きやすい靴でお越しください。</p></div></section>
+<section class="demo" aria-labelledby="a7"><header class="label"><h2 id="a7">出典つきの回答</h2></header><div class="panel"><strong>休暇はいつまでに申請すればよいですか</strong><p class="cite" style="margin:.75rem 0">1日の休暇は、前日の正午までに申請してください<a href="#src1" aria-label="1 出典">1</a>。4日以上休む場合は、2週間前までに上長へ相談する必要があります<a href="#src2" aria-label="2 出典">2</a>。</p><ol class="plain papers"><li id="src1"><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5"/></svg><span><strong>1 就業の手引き</strong><br><span class="small">第4章「休暇」・2026年4月1日更新</span></span></li><li id="src2"><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.5M4 12h.5M4 18h.5"/></svg><span><strong>2 長期休暇の申請方法</strong><br><span class="small">2番目の見出し・2025年11月8日更新</span></span></li></ol><p class="small" style="margin:.75rem 0 0">社内資料126件から検索しました。解決しない場合は、総務部へお問い合わせください。</p></div></section>
+</div>
+<section class="demo" aria-labelledby="a8"><header class="label"><h2 id="a8">実行計画の確認と停止</h2></header><div class="panel"><strong id="plan-title">写真24枚に説明文を付けます</strong><p class="small" style="margin:.25rem 0 0">元の写真は変更しません。説明文は下書きとして保存し、公開はしません。所要時間は約2分です。</p><div class="over" aria-hidden="true"><img class="photo" src="img/lake.svg" alt=""><img class="photo" src="img/cat.svg" alt=""><img class="photo" src="img/cake.svg" alt=""><img class="photo" src="img/market.svg" alt=""><img class="photo" src="img/dog.svg" alt=""><img class="photo" src="img/sunset.svg" alt=""></div><ol class="plain plan" id="plan"><li><span class="mark">1</span>写真を解析する<span class="small">24枚</span></li><li><span class="mark">2</span>説明文を作成する<span class="small">24件</span></li><li><span class="mark">3</span>人物が写る写真を抽出する<span class="small">要確認</span></li></ol><p id="plan-text" role="status" style="margin:.75rem 0">開始する前に、対象と手順をご確認ください。</p><div class="row"><button type="button" class="button primary" id="run">この計画で開始する</button><button type="button" class="button" id="halt" hidden>停止する</button></div></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const texts = [['土曜は雨の予報のため、ガーデニングの会を来週の土曜に延期いたします。ご都合が合わない方は、ご連絡ください。', '雨天が見込まれるため、今週のガーデニングの会は来週の土曜に変更いたします。何とぞよろしくお願いいたします。'], ['土曜は雨みたい。ガーデニングの会は来週の土曜にしよう。来られない人は教えてね。', '残念ながら土曜は雨の予報。来週の土曜に集まりましょう。'], ['雨の予報のため、ガーデニングの会は来週の土曜に延期。', '雨天のため延期。次回は来週の土曜。']];
+  const drafts = [];
+  let at = -1;
+  function make() { const tone = by('draft').elements.tone.value; const count = drafts.filter((draft) => draft.tone === tone).length; drafts.push({ tone, text: texts[tone][count % 2] }); at = drafts.length - 1; draw(); }
+  function draw() {
+    by('result').textContent = drafts[at].text;
+    by('which').textContent = `${at + 1} / ${drafts.length}案`;
+    by('prev').disabled = at === 0;
+    by('next').disabled = at === drafts.length - 1;
+    document.querySelectorAll('[data-rate]').forEach((button) => button.setAttribute('aria-pressed', String(drafts[at].rate === button.dataset.rate)));
+  }
+  by('draft').addEventListener('submit', (event) => { event.preventDefault(); if (!by('memo').value.trim()) { by('memo').focus(); by('rated').textContent = '伝えたい内容を入力してください'; return; } make(); say(`下書きを生成しました。${drafts[at].text}`); });
+  by('remake').addEventListener('click', () => { make(); by('rated').textContent = '新しい案を生成しました。前の案も残っています'; });
+  by('prev').addEventListener('click', () => { at -= 1; draw(); });
+  by('next').addEventListener('click', () => { at += 1; draw(); });
+  by('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(drafts[at].text); by('rated').textContent = 'コピーしました'; } catch { by('rated').textContent = 'コピーできませんでした。文章を選択してコピーしてください'; } });
+  document.querySelectorAll('[data-rate]').forEach((button) => button.addEventListener('click', () => { drafts[at].rate = button.dataset.rate; draw(); by('rated').textContent = `「${button.dataset.rate}」の評価を受け付けました。今後の改善に活用します（サンプル）`; }));
+  make();
+
+  const endings = [['庭の手入れを', '手伝っていただき、ありがとうございました。'], ['ありがとうございました。', 'おかげさまで、花がきれいに咲いています。'], ['咲いています。', 'また来月も、よろしくお願いします。']];
+  let off = false;
+  function ghost() { const text = by('ghost').value; by('typed').textContent = text; by('more').textContent = off ? '' : endings.find(([end]) => text.endsWith(end))?.[1] ?? ''; by('take').disabled = !by('more').textContent; }
+  function take() { by('ghost').value += by('more').textContent; ghost(); by('ghost').focus(); }
+  by('ghost').addEventListener('input', () => { off = false; ghost(); });
+  by('ghost').addEventListener('keydown', (event) => { if (event.key === 'Tab' && !event.shiftKey && by('more').textContent) { event.preventDefault(); take(); } if (event.key === 'Escape') { off = true; ghost(); } });
+  by('take').addEventListener('click', take);
+  ghost();
+
+  const first = by('page').innerHTML;
+  function next() {
+    const all = [...by('page').querySelectorAll('[data-fix]')];
+    all.forEach((one, index) => one.classList.toggle('now', !index));
+    by('why').textContent = all.length ? `残り${all.length}か所: ${all[0].dataset.why}` : 'すべて確認しました';
+    by('fix').querySelectorAll('[data-take]').forEach((button) => { button.hidden = !all.length; });
+  }
+  by('fix').addEventListener('click', (event) => { const answer = event.target.closest('[data-take]')?.dataset.take; if (!answer) return; const now = by('page').querySelector('.now'); now.replaceWith(now.querySelector(answer === 'yes' ? 'ins' : 'del').textContent); next(); if (!by('page').querySelector('.now')) by('undo').focus(); });
+  by('undo').addEventListener('click', () => { by('page').innerHTML = first; next(); });
+  next();
+
+  const original = by('mark').textContent;
+  const asks = { short: '雨天時は、朝7時までに連絡します。', soft: '雨が降ったときは、集まるかどうかを朝7時までにお知らせしますね。', undo: original };
+  by('bubble').addEventListener('click', (event) => { const ask = event.target.closest('button')?.dataset.ask; if (!ask) return; by('mark').textContent = asks[ask]; by('bubble').querySelector('[data-ask="undo"]').hidden = ask === 'undo'; if (ask === 'undo') by('bubble').querySelector('button').focus(); say(`選択した文章を変更しました。${asks[ask]}`); });
+
+  let step = -1;
+  let timer;
+  const steps = [...by('plan').children];
+  function plan() { steps.forEach((row, index) => { row.className = index < step ? 'ok' : index === step ? 'now' : ''; row.firstElementChild.textContent = index < step ? '✓' : index + 1; }); }
+  function finish(text, button) { clearInterval(timer); by('halt').hidden = true; by('run').hidden = false; by('run').textContent = button; by('plan-text').textContent = text; by('run').focus(); }
+  by('run').addEventListener('click', () => {
+    if (step < 0 || step >= 3) step = 0;
+    plan();
+    by('run').hidden = true;
+    by('halt').hidden = false;
+    by('halt').focus();
+    by('plan-text').textContent = '作業中です。いつでも停止できます';
+    timer = setInterval(() => { step += 1; plan(); if (step === 3) finish('24枚分の下書きができました。人物が写る3枚は、公開前にご確認ください', '最初から見る'); }, 1200);
+  });
+  by('halt').addEventListener('click', () => { const done = step; steps[step]?.classList.remove('now'); finish(`停止しました。${done ? `${done}番目の手順まで完了し、` : ''}作成済みの説明文は下書きに残っています`, '続きから再開する'); });
+</script>
+</body>
+</html>

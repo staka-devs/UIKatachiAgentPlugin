@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理画面の一覧のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .tools { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-block: .75rem; }
+  .tools select { width: auto; }
+  .tools details { position: relative; }
+  .tools summary { list-style: none; }
+  .tools details > div { position: absolute; z-index: 4; right: 0; width: 17rem; padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 12px 32px rgb(0 0 0 / .25); }
+  .cols li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; }
+  .wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .wrap table { width: 100%; border-collapse: collapse; }
+  .wrap th, .wrap td { padding: .5rem .75rem; border-bottom: 1px solid var(--line); text-align: start; white-space: nowrap; }
+  .wrap tr:has(.pick:checked) { background: var(--accent-soft); }
+  .wrap .photo { width: 3rem; aspect-ratio: 1; border-radius: var(--radius-s); }
+  .wrap td select, .wrap td input:not([type="checkbox"]) { width: auto; min-width: 7rem; }
+  .wrap .n { text-align: end; }
+  .bulk { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .625rem 1rem; border-radius: var(--radius); background: var(--deep); color: #fff; margin-bottom: .75rem; }
+  .bulk select { width: auto; }
+  #menu { position: fixed; inset: auto; margin: 0; min-width: 11rem; padding: .375rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: 0 12px 32px rgb(0 0 0 / .25); }
+  #menu button { display: flex; align-items: center; gap: .625rem; width: 100%; min-height: 2.75rem; padding: 0 .75rem; border: 0; border-radius: var(--radius-s); background: none; color: inherit; font: inherit; cursor: pointer; }
+  #menu button:hover { background: var(--accent-soft); } #menu button:last-child { margin-top: .375rem; border-top: 1px solid var(--line); border-radius: 0 0 6px 6px; color: var(--danger); }
+  .lines td input { min-width: 4.5rem; }
+  .board { display: grid; grid-template-columns: repeat(3, minmax(14rem, 1fr)); gap: .75rem; overflow-x: auto; }
+  .lane { padding: .75rem; border-radius: var(--radius); background: light-dark(#e9eeed, #141c1b); }
+  .lane.over { outline: 3px dashed var(--accent); }
+  .lane h3 { display: flex; justify-content: space-between; margin-bottom: .75rem; }
+  .lane ul { display: grid; align-content: start; gap: .625rem; min-height: 6rem; }
+  .lane li { display: grid; gap: .5rem; padding: .75rem; cursor: grab; }
+  .lane .photo { aspect-ratio: 16 / 8; }
+  .lane li > .row { justify-content: space-between; flex-wrap: nowrap; }
+  .gantt { display: grid; grid-template-columns: 11rem repeat(14, minmax(2.25rem, 1fr)); min-width: 44rem; }
+  .gantt > * { padding: .375rem; border-bottom: 1px solid var(--line); font-size: .875rem; }
+  .gantt .day { text-align: center; color: var(--muted); }
+  .gantt .off { background: light-dark(#eef2f1, #141c1b); }
+  .gantt .who { display: flex; align-items: center; gap: .5rem; grid-column: 1; }
+  .gantt .cell { padding: 0; }
+  .gantt .bar { z-index: 1; align-self: center; margin-block: .5rem; padding: .25rem .625rem; border: 0; border-radius: var(--radius-s); background: #2f6fa3; color: #fff; font-weight: 600; white-space: nowrap; }
+  .gantt .late { background: #b3261e; } .gantt .done { background: #4f625f; }
+  .gantt .today { z-index: 2; padding: 0; border: 0; border-left: 2px solid var(--danger); pointer-events: none; }
+  .split { display: grid; grid-template-columns: 16rem 1fr; padding: 0; overflow: hidden; }
+  .split ul { max-height: 24rem; overflow: auto; border-right: 1px solid var(--line); }
+  .split li button { display: grid; grid-template-columns: 3.25rem 1fr; gap: .75rem; align-items: center; width: 100%; padding: .75rem; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .split li [aria-pressed="true"] { background: var(--accent-soft); }
+  .split > div { display: grid; grid-template-columns: 11rem 1fr; gap: 1.25rem; align-content: start; padding: 1.25rem; }
+  .split dl { display: grid; grid-template-columns: 5rem 1fr; gap: .375rem; margin: .75rem 0; } .split dd { margin: 0; }
+  @media (max-width: 46rem) { .split, .split > div { grid-template-columns: 1fr; } .split ul { max-height: 14rem; border-right: 0; border-bottom: 2px solid var(--line); } .tools details > div { right: auto; left: 0; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>管理画面の一覧</h1>
+<p class="muted">架空の修理店の注文管理画面です。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="e1"><header class="label"><h2 id="e1">ビューの保存・列の設定・行内編集・一括操作</h2></header><div class="tools"><div class="pills" id="views" role="group" aria-label="保存したビュー"></div></div><div class="tools"><label class="row">ステータス<select id="state"><option value="">すべて</option><option>受付</option><option>作業中</option><option>完了</option></select></label><label class="row">担当者<select id="who"><option value="">すべて</option><option>里見</option><option>みなと</option><option>あおい</option></select></label><button type="button" class="button text" id="keep">このビューを保存</button><details style="margin-left:auto"><summary class="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.5M4 12h.5M4 18h.5"/></svg>列の設定</summary><div><ul class="plain cols" id="cols"></ul><button type="button" class="button text" id="cols-reset">初期の並びに戻す</button></div></details></div><div class="bulk" id="bulk" hidden><strong id="bulk-count"></strong><label class="row">ステータスを<select id="bulk-state"><option>受付</option><option>作業中</option><option selected>完了</option></select></label><button type="button" class="button" id="bulk-go"></button></div><div class="wrap" tabindex="0" role="region" aria-label="注文一覧"><table id="table"></table></div><div id="menu" popover><button type="button" data-do="複製しました"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h11v12H9zM5 15H4V3h11v2"/></svg>複製する</button><button type="button" data-do="伝票を印刷します（サンプル）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg>伝票を印刷</button><button type="button" data-do="削除の確認画面へ進みます（サンプル）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg>削除する</button></div></section>
+<section class="demo" aria-labelledby="e2"><header class="label"><h2 id="e2">行の追加・削除</h2></header><div class="wrap lines" tabindex="0" role="region" aria-label="見積もり明細"><table id="lines"></table></div><div class="row" style="justify-content:space-between;margin-top:.75rem"><button type="button" class="button" id="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>行を追加</button><span id="undo" hidden><span class="small">1行削除しました</span> <button type="button" class="button text" id="undo-go">元に戻す</button></span><strong id="total" role="status" style="font-size:1.25rem"></strong></div></section>
+<section class="demo" aria-labelledby="e3"><header class="label"><h2 id="e3">カンバン</h2><p class="muted">ドラッグするか、矢印ボタンで移動できます。</p></header><div class="board" id="board" tabindex="0" role="region" aria-label="ステータス別の作業" style="margin-top:1rem"></div></section>
+<section class="demo" aria-labelledby="e4"><header class="label"><h2 id="e4">ガントチャート</h2></header><div class="wrap" tabindex="0" role="region" aria-label="作業スケジュール"><div class="gantt" id="gantt"></div></div><p class="small" style="margin-top:.5rem">赤い線は今日（14日）です。赤い棒は期限を過ぎた作業です。</p></section>
+<section class="demo" aria-labelledby="e5"><header class="label"><h2 id="e5">一覧と詳細の分割表示</h2></header><div class="panel split"><ul class="plain" id="picks"></ul><div id="one" aria-live="polite"></div></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const tones = { 受付: 205, 作業中: 40, 完了: 150 };
+  const states = Object.keys(tones);
+  const tag = (state) => `<span class="tag tone" style="--h:${tones[state]}">${state}</span>`;
+  const rows = [{ id: 'N-118', image: 'chair', name: 'ダイニングチェア', who: '里見', face: 5, state: '作業中', due: '5月16日', price: 8300 }, { id: 'N-117', image: 'teapot', name: '急須の取っ手', who: 'みなと', face: 2, state: '受付', due: '5月20日', price: 3200 }, { id: 'N-116', image: 'bicycle', name: '自転車の変速機', who: 'あおい', face: 3, state: '作業中', due: '5月14日', price: 5600 }, { id: 'N-115', image: 'shears', name: '剪定ばさみの研ぎ直し', who: '里見', face: 5, state: '完了', due: '5月13日', price: 1800 }, { id: 'N-114', image: 'shoes', name: '革靴のソール', who: 'みなと', face: 2, state: '受付', due: '5月22日', price: 9400 }];
+  const firstCols = [['name', '品名'], ['state', 'ステータス'], ['who', '担当者'], ['due', '期限'], ['price', '金額']];
+  let cols = firstCols.map(([key, label]) => ({ key, label, on: true }));
+  let views = [{ name: 'すべて', state: '', who: '' }, { name: '自分の作業中', state: '作業中', who: '里見' }, { name: '新規受付', state: '受付', who: '' }];
+  const picked = new Set();
+  let editing;
+  const cell = { name: (r) => `<span class="row" style="flex-wrap:nowrap"><img class="photo" src="img/${r.image}.svg" alt=""><span><strong>${r.name}</strong><br><span class="small">${r.id}</span></span></span>`, state: (r) => (editing === r.id ? `<select id="edit-state" aria-label="ステータス">${states.map((s) => `<option ${s === r.state ? 'selected' : ''}>${s}</option>`).join('')}</select>` : tag(r.state)), who: (r) => (editing === r.id ? `<select id="edit-who" aria-label="担当者">${['里見', 'みなと', 'あおい'].map((s) => `<option ${s === r.who ? 'selected' : ''}>${s}</option>`).join('')}</select>` : `<span class="row" style="gap:.375rem;flex-wrap:nowrap"><img class="avatar" src="img/person-${r.face}.svg" alt="" style="--size:1.75rem">${r.who}</span>`), due: (r) => r.due, price: (r) => `${r.price.toLocaleString()}円` };
+  const seen = () => rows.filter((r) => (!by('state').value || r.state === by('state').value) && (!by('who').value || r.who === by('who').value));
+  function draw() {
+    const list = seen();
+    const shown = cols.filter((col) => col.on);
+    by('table').innerHTML = `<thead><tr><th scope="col"><input type="checkbox" id="all" aria-label="この画面の${list.length}件をすべて選ぶ"></th>${shown.map((col) => `<th scope="col" class="${col.key === 'price' ? 'n' : ''}">${col.label}</th>`).join('')}<th scope="col">操作</th></tr></thead><tbody>${list.map((r) => `<tr><td><input type="checkbox" class="pick" value="${r.id}" aria-label="${r.id}を選ぶ" ${picked.has(r.id) ? 'checked' : ''}></td>${shown.map((col) => `<td class="${col.key === 'price' ? 'n' : ''}">${cell[col.key](r)}</td>`).join('')}<td>${editing === r.id ? `<button type="button" class="button primary" data-save="${r.id}">保存</button> <button type="button" class="button" data-stop="${r.id}">キャンセル</button>` : `<button type="button" class="button" data-edit="${r.id}" aria-label="${r.id}を編集">編集</button> <button type="button" class="button icon" data-more="${r.id}" aria-label="${r.id}のその他の操作" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a1 1 0 102 0a1 1 0 10-2 0M11 12a1 1 0 102 0a1 1 0 10-2 0M18 12a1 1 0 102 0a1 1 0 10-2 0"/></svg></button>`}</td></tr>`).join('') || `<tr><td colspan="${shown.length + 2}">該当する注文はありません</td></tr>`}</tbody>`;
+    by('all').checked = list.length > 0 && list.every((r) => picked.has(r.id));
+    by('all').indeterminate = !by('all').checked && picked.size > 0;
+    by('bulk').hidden = !picked.size;
+    by('bulk-count').textContent = `${picked.size}件を選択中`;
+    by('bulk-go').textContent = `${picked.size}件を「${by('bulk-state').value}」に変更`;
+    by('views').innerHTML = views.map((view, i) => `<button type="button" class="button" data-view="${i}" aria-pressed="${view.state === by('state').value && view.who === by('who').value}">${view.name}</button>`).join('');
+  }
+  const filter = () => { picked.clear(); editing = undefined; draw(); };
+  by('state').addEventListener('change', filter);
+  by('who').addEventListener('change', filter);
+  by('views').addEventListener('click', (event) => { const at = event.target.closest('button')?.dataset.view; if (!at) return; by('state').value = views[at].state; by('who').value = views[at].who; filter(); by('views').children[at].focus(); });
+  by('keep').addEventListener('click', () => { const state = by('state').value; const who = by('who').value; const old = views.find((view) => view.state === state && view.who === who); if (old) { say(`「${old.name}」として保存済みです`); return; } const name = [who, state].filter(Boolean).join('・'); views.push({ name, state, who }); draw(); say(`「${name}」を保存しました（サンプル）`); });
+  by('table').addEventListener('change', (event) => { if (event.target.id === 'all') seen().forEach((r) => (event.target.checked ? picked.add(r.id) : picked.delete(r.id))); else if (event.target.matches('.pick')) { if (event.target.checked) picked.add(event.target.value); else picked.delete(event.target.value); } else return; const { id, value } = event.target; draw(); (id ? by(id) : by('table').querySelector(`[value="${value}"]`)).focus(); });
+  let opener;
+  by('table').addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    const { edit, save, stop, more } = button?.dataset ?? {};
+    if (edit) { editing = edit; draw(); by('table').querySelector('td select, td button').focus(); }
+    if (save) { const row = rows.find((r) => r.id === save); row.state = by('edit-state')?.value ?? row.state; row.who = by('edit-who')?.value ?? row.who; row.face = { 里見: 5, みなと: 2, あおい: 3 }[row.who]; say(`${save}を保存しました（サンプル）`); }
+    if (save || stop) { editing = undefined; draw(); by('table').querySelector(`[data-edit="${save ?? stop}"]`)?.focus(); }
+    if (more) { opener = button; const box = button.getBoundingClientRect(); by('menu').showPopover(); by('menu').style.left = `${Math.max(8, Math.min(box.right - by('menu').offsetWidth, innerWidth - by('menu').offsetWidth - 8))}px`; by('menu').style.top = `${Math.min(box.bottom + 4, innerHeight - by('menu').offsetHeight - 8)}px`; by('menu').firstChild.focus(); }
+  });
+  by('table').addEventListener('keydown', (event) => { if (event.key === 'Escape' && editing) by('table').querySelector('[data-stop]').click(); });
+  by('menu').addEventListener('click', (event) => { const text = event.target.closest('button')?.dataset.do; if (text) { by('menu').hidePopover(); opener.focus(); say(`${opener.dataset.more}: ${text}（サンプル）`); } });
+  by('bulk-state').addEventListener('change', draw);
+  by('bulk-go').addEventListener('click', () => { const count = picked.size; rows.filter((r) => picked.has(r.id)).forEach((r) => { r.state = by('bulk-state').value; }); picked.clear(); draw(); by('all').focus(); say(`${count}件を「${by('bulk-state').value}」にしました（サンプル）`); });
+  function columns(focus) { by('cols').innerHTML = cols.map((col, i) => `<li><label class="row"><input type="checkbox" value="${i}" ${col.on ? 'checked' : ''} ${col.key === 'name' ? 'disabled' : ''}>${col.label}</label><button type="button" class="button icon text" data-from="${i}" data-by="-1" aria-label="${col.label}を前へ" ${i ? '' : 'disabled'}>↑</button><button type="button" class="button icon text" data-from="${i}" data-by="1" aria-label="${col.label}を後ろへ" ${i < cols.length - 1 ? '' : 'disabled'}>↓</button></li>`).join(''); if (focus) (by('cols').querySelector(`${focus}:not(:disabled)`) ?? by('cols').querySelector('button:not(:disabled)')).focus(); }
+  by('cols').addEventListener('change', (event) => { cols[event.target.value].on = event.target.checked; draw(); });
+  by('cols').addEventListener('click', (event) => { const { from, by: step } = event.target.closest('button')?.dataset ?? {}; if (!from) return; cols.splice(+from + +step, 0, ...cols.splice(+from, 1)); columns(`[data-from="${+from + +step}"][data-by="${step}"]`); draw(); });
+  by('cols-reset').addEventListener('click', () => { cols = firstCols.map(([key, label]) => ({ key, label, on: true })); columns(); draw(); });
+  columns();
+  draw();
+
+  let lines = [{ what: '椅子の脚の修理', count: 2, price: 3200 }, { what: '座面の張り替え', count: 1, price: 1900 }];
+  let gone;
+  const total = () => { by('total').textContent = `合計 ${lines.reduce((sum, line) => sum + (line.count * line.price || 0), 0).toLocaleString()}円（税抜）`; };
+  function detail(focus) {
+    by('lines').innerHTML = `<thead><tr><th scope="col">品目</th><th scope="col">数量</th><th scope="col">単価</th><th scope="col" class="n">金額</th><th scope="col">操作</th></tr></thead><tbody>${lines.map((line, i) => `<tr><td><input data-at="${i}" data-key="what" aria-label="${i + 1}行目の品目" style="min-width:12rem"></td><td><input type="number" min="1" data-at="${i}" data-key="count" value="${line.count}" aria-label="${i + 1}行目の数量"></td><td><input type="number" min="0" data-at="${i}" data-key="price" value="${line.price}" aria-label="${i + 1}行目の単価"></td><td class="n" data-sum>${(line.count * line.price).toLocaleString()}円</td><td><button type="button" class="button icon" data-cut="${i}" aria-label="${i + 1}行目を削除" ${lines.length === 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></td></tr>`).join('')}</tbody>`;
+    by('lines').querySelectorAll('[data-key="what"]').forEach((input, i) => { input.value = lines[i].what; });
+    total();
+    if (focus !== undefined) by('lines').querySelectorAll('[data-key="what"]')[Math.min(focus, lines.length - 1)].focus();
+  }
+  by('lines').addEventListener('input', ({ target }) => { const { at, key } = target.dataset; lines[at][key] = key === 'what' ? target.value : +target.value; target.closest('tr').querySelector('[data-sum]').textContent = `${(lines[at].count * lines[at].price).toLocaleString()}円`; total(); });
+  by('lines').addEventListener('click', (event) => { const at = event.target.closest('button')?.dataset.cut; if (at) { gone = [+at, ...lines.splice(at, 1)]; by('undo').hidden = false; detail(+at); say('1行削除しました'); } });
+  by('add').addEventListener('click', () => { lines.push({ what: '', count: 1, price: 0 }); detail(lines.length - 1); });
+  by('undo-go').addEventListener('click', () => { lines.splice(gone[0], 0, gone[1]); by('undo').hidden = true; detail(gone[0]); });
+  detail();
+
+  const jobs = rows.map((row) => ({ ...row }));
+  function board(focus) {
+    by('board').innerHTML = states.map((state, s) => { const list = jobs.filter((job) => job.state === state); return `<div class="lane" data-state="${state}"><h3>${state}<span class="small">${list.length}件</span></h3><ul class="plain">${list.map((job) => `<li class="panel" draggable="true" data-id="${job.id}"><img class="photo" src="img/${job.image}.svg" alt=""><strong>${job.name}</strong><span class="row"><span class="row" style="gap:.375rem;flex-wrap:nowrap"><img class="avatar" src="img/person-${job.face}.svg" alt="${job.who}" style="--size:1.75rem"><span class="small">${job.due}</span></span><span style="white-space:nowrap"><button type="button" class="button icon" data-to="${s - 1}" aria-label="${job.name}を前のステータスへ" ${s ? '' : 'disabled'}>←</button> <button type="button" class="button icon" data-to="${s + 1}" aria-label="${job.name}を次のステータスへ" ${s < 2 ? '' : 'disabled'}>→</button></span></span></li>`).join('')}</ul></div>`; }).join('');
+    if (focus) by('board').querySelector(`[data-id="${focus}"] button:not(:disabled)`).focus();
+  }
+  const put = (id, state) => { const job = jobs.find((one) => one.id === id); job.state = state; say(`${job.name}を「${state}」に移動しました`); };
+  by('board').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) { const { id } = button.closest('li').dataset; put(id, states[button.dataset.to]); board(id); } });
+  let held;
+  by('board').addEventListener('dragstart', (event) => { held = event.target.closest('li')?.dataset.id; });
+  by('board').addEventListener('dragover', (event) => { event.preventDefault(); by('board').querySelectorAll('.lane').forEach((lane) => lane.classList.toggle('over', lane === event.target.closest('.lane'))); });
+  by('board').addEventListener('drop', (event) => { event.preventDefault(); const lane = event.target.closest('.lane'); if (lane && held) put(held, lane.dataset.state); board(); });
+  board();
+
+  const plan = [['木材を選ぶ', 1, 8, 11, 'done'], ['脚を加工する', 2, 11, 13, 'late'], ['座面を張る', 5, 14, 18, ''], ['仕上げ・検品', 3, 18, 20, '']];
+  by('gantt').innerHTML = `<strong>作業</strong>${Array.from({ length: 14 }, (_, i) => `<span class="day ${[2, 3, 9, 10].includes(i + 1) ? 'off' : ''}">${i + 8}<br>${'金土日月火水木'[i % 7]}</span>`).join('')}${plan.map(([name, face, from, to, state], r) => `<span class="who" style="grid-row:${r + 2}"><img class="avatar" src="img/person-${face}.svg" alt="" style="--size:1.75rem">${name}</span>${Array.from({ length: 14 }, (_, i) => `<span class="cell ${[2, 3, 9, 10].includes(i + 1) ? 'off' : ''}" style="grid-area:${r + 2}/${i + 2}"></span>`).join('')}<span class="bar ${state}" style="grid-area:${r + 2}/${from - 6}/auto/${to - 6 + 1}">${from}〜${to}日${{ done: ' ✓', late: ' 遅延' }[state] ?? ''}</span>`).join('')}<span class="today" style="grid-area:2/8/${plan.length + 2}/9"></span>`;
+
+  function one(id) { by('picks').querySelectorAll('button').forEach((button) => button.setAttribute('aria-pressed', String(button.value === id))); const r = rows.find((row) => row.id === id); by('one').innerHTML = `<img class="photo" src="img/${r.image}.svg" alt=""><div>${tag(r.state)}<h3 style="margin-top:.375rem;font-size:1.25rem">${r.name}</h3><dl><dt class="small">注文番号</dt><dd>${r.id}</dd><dt class="small">担当者</dt><dd>${r.who}</dd><dt class="small">期限</dt><dd>${r.due}</dd><dt class="small">金額</dt><dd>${r.price.toLocaleString()}円</dd></dl><button type="button" class="button">お客様に連絡する</button></div>`; }
+  by('picks').innerHTML = rows.map((r) => `<li><button type="button" value="${r.id}"><img class="photo" src="img/${r.image}.svg" alt="" style="aspect-ratio:1"><span><strong>${r.name}</strong><br><span class="small">${r.id}・${r.due}</span></span></button></li>`).join('');
+  by('picks').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) one(button.value); });
+  one('N-118');
+</script>
+</body>
+</html>

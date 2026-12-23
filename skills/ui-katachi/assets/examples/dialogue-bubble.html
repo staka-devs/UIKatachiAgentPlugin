@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja" data-look="inn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会話の吹き出しのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .talk { display: grid; gap: 1.25rem; max-width: 44rem; }
+  .line { display: grid; grid-template-columns: 3.5rem 1fr; gap: 1rem; }
+  .line.right { grid-template-columns: 1fr 3.5rem; }
+  .line.right .face { order: 1; }
+  .line.right .say { justify-self: end; }
+  .face { width: 3.5rem; height: 3.5rem; border-radius: 50%; object-fit: cover; }
+  .say { max-width: 32rem; }
+  .say p { position: relative; margin: .25rem 0 0; padding: .875rem 1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+  .say p::before { content: ""; position: absolute; top: .75rem; left: -.4375rem; width: .75rem; height: .75rem; rotate: 45deg; background: inherit; border: inherit; border-width: 0 0 1px 1px; }
+  .right p { background: var(--accent-soft); }
+  .right p::before { left: auto; right: -.4375rem; border-width: 1px 1px 0 0; }
+  .name { font-size: .875rem; font-weight: 600; }
+  .script { display: grid; grid-template-columns: 5rem 1fr; gap: .75rem 1rem; max-width: 44rem; }
+  .script dt { font-weight: 700; }
+  .script dd { margin: 0; }
+  .advice { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; border: 2px solid var(--accent); }
+  .advice p { margin: .5rem 0 0; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); }
+  th, td { padding: .75rem; border: 1px solid var(--line); text-align: left; }
+  @media (max-width: 40rem) { .line { grid-template-columns: 2.75rem 1fr; gap: .75rem; } .line.right { grid-template-columns: 1fr 2.75rem; } .line .face { width: 2.75rem; height: 2.75rem; } .advice { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>会話の吹き出し</h1>
+  <p class="muted">会話も人物もすべて架空です。</p>
+  <section class="demo" aria-labelledby="d1"><header class="label"><h2 id="d1">左右に並ぶ対話</h2></header><div class="talk"><div class="line"><img class="face" src="img/person-2.svg" alt=""><div class="say"><span class="name">初めて部屋を借りる人</span><p>敷金は、退去するときに全額戻りますか。</p></div></div><div class="line right"><img class="face" src="img/person-4.svg" alt=""><div class="say"><span class="name">管理会社の担当者</span><p>全額とは限りません。ただし、普通に暮らしていて付いた傷みは、原則として差し引かれません。</p></div></div><div class="line"><img class="face" src="img/person-2.svg" alt=""><div class="say"><span class="name">初めて部屋を借りる人</span><p>家具を置いた跡はどうなりますか。</p></div></div></div></section>
+  <section class="demo" aria-labelledby="d2"><header class="label"><h2 id="d2">座談会</h2></header><h3 style="margin-bottom:1rem">Q. 入社して最初に戸惑ったことは？</h3><div class="talk"><div class="line"><img class="face" src="img/person-5.svg" alt=""><div class="say"><span class="name">林・入社1年目</span><p>電話の相手の名前を聞き返すのが苦手でした。</p></div></div><div class="line"><img class="face" src="img/person-6.svg" alt=""><div class="say"><span class="name">岡・入社6年目</span><p>私もです。今は、最初にメモ欄を3つ用意しています。</p></div></div><div class="line"><img class="face" src="img/person-1.svg" alt=""><div class="say"><span class="name">宮・入社12年目</span><p>折り返し先を間違えるより、聞き返してもらうほうがずっと助かりますよ。</p></div></div></div></section>
+  <section class="demo" aria-labelledby="d3"><header class="label"><h2 id="d3">枠なしのインタビュー</h2></header><dl class="script"><dt>聞き手</dt><dd>この椅子の脚は、なぜ3本なのですか。</dd><dt>木工作家</dt><dd>床が少し傾いた家でも、がたつかないからです。4本脚だと、1本ずつ削って合わせる必要があります。</dd><dt>聞き手</dt><dd>倒れやすくなりませんか。</dd><dt>木工作家</dt><dd>端に体重をかけると傾きます。ですから、踏み台には使わないようお伝えしています。</dd></dl></section>
+  <section class="demo" aria-labelledby="d4"><header class="label"><h2 id="d4">筆者のひとこと</h2></header><p>床の寸法は、壁の両端と中央の3か所で測ります。古い家では、場所によって1cmほど差が出ることもあります。</p><div class="talk"><div class="line"><img class="face" src="img/person-3.svg" alt=""><div class="say"><span class="name">筆者</span><p>私は、いちばん狭い箇所の数値に印を付けています。</p></div></div></div></section>
+  <section class="demo" aria-labelledby="d5"><header class="label"><h2 id="d5">専門家のアドバイス</h2></header><div class="panel advice"><img class="face" src="img/person-4.svg" alt="" style="width:4.5rem;height:4.5rem"><div><h3>壁に穴を開ける前に</h3><span class="small muted">建築士 水野（架空の人物）</span><p>柱の位置に加え、電気配線も確認してください。スイッチの真上と真下には、配線が通っていることがあります。</p></div></div></section>
+  <section class="demo" aria-labelledby="d6"><header class="label"><h2 id="d6">図表の挿入</h2></header><div class="talk" style="margin-bottom:1.25rem"><div class="line"><img class="face" src="img/person-2.svg" alt=""><div class="say"><span class="name">初めて部屋を借りる人</span><p>どちらが負担するのか、具体例を教えてください。</p></div></div></div><table><caption class="visually-hidden">退去時の費用負担の例</caption><thead><tr><th scope="col">状態</th><th scope="col">負担する人の目安</th></tr></thead><tbody><tr><td>日焼けで壁紙が変色した</td><td>貸主</td></tr><tr><td>飲み物をこぼして染みになった</td><td>借主</td></tr></tbody></table><div class="talk" style="margin-top:1.25rem"><div class="line right"><img class="face" src="img/person-4.svg" alt=""><div class="say"><span class="name">管理会社の担当者</span><p>契約によって異なる場合があります。入居前に、特約の有無をご確認ください。</p></div></div></div></section>
+</main>
+</body>
+</html>

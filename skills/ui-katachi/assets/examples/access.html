@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja" data-look="public">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アクセス・店舗検索のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .map { display: block; width: 100%; height: auto; border-radius: var(--radius); background: #eef0e6; }
+  .map text { font: 600 14px system-ui, sans-serif; fill: #24302f; }
+  .two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; align-items: center; }
+  .two h3 { margin-top: 0; }
+  address { font-style: normal; }
+  .pills { margin-bottom: 1rem; }
+  .pin { cursor: pointer; }
+  .pin .mark { fill: #7b8a8c; }
+  .pin.on .mark { fill: #c43d2b; }
+  .way { counter-reset: n; }
+  .way li { counter-increment: n; position: relative; }
+  .way li::before { content: counter(n); position: absolute; left: .75rem; top: .75rem; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .ride li { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; }
+  .ride p, .ride h3 { margin: 0 0 .25rem; }
+  .facts li { display: flex; gap: 1rem; align-items: center; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  .facts svg { flex: none; }
+  .facts ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
+  .find { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin-bottom: 1rem; }
+  .find > div { flex: 1 1 14rem; }
+  .shops li { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; align-items: center; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  .shops p { margin: 0; }
+  .floor-room { stroke: #fff; stroke-width: 4; }
+  .floor-room.on { stroke: #17201f; stroke-width: 5; }
+  .rooms button { display: flex; width: 100%; gap: .75rem; align-items: center; min-height: 3rem; padding: .25rem .5rem; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .rooms button[aria-pressed="true"] { background: var(--accent-soft); font-weight: 700; }
+  .rooms i { width: 1.5rem; height: 1.5rem; border-radius: var(--radius-s); }
+  @media (max-width: 40rem) { .map text { font-size: 24px; } .two, .facts ul { grid-template-columns: 1fr; } .shops li { grid-template-columns: 5rem 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>アクセス・店舗検索</h1>
+<p class="muted">架空の書店のアクセスページです。地図も実在しません。</p>
+<section class="demo" aria-labelledby="a1"><header class="label"><h2 id="a1">地図・住所・交通手段</h2></header><div class="two"><svg class="map" viewBox="0 0 640 420" role="img" aria-label="湖口駅から書店までの地図。北口を出て並木通りを進み、郵便局の角を右に曲がる。"><path d="M0 0h640v420H0z" fill="#edf0e4"/><path d="M430 0Q390 120 470 190t170 60V0z" fill="#a9d5e8"/><path d="M40 210h130v80H40zM230 60h120v90H230zM240 220h90v70h-90z" fill="#dcd9cd"/><path d="M370 250h230v70H370z" fill="#b9d8a7" rx="10"/><g fill="none" stroke="#fff" stroke-width="26"><path d="M200 420V0M0 180h640M0 320h640M360 180v240"/></g><path d="M0 385h640" stroke="#59676c" stroke-width="9"/><path d="M0 385h640" stroke="#fff" stroke-width="4" stroke-dasharray="16 16"/><path d="M100 356H200V180H360V215" fill="none" stroke="#d4553f" stroke-width="7" stroke-dasharray="3 13" stroke-linecap="round"/><rect x="45" y="345" width="110" height="40" rx="6" fill="#35507a"/><text x="100" y="371" text-anchor="middle" style="fill:#fff">湖口駅</text><rect x="215" y="195" width="70" height="28" rx="4" fill="#fff"/><text x="250" y="214" text-anchor="middle">郵便局</text><g fill="#5f9f5b"><circle cx="170" cy="60" r="11"/><circle cx="170" cy="100" r="11"/><circle cx="170" cy="140" r="11"/><circle cx="230" cy="250" r="11"/><circle cx="410" cy="285" r="15"/><circle cx="450" cy="292" r="15"/><circle cx="560" cy="282" r="15"/></g><text x="505" y="290" text-anchor="middle">川辺公園</text><text x="555" y="100" text-anchor="middle">みどり湖</text><path d="M360 262c-20-24-31-38-31-54a31 31 0 0162 0c0 16-11 30-31 54z" fill="#c43d2b"/><circle cx="360" cy="207" r="12" fill="#fff"/></svg><div><h3>みずうみ書房</h3><address>〒000-0000<br><span id="address">架空県湖口市並木町2-8</span></address><p><a href="tel:0000000000">000-000-0000</a></p><div class="row"><a class="button primary" href="#a3">ルートを見る</a><button type="button" class="button" id="copy">住所をコピー</button></div><p id="copied" role="status"></p></div></div>
+<ul class="plain grid ride" style="margin-top:1.5rem"><li class="panel"><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v13H6zM6 10h12M8 20l2-4M16 20l-2-4M9 13h.5M15 13h.5"/></svg><div><h3>電車</h3><p>湖口駅北口から徒歩8分</p></div></li><li class="panel"><svg class="tone" style="--h:25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v12H4zM4 11h16M7 17v3M17 17v3M7 14h.5M17 14h.5"/></svg><div><h3>バス</h3><p>「郵便局前」下車、徒歩1分（30分間隔で運行）</p></div></li><li class="panel"><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-4l2-6h12l2 6v4zM4 12h16M7 16v3M17 16v3"/></svg><div><h3>車</h3><p>湖口ICから10分。土日は川辺公園周辺が混み合います</p></div></li></ul></section>
+<section class="demo" aria-labelledby="a2"><header class="label"><h2 id="a2">複数店舗の切り替え</h2></header><div class="two"><svg class="map" viewBox="0 0 640 380" aria-hidden="true" id="town"><path d="M0 0h640v380H0z" fill="#e4ecd9"/><path d="M0 270Q160 230 270 290t370 0v90H0z" fill="#a9d5e8"/><path d="M60 70 130 0l80 70zM170 70 250 0l90 70z" fill="#9fc29a"/><path d="M0 200Q200 120 330 190t310-60M330 0v380" fill="none" stroke="#fff" stroke-width="16"/><g class="pin on" data-shop="0"><path class="mark" d="M150 190c-20-24-30-37-30-52a30 30 0 0160 0c0 15-10 28-30 52z"/><circle cx="150" cy="138" r="11" fill="#fff"/><text x="150" y="215" text-anchor="middle">湖口</text></g><g class="pin" data-shop="1"><path class="mark" d="M350 150c-20-24-30-37-30-52a30 30 0 0160 0c0 15-10 28-30 52z"/><circle cx="350" cy="98" r="11" fill="#fff"/><text x="350" y="175" text-anchor="middle">中央</text></g><g class="pin" data-shop="2"><path class="mark" d="M540 230c-20-24-30-37-30-52a30 30 0 0160 0c0 15-10 28-30 52z"/><circle cx="540" cy="178" r="11" fill="#fff"/><text x="540" y="255" text-anchor="middle">みなと</text></g></svg><div><div class="pills" role="group" aria-label="店舗を選ぶ" id="branches"><button type="button" class="button" aria-pressed="true">湖口</button><button type="button" class="button" aria-pressed="false">中央</button><button type="button" class="button" aria-pressed="false">みなと</button></div><div aria-live="polite"><img class="photo" id="shop-photo" src="img/shop.svg" alt=""><h3 id="shop-name" style="margin-top:.75rem"></h3><p id="shop-info"></p></div></div></div></section>
+<section class="demo" aria-labelledby="a3"><header class="label"><h2 id="a3">写真つきの道順</h2></header><ol class="plain grid way"><li><img class="photo" src="img/station.svg" alt="時計台のある駅舎"><p><strong>北口を出る</strong><br>改札を出て、時計台のある北口へ進みます。段差はありません。</p></li><li><img class="photo" src="img/street.svg" alt="住宅が並ぶ坂道"><p><strong>並木通りを直進（約5分）</strong><br>ゆるやかな上り坂です。右側に歩道があります。</p></li><li><img class="photo" src="img/shop.svg" alt="赤と白の日よけがある店舗"><p><strong>赤と白の日よけが目印</strong><br>郵便局の角を右に曲がると、50m先に見えます。</p></li></ol></section>
+<section class="demo" aria-labelledby="a4"><header class="label"><h2 id="a4">ご来店前の確認</h2></header><div class="panel facts"><ul class="plain"><li><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-4l2-6h12l2 6v4zM4 12h16M7 16v3M17 16v3"/></svg><span><strong>駐車場</strong><br>店舗裏に6台（1時間無料）</span></li><li><svg class="tone" style="--h:265" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5a2 2 0 100-3 2 2 0 000 3zM11 7v7h5l3 5M11 10h5M8 11a5 5 0 106 8"/></svg><span><strong>車椅子でのご来店</strong><br>入口に段差なし、通路幅90cm</span></li><li><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18"/></svg><span><strong>お支払い</strong><br>現金、クレジットカード、交通系IC</span></li><li><svg class="tone" style="--h:340" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S3 14 3 8a4.500 4.500 0 019-1 4.500 4.500 0 019 1c0 6-9 12-9 12z"/></svg><span><strong>お子さま連れ</strong><br>1階におむつ替え台あり</span></li></ul></div></section>
+<section class="demo" aria-labelledby="a5"><header class="label"><h2 id="a5">店舗検索</h2></header><form class="find" id="find"><div><label for="place">駅名・町名</label><input id="place" type="search" placeholder="例: 港町"></div><button class="button primary">検索</button><button type="button" class="button" id="near"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12zM12 11a2 2 0 100-4 2 2 0 000 4z"/></svg>近い順（サンプル）</button></form><p id="found" role="status"></p><ul class="plain shops" id="shops"></ul></section>
+<section class="demo" aria-labelledby="a6"><header class="label"><h2 id="a6">配達エリアの確認</h2></header><div class="two"><svg class="map" viewBox="0 0 600 380" role="img" aria-label="配達エリアの地図。並木町と川辺町は当日、港町は翌日に配達。山手町は対象外。"><g stroke="#fff" stroke-width="5"><path d="M130 40 300 20l30 130-90 80-140-50z" fill="#4c9a90"/><path d="M300 20 490 60l-30 120-130-30z" fill="#d3d6d2"/><path d="M100 180l140 50 20 120-170-20z" fill="#4c9a90"/><path d="M240 230l90-80 130 30 60 130-260 40z" fill="#a9d6c9"/></g><g text-anchor="middle"><text x="215" y="120" style="fill:#fff">並木町・当日</text><text x="395" y="105">山手町・対象外</text><text x="170" y="275" style="fill:#fff">川辺町・当日</text><text x="370" y="265">港町・翌日</text></g></svg><form id="zone"><h3>お届けエリアを調べる</h3><label for="zip">郵便番号</label><p class="small muted" id="zip-hint">サンプル: 000-0001、000-0002、000-0003</p><input id="zip" inputmode="numeric" autocomplete="postal-code" aria-describedby="zip-hint"><button class="button primary" style="margin-top:.75rem">確認する</button><p id="zone-result" role="status"></p></form></div></section>
+<section class="demo" aria-labelledby="a7"><header class="label"><h2 id="a7">フロアマップ</h2></header><div class="pills" role="group" aria-label="階を選ぶ" id="levels"><button type="button" class="button" aria-pressed="true">1階</button><button type="button" class="button" aria-pressed="false">2階</button></div><div class="two"><svg class="map" viewBox="0 0 600 380" id="floor" aria-hidden="true"></svg><ul class="plain rooms" id="rooms" aria-label="この階の売り場・設備"></ul></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  by('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(by('address').textContent); by('copied').textContent = '住所をコピーしました'; } catch { by('copied').textContent = 'コピーできませんでした。住所を選択してコピーしてください。'; }
+  });
+
+  const shops = [['湖口店', 'shop', '並木町2-8／10:00〜19:00／火曜定休', '並木町 湖口駅', 0.4], ['中央店', 'book-store', '中央駅3階／9:00〜21:00／無休', '中央駅 山手町', 3.2], ['みなと店', 'warehouse', '港町1-1／11:00〜18:00／水曜定休', '港町 港駅', 5.8]];
+  const branches = [...by('branches').children];
+  function choose(index) {
+    branches.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    document.querySelectorAll('.pin').forEach((pin, i) => pin.classList.toggle('on', i === index));
+    by('shop-photo').src = `img/${shops[index][1]}.svg`;
+    by('shop-name').textContent = shops[index][0];
+    by('shop-info').textContent = shops[index][2];
+  }
+  branches.forEach((button, index) => button.addEventListener('click', () => choose(index)));
+  by('town').addEventListener('click', (event) => { const pin = event.target.closest('.pin'); if (pin) choose(Number(pin.dataset.shop)); });
+  choose(0);
+
+  function list(items, near) {
+    by('found').textContent = items.length ? `${items.length}店` : '該当する店舗がありません。駅名や町名を変えてお試しください。';
+    by('shops').innerHTML = items.map(([name, image, info, , distance]) => `<li><img class="photo" src="img/${image}.svg" alt=""><div><h3 style="margin:0">${name}</h3><p>${info}</p>${near ? `<p class="small">約${distance}km</p>` : ''}</div></li>`).join('');
+  }
+  by('find').addEventListener('submit', (event) => { event.preventDefault(); const word = by('place').value.trim(); list(shops.filter((shop) => (shop[0] + shop[3]).includes(word))); });
+  by('near').addEventListener('click', () => list([...shops].sort((a, b) => a[4] - b[4]), true));
+  list(shops);
+
+  const zones = { '0000001': '並木町は、15時までのご注文を当日中にお届けします。送料は300円です。', '0000002': '港町は、翌日の午前中にお届けします。送料は500円です。', '0000003': '山手町は配達の対象外です。中央店での受け取りをご利用ください。' };
+  by('zone').addEventListener('submit', (event) => { event.preventDefault(); const zip = by('zip').value.normalize('NFKC').replace(/\D/g, ''); by('zone-result').textContent = zip.length !== 7 ? '郵便番号を7桁で入力してください。' : zones[zip] ?? 'このエリアの情報は確認できませんでした。お電話でお問い合わせください。'; });
+
+  const floors = [[['新刊', '#f0b48c', 20, 20, 260, 190], ['雑誌', '#a9cbe6', 290, 20, 290, 110], ['レジ', '#f4d47c', 290, 140, 140, 90], ['エレベーター', '#c9ced0', 440, 140, 140, 90], ['入口', '#b8dcb2', 20, 240, 560, 120]], [['絵本', '#f5bccb', 20, 20, 270, 200], ['カフェ', '#dcc3a0', 300, 20, 280, 110], ['トイレ', '#b7d8e8', 300, 140, 130, 90], ['エレベーター', '#c9ced0', 440, 140, 140, 90], ['イベントスペース', '#cfc0ea', 20, 240, 560, 120]]];
+  const levels = [...by('levels').children];
+  let level = 0;
+  function plan(room) {
+    levels.forEach((button, index) => button.setAttribute('aria-pressed', String(index === level)));
+    by('floor').innerHTML = floors[level].map(([name, color, x, y, w, h], index) => `<rect class="floor-room${index === room ? ' on' : ''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${color}"/><text x="${x + w / 2}" y="${y + h / 2 + 5}" text-anchor="middle">${name}</text>`).join('');
+    by('rooms').innerHTML = floors[level].map(([name, color], index) => `<li><button type="button" aria-pressed="${index === room}"><i style="background:${color}"></i>${name}</button></li>`).join('');
+  }
+  levels.forEach((button, index) => button.addEventListener('click', () => { level = index; plan(-1); }));
+  by('rooms').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; const index = [...by('rooms').children].indexOf(button.parentElement); plan(index); by('rooms').children[index].firstElementChild.focus(); });
+  plan(-1);
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LINE公式アカウントの案内のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .guide { display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: center; }
+  .guide ul { margin: 0 0 1rem; padding-left: 1.25rem; }
+  .code { display: grid; place-items: center; width: 10rem; height: 10rem; padding: 1rem; border: 2px dashed var(--control); text-align: center; }
+  .ways { width: 100%; border-collapse: collapse; }
+  .ways th, .ways td { padding: .75rem .5rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  @media (max-width: 40rem) { .guide { grid-template-columns: 1fr; } .code { display: none; } }
+  .x-phone { max-width: 22rem; padding: 0; overflow: hidden; }
+  .x-phone > div { padding: 1.25rem; min-height: 9rem; }
+  .x-bar { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+  .x-bar a { display: grid; place-items: center; min-height: 3.5rem; color: inherit; font-weight: 600; }
+  .x-bar a + a { border-left: 1px solid var(--line); }
+  .x-uses li { display: flex; flex-direction: column; align-items: start; gap: .5rem; }
+  .x-uses p { flex: 1; margin: 0; }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>LINE公式アカウントの案内</h1>
+  <p class="muted">架空の整体院を題材にしています。ロゴや実際のQRコードは使用していません。</p>
+  <section class="demo" aria-labelledby="can-title"><header class="label"><h2 id="can-title">できることの紹介・端末別の表示</h2></header>
+    <div class="panel guide">
+      <div>
+        <h3>LINEでできること</h3>
+        <ul><li>空き時間の確認</li><li>予約の変更・キャンセル</li><li>持ち物の確認</li></ul>
+        <p>受付は平日10時〜18時です。翌営業日までにご返信します。</p>
+        <a class="button primary" href="#other-title">LINEで友だち追加する</a>
+        <p class="small muted" style="margin: .75rem 0 0">急に痛みが強くなったときは、LINEではなくお電話でご連絡ください。</p>
+      </div>
+      <div class="code small muted">QRコードの表示位置（PCのみ）</div>
+    </div>
+  </section>
+  <section class="demo" aria-labelledby="other-title"><header class="label"><h2 id="other-title">ほかの連絡方法との併記</h2></header>
+    <table class="ways">
+      <caption class="visually-hidden">連絡方法と返信の目安</caption>
+      <thead><tr><th scope="col">連絡方法</th><th scope="col">返信の目安</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><a href="tel:0000000000">電話</a></th><td>受付時間内は即時対応</td></tr>
+        <tr><th scope="row"><a href="#can-title">LINE</a></th><td>翌営業日まで</td></tr>
+        <tr><th scope="row"><a href="#main">予約フォーム</a></th><td>送信直後に確認メール</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">モバイルの下部固定バー</h2></header><div class="panel x-phone"><div><h3>腰痛のご相談</h3><p>当日のご予約は、お電話が最も確実です。</p></div><nav class="x-bar" aria-label="連絡方法"><a href="tel:0000000000">電話</a><a href="#can-title">LINE</a><a href="#x1">予約</a></nav></div></section>
+  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">目的別の入口</h2></header><ul class="plain grid x-uses"><li class="panel"><h3>予約を変更する</h3><p>友だち追加後、メニューの「予約」を選びます。</p><a class="button" href="#x2">LINEで予約を変更</a></li><li class="panel"><h3>ストレッチ動画を見る</h3><p>痛む部位を選ぶと、短い動画が届きます。</p><a class="button" href="#x2">LINEで動画を受け取る</a></li></ul></section>
+  <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">特典と登録手順</h2></header><div class="panel"><h3>友だち追加で、自宅でできるストレッチ集を進呈</h3><p>月に2回ほど、休診日と空き状況をお知らせします。配信が不要になった場合は、LINEでブロックできます。</p><ol><li>「LINEを開く」をタップ</li><li>院名を確認して友だちに追加</li><li>届いた案内に沿って、氏名と診察券番号を送信</li></ol><a class="button primary" href="#x3">LINEを開く</a></div></section>
+</main>
+</body>
+</html>

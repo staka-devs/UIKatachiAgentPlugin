@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja" data-look="shop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>絞り込み・並べ替えのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .layout { display: grid; grid-template-columns: 14rem 1fr; gap: 2rem; align-items: start; }
+  .side { display: grid; gap: 1.25rem; }
+  .side fieldset label { display: flex; align-items: center; gap: .625rem; min-height: 2.5rem; margin: 0; font-weight: 400; }
+  .side label b { margin-left: auto; font-weight: 400; color: var(--muted); }
+  .dot { width: 1.25rem; height: 1.25rem; border: 1px solid var(--control); border-radius: 50%; background: var(--c); }
+  .double { position: relative; height: 2.75rem; }
+  .double::before { content: ""; position: absolute; top: 50%; left: 0; right: 0; height: .5rem; translate: 0 -50%; border-radius: var(--radius-l); background: linear-gradient(90deg, var(--line) var(--from), var(--accent) var(--from) var(--to), var(--line) var(--to)); }
+  .double input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: none; pointer-events: none; }
+  .double input::-webkit-slider-thumb { appearance: none; width: 1.75rem; height: 1.75rem; border: 3px solid var(--accent); border-radius: 50%; background: var(--surface); pointer-events: auto; cursor: grab; }
+  .double input::-moz-range-thumb { width: 1.375rem; height: 1.375rem; border: 3px solid var(--accent); border-radius: 50%; background: var(--surface); pointer-events: auto; cursor: grab; }
+  .numbers { display: grid; grid-template-columns: 1fr auto 1fr; gap: .375rem; align-items: center; }
+  .numbers input { min-width: 0; text-align: right; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+  .bar p { margin: 0; font-weight: 700; }
+  .bar select { width: auto; }
+  .bar label { display: flex; align-items: center; gap: .5rem; margin: 0; white-space: nowrap; }
+  .chosen { min-height: 1rem; margin: .75rem 0; }
+  .goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr)); gap: 1.25rem 1rem; }
+  .goods p { margin: 0; }
+  .goods .photo { margin-bottom: .5rem; }
+  .goods .stars { --size: .875rem; }
+  .zero { display: grid; justify-items: center; text-align: center; }
+  .zero[hidden] { display: none; }
+  .zero img { width: 11rem; }
+  .drops { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .drops details { position: relative; }
+  .drops summary { list-style: none; }
+  .drops summary::-webkit-details-marker { display: none; }
+  .drops summary::after { content: "▾" / ""; }
+  .drops details > div { position: absolute; z-index: 3; min-width: 13rem; margin-top: .375rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 12px 28px rgb(0 0 0 / .18); }
+  .drops details label { display: flex; gap: .625rem; align-items: center; min-height: 2.75rem; margin: 0; font-weight: 400; }
+  .open-panel { display: none; }
+  dialog { width: min(100%, 26rem); height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 1.25rem; border: 0; background: var(--surface); color: var(--text); }
+  dialog[open] { display: flex; flex-direction: column; }
+  dialog::backdrop { background: rgb(0 0 0 / .55); }
+  dialog .hold { flex: 1; overflow: auto; }
+  @media (max-width: 48rem) { .layout { grid-template-columns: 1fr; } .layout > .side { display: none; } .open-panel { display: inline-flex; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>絞り込み・並べ替え</h1>
+<p class="muted">架空の生活道具店の商品一覧です。条件を変更すると、すぐに反映されます。</p>
+<section class="demo" aria-labelledby="g1"><header class="label"><h2 id="g1">サイドバー・価格帯・選択中の条件・並べ替え</h2><p class="muted">狭い画面では、条件をモーダルにまとめます。</p></header><div class="layout"><form class="side" id="side" aria-label="条件"><fieldset data-key="kind"><legend>カテゴリー</legend><label><input type="checkbox" value="食器">食器<b></b></label><label><input type="checkbox" value="園芸">園芸用品<b></b></label><label><input type="checkbox" value="インテリア">インテリア用品<b></b></label></fieldset><fieldset data-key="color"><legend>カラー</legend><label><input type="checkbox" value="赤系"><i class="dot" style="--c:#c9553d"></i>赤系・茶系<b></b></label><label><input type="checkbox" value="青系"><i class="dot" style="--c:#2f6fae"></i>青系<b></b></label><label><input type="checkbox" value="緑系"><i class="dot" style="--c:#4d9b68"></i>緑系<b></b></label></fieldset><fieldset><legend>価格</legend><div class="double" id="double"><input type="range" id="low" min="0" max="10000" step="500" value="0" aria-label="価格の下限"><input type="range" id="high" min="0" max="10000" step="500" value="10000" aria-label="価格の上限"></div><div class="numbers"><input id="low-text" inputmode="numeric" aria-label="下限（円）"><span>〜</span><input id="high-text" inputmode="numeric" aria-label="上限（円）"></div></fieldset></form><div><div class="bar"><p id="count" role="status"></p><button type="button" class="button open-panel" id="open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.5M4 12h.5M4 18h.5"/></svg>条件を指定</button><label>並べ替え <select id="sort"><option value="star">評価の高い順</option><option value="low">価格の安い順</option><option value="high">価格の高い順</option></select></label></div><div class="pills chosen" id="chosen" role="group" aria-label="選択中の条件"></div><ul class="plain goods" id="goods"></ul><div class="zero" id="zero" hidden><img class="photo" src="img/empty-search.svg" alt=""><h3>条件に合う商品がありません</h3><p id="hint"></p><button type="button" class="button primary" id="clear">条件をクリア</button></div></div></div><dialog id="panel" aria-labelledby="panel-title"><div class="bar"><h3 id="panel-title" style="margin:0">条件を指定</h3><button type="button" class="button" id="close">閉じる</button></div><div class="hold" id="hold"></div><button type="button" class="button primary" id="apply"></button></dialog></section>
+<section class="demo" aria-labelledby="g2"><header class="label"><h2 id="g2">タグで切り替え</h2></header><div class="pills" role="group" aria-label="使う場所" id="tags"><button type="button" class="button" aria-pressed="true" data-tag=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l3 6 6 1-4.500 4.500 1 6.500-5.500-3-5.500 3 1-6.500L3 10l6-1z"/></svg>すべて</button><button type="button" class="button" aria-pressed="false" data-tag="食器"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S3 14 3 8a4.500 4.500 0 019-1 4.500 4.500 0 019 1c0 6-9 12-9 12z"/></svg>食器</button><button type="button" class="button" aria-pressed="false" data-tag="園芸"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8"/></svg>園芸</button><button type="button" class="button" aria-pressed="false" data-tag="インテリア"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M6 9v11h12V9"/></svg>インテリア</button></div><ul class="plain goods" id="tagged" style="margin-top:1rem"></ul></section>
+<section class="demo" aria-labelledby="g3"><header class="label"><h2 id="g3">上部のプルダウン</h2></header><div class="drops" id="drops"><details name="drop"><summary class="button">お届け日: <span>指定なし</span></summary><div><label><input type="radio" name="day" value="指定なし" checked>指定なし</label><label><input type="radio" name="day" value="明日まで">明日まで</label><label><input type="radio" name="day" value="3日以内">3日以内</label></div></details><details name="drop"><summary class="button">評価: <span>すべて</span></summary><div><label><input type="radio" name="star" value="すべて" checked>すべて</label><label><input type="radio" name="star" value="4以上"><span class="stars" style="--score:4" aria-hidden="true"></span>4以上</label><label><input type="radio" name="star" value="3以上"><span class="stars" style="--score:3" aria-hidden="true"></span>3以上</label></div></details></div><p id="drop-status" role="status" style="margin-top:1rem"></p></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const goods = [['赤土の湯のみ', 'mug', '食器', '赤系', 1800, 4.6], ['藍色の大皿', 'plate', '食器', '青系', 4200, 4.8], ['素焼きの鉢', 'pot', '園芸', '赤系', 900, 4.1], ['剪定ばさみ', 'shears', '園芸', '赤系', 3600, 4.7], ['オリーブの苗', 'olive', '園芸', '緑系', 2800, 4.3], ['ダイニングチェア', 'chair', 'インテリア', '赤系', 9800, 4.5], ['藍染めの暖簾', 'dye', 'インテリア', '青系', 6400, 4.2], ['寄せ植えセット', 'planter', '園芸', '緑系', 3200, 3.9]].map(([name, image, kind, color, price, star]) => ({ name, image, kind, color, price, star }));
+  const card = (item) => `<li><img class="photo" src="img/${item.image}.svg" alt=""><p><strong>${item.name}</strong></p><p>${item.price.toLocaleString('ja-JP')}円</p><p class="small"><span class="stars" style="--score:${item.star}" aria-hidden="true"></span> ${item.star}</p></li>`;
+  const side = by('side');
+  const home = side.parentElement;
+  const state = () => ({ kind: [...side.querySelectorAll('[data-key="kind"] :checked')].map((box) => box.value), color: [...side.querySelectorAll('[data-key="color"] :checked')].map((box) => box.value), low: Number(by('low').value), high: Number(by('high').value) });
+  const match = (now, skip) => goods.filter((item) => (skip === 'kind' || !now.kind.length || now.kind.includes(item.kind)) && (skip === 'color' || !now.color.length || now.color.includes(item.color)) && (skip === 'price' || (item.price >= now.low && item.price <= now.high)));
+  function show() {
+    const now = state();
+    const found = match(now).sort({ star: (a, b) => b.star - a.star, low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price }[by('sort').value]);
+    by('goods').innerHTML = found.map(card).join('');
+    by('count').textContent = `${found.length}件`;
+    by('apply').textContent = found.length ? `${found.length}件を表示` : '0件です。条件を変更してください';
+    by('zero').hidden = found.length > 0;
+    side.querySelectorAll('[data-key]').forEach((set) => set.querySelectorAll('input').forEach((box) => { box.parentElement.querySelector('b').textContent = match(now, set.dataset.key).filter((item) => item[set.dataset.key] === box.value).length; }));
+    by('double').style.setProperty('--from', `${now.low / 100}%`);
+    by('double').style.setProperty('--to', `${now.high / 100}%`);
+    by('low-text').value = now.low.toLocaleString('ja-JP');
+    by('high-text').value = now.high.toLocaleString('ja-JP');
+    const price = now.low > 0 || now.high < 10000;
+    const chips = [...now.kind, ...now.color, ...(price ? [`${now.low.toLocaleString('ja-JP')}〜${now.high.toLocaleString('ja-JP')}円`] : [])];
+    by('chosen').innerHTML = chips.map((text) => `<button type="button" class="button" data-off="${text}">${text}<span aria-hidden="true"> ×</span><span class="visually-hidden">を解除</span></button>`).join('') + (chips.length > 1 ? '<button type="button" class="button text" data-off="all">すべて解除</button>' : '');
+    if (!found.length) { const [key, name] = [['price', '価格'], ['color', 'カラー'], ['kind', 'カテゴリー']].find(([skip]) => match(now, skip).length) ?? []; by('hint').textContent = key ? `${name}の条件を解除すると、${match(now, key).length}件見つかります。` : ''; }
+  }
+  const reset = () => { side.querySelectorAll('[type="checkbox"]').forEach((box) => { box.checked = false; }); by('low').value = 0; by('high').value = 10000; show(); by('sort').focus(); };
+  side.addEventListener('input', (event) => {
+    if (event.target.id === 'low') by('low').value = Math.min(by('low').value, by('high').value - 500);
+    if (event.target.id === 'high') by('high').value = Math.max(by('high').value, Number(by('low').value) + 500);
+    if (!event.target.id.endsWith('-text')) show();
+  });
+  side.addEventListener('change', (event) => {
+    if (!event.target.id.endsWith('-text')) return;
+    const value = Number(event.target.value.normalize('NFKC').replace(/\D/g, ''));
+    if (event.target.id === 'low-text') by('low').value = Math.min(value, by('high').value - 500);
+    else by('high').value = Math.max(value, Number(by('low').value) + 500);
+    show();
+  });
+  side.addEventListener('submit', (event) => event.preventDefault());
+  by('sort').addEventListener('change', show);
+  by('clear').addEventListener('click', reset);
+  by('chosen').addEventListener('click', (event) => {
+    const off = event.target.closest('[data-off]')?.dataset.off;
+    if (!off) return;
+    if (off === 'all') { reset(); return; }
+    const box = side.querySelector(`[value="${off}"][type="checkbox"]`);
+    if (box) box.checked = false;
+    else { by('low').value = 0; by('high').value = 10000; }
+    show();
+    (by('chosen').querySelector('button') ?? by('sort')).focus();
+  });
+  by('open').addEventListener('click', () => { by('hold').append(side); by('panel').showModal(); });
+  by('panel').addEventListener('close', () => { home.prepend(side); by('open').focus(); });
+  by('close').addEventListener('click', () => by('panel').close());
+  by('apply').addEventListener('click', () => by('panel').close());
+  show();
+
+  const tags = [...by('tags').children];
+  const tag = (button) => { tags.forEach((other) => other.setAttribute('aria-pressed', String(other === button))); by('tagged').innerHTML = goods.filter((item) => !button.dataset.tag || item.kind === button.dataset.tag).slice(0, 4).map(card).join(''); };
+  tags.forEach((button) => button.addEventListener('click', () => tag(button)));
+  tag(tags[0]);
+
+  const drops = () => { by('drop-status').textContent = `お届け日「${by('drops').querySelector('[name="day"]:checked').value}」、評価は「${by('drops').querySelector('[name="star"]:checked').value}」で検索しています`; };
+  by('drops').addEventListener('change', (event) => { event.target.closest('details').querySelector('summary span').textContent = event.target.value; drops(); });
+  by('drops').addEventListener('keydown', (event) => { const open = event.target.closest('details[open]'); if (event.key === 'Escape' && open) { open.open = false; open.querySelector('summary').focus(); } });
+  document.addEventListener('click', (event) => { if (!event.target.closest('#drops')) by('drops').querySelectorAll('[open]').forEach((item) => { item.open = false; }); });
+  drops();
+</script>
+</body>
+</html>

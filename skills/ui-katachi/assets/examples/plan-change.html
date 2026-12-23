@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ja" data-look="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プランの変更・解約のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .swap { display: grid; grid-template-columns: 1fr 3rem 1fr; align-items: center; gap: .5rem; }
+  .swap .panel b { display: block; font-size: 1.5rem; }
+  .swap > svg { width: 2.5rem; justify-self: center; rotate: 90deg; color: var(--accent); }
+  .swap .to { border: 2px solid var(--accent); }
+  .bill { display: grid; grid-template-columns: 1fr auto; gap: .5rem 1rem; margin: 1.25rem 0; }
+  .bill dt, .bill dd { margin: 0; } .bill dd { text-align: end; }
+  .bill .all { padding-top: .625rem; border-top: 1px solid var(--line); font-weight: 700; font-size: 1.125rem; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .over li { display: grid; grid-template-columns: 1.75rem 1fr; gap: .25rem .75rem; padding-block: .75rem; border-bottom: 1px solid var(--line); }
+  .over svg { width: 1.5rem; margin-top: .125rem; }
+  .over .bad { color: var(--danger); }
+  .meter { display: block; position: relative; height: 1rem; margin-top: .5rem; border-radius: var(--radius-l); background: var(--line); }
+  .meter i { position: absolute; inset: 0 auto 0 0; width: var(--v); border-radius: var(--radius-l); background: #b0502c; }
+  .meter::after { content: ""; position: absolute; top: -.25rem; bottom: -.25rem; left: var(--max); width: 3px; background: var(--text); }
+  .plan-bar { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; background: var(--accent-soft); }
+  .steps { display: flex; gap: .375rem; margin-bottom: 1.25rem; }
+  .steps li { flex: 1; height: .375rem; border-radius: var(--radius-l); background: var(--line); }
+  .steps .on { background: var(--accent); }
+  .why { display: grid; gap: .5rem; margin-block: .75rem 1.25rem; }
+  .why label { display: flex; align-items: center; gap: .75rem; min-height: 3rem; padding: .5rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); font-weight: 400; cursor: pointer; }
+  .why label:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .offer { display: grid; grid-template-columns: 9rem 1fr; gap: 1.25rem; align-items: center; margin-block: 1rem 1.5rem; }
+  .last { display: grid; gap: .75rem; margin-block: 1rem 1.5rem; }
+  .last li { display: grid; grid-template-columns: 2.5rem 1fr; gap: .875rem; align-items: center; }
+  .last svg.tone { width: 2.5rem; height: 2.5rem; padding: .5625rem; }
+  .same { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+  .rest { display: grid; grid-template-columns: 8rem 1fr; gap: 1.25rem; align-items: center; }
+  .again { display: grid; grid-template-columns: 10rem 1fr auto; gap: 1.25rem; align-items: center; }
+  @media (max-width: 40rem) { .swap { grid-template-columns: 1fr; } .swap > svg { rotate: 180deg; width: 2rem; } .plan-bar { grid-template-columns: auto 1fr; } .plan-bar .button { grid-column: 1 / -1; } .offer, .rest, .again { grid-template-columns: 1fr; } .offer .photo, .rest .photo, .again .photo { max-width: 11rem; } .same { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>プランの変更・解約</h1>
+<p class="muted">架空の写真保存サービスです。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="p1"><header class="label"><h2 id="p1">変更予定の表示・取り消し</h2></header><div class="panel plan-bar" id="plan"><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span><strong>6月1日に「シングルプラン」へ変更されます</strong><br><span class="small">5月31日までは、現在の「ファミリープラン」をご利用いただけます</span></span><button type="button" class="button" id="undo">変更を取り消す</button></div></section>
+<div class="pair">
+<section class="demo" aria-labelledby="p2"><header class="label"><h2 id="p2">アップグレードの確認</h2></header><form class="panel" id="up"><div class="swap"><div class="panel"><span class="small">現在のプラン</span><b>シングル</b>月480円<br><span class="small">100GB・1人</span></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg><div class="panel to"><span class="small">変更後のプラン</span><b>ファミリー</b>月980円<br><span class="small">1TB・6人</span></div></div><dl class="bill"><dt>「ファミリー」の今月分（18日間）</dt><dd>569円</dd><dt>「シングル」の未使用分</dt><dd>−279円</dd><dt class="all">本日のお支払い</dt><dd class="all">290円</dd><dt>6月1日以降（毎月）</dt><dd>980円</dd></dl><button class="button primary" style="width:100%">290円を支払って変更する</button><p class="small" style="margin:.75rem 0 0">変更は直ちに反映されます。表示価格は税込です。</p></form></section>
+<section class="demo" aria-labelledby="p3"><header class="label"><h2 id="p3">ダウングレード時の注意点</h2></header><div class="panel"><strong>「シングルプラン」に変更すると</strong><ul class="plain over" style="margin-block:.5rem 1rem"><li><span class="bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg></span><span><strong>保存容量の上限100GBを超えます</strong><br><span class="small">現在の使用量は148GBです。48GB分を削除するまで、新しい写真を追加できません</span><span class="meter" style="--v:86%;--max:58%" role="img" aria-label="148GBを使用中。上限は100GB"><i></i></span></span></li><li><span class="bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 3a4 4 0 010 8M18 14a7 7 0 014 7"/></svg></span><span><strong>2人が利用できなくなります</strong><br><span class="row" style="margin-top:.375rem"><img class="avatar" src="img/person-2.svg" alt="" style="--size:2rem">みなと <img class="avatar" src="img/person-3.svg" alt="" style="--size:2rem">あおい</span></span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg><span>保存済みの写真は、削除されずに閲覧できます</span></li></ul><div class="row"><a class="button" href="gallery.html">容量の大きい写真を整理する</a><button type="button" class="button">このまま変更する</button></div></div></section>
+</div>
+<section class="demo" aria-labelledby="p4"><header class="label"><h2 id="p4">解約理由・代替案の提示・最終確認・解約完了</h2><p class="muted">4つの画面を順に試せます。どの画面からでも解約手続きを進められます。</p></header><div class="panel" style="max-width:38rem"><ol class="plain steps" id="steps" aria-hidden="true"><li></li><li></li><li></li><li></li></ol><form id="flow"></form></div></section>
+<div class="pair">
+<section class="demo" aria-labelledby="p5"><header class="label"><h2 id="p5">一時休止</h2></header><form class="panel" id="rest"><div class="rest"><img class="photo" src="img/night.svg" alt="月の出た夜の町並み"><div><h3>解約せずに一時休止</h3><p class="small" style="margin:.25rem 0 0">写真はそのまま保存されます。閲覧はできますが、追加はできません。</p></div></div><label for="months" style="display:block;margin-top:1rem">休止期間</label><select id="months" style="margin-block:.375rem 1rem"><option value="1">1か月</option><option value="2">2か月</option><option value="3">3か月</option></select><p id="rest-text" role="status"></p><button class="button primary">6月から休止する</button></form></section>
+<section class="demo" aria-labelledby="p6"><header class="label"><h2 id="p6">再開</h2></header><div class="panel again" style="grid-template-columns:1fr"><img class="photo" src="img/lounge.svg" alt="窓から光の差し込む部屋"><div><h3>おかえりなさい、里見さん</h3><p style="margin:.375rem 0">写真 <strong>2,481枚</strong>を、7月31日まで保存しています。</p><p class="small" style="margin:0">「シングルプラン」は現在、月480円です（以前は月400円）。再開すると、本日から料金が発生します。</p></div><div class="row"><button type="button" class="button primary" id="again">月480円で再開する</button><button type="button" class="button">写真だけをダウンロード</button></div></div></section>
+</div>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  by('undo').addEventListener('click', () => { by('plan').innerHTML = '<svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg><span><strong>変更を取り消しました</strong><br><span class="small">引き続き「ファミリープラン」をご利用いただけます（サンプル）</span></span>'; say('変更を取り消しました'); });
+  by('up').addEventListener('submit', (event) => { event.preventDefault(); by('up').querySelector('.primary').textContent = '✓ 「ファミリー」に変更済み'; say('「ファミリープラン」に変更しました（サンプル）'); });
+  const reasons = { price: '料金が高い', rarely: '利用頻度が減った', other: '他のサービスに乗り換える', none: '回答しない' };
+  const offers = { price: ['shop', '月480円の「シングルプラン」があります', '容量は100GBまでです。超える場合は、写真を整理する必要があります。', '「シングルプラン」に変更'], rarely: ['night', '最長3か月間、休止できます', '休止中の料金は無料です。写真はそのまま保存されます。', '一時休止'], other: ['parcel', '写真を一括でダウンロードできます', '元の画質のまま、1つのファイルにまとめてお渡しします。', '写真をダウンロード'] };
+  let step = 0;
+  let reason = 'none';
+  const pages = [
+    () => `<fieldset><legend tabindex="-1">解約の理由をお聞かせください（任意）</legend><div class="why">${Object.entries(reasons).map(([key, text]) => `<label><input type="radio" name="why" value="${key}" ${key === reason ? 'checked' : ''}>${text}</label>`).join('')}</div></fieldset><div class="same"><button class="button">解約手続きへ進む</button><a class="button" href="#p1">契約内容に戻る</a></div>`,
+    () => { const [image, title, text, act] = offers[reason]; return `<h3 tabindex="-1">${title}</h3><div class="offer"><img class="photo" src="img/${image}.svg" alt=""><p style="margin:0">${text}</p></div><div class="same"><button class="button">解約手続きへ進む</button><button type="button" class="button" data-act="${act}">${act}</button></div>`; },
+    () => `<h3 tabindex="-1">解約内容の確認</h3><ul class="plain last"><li><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span><strong>5月31日まで利用できます</strong><br><span class="small">6月1日の980円は請求されません</span></span></li><li><svg class="tone" style="--h:30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5M16 9h.5"/></svg><span><strong>写真は7月31日に削除されます</strong><br><span class="small">それまではダウンロードできます</span></span></li><li><svg class="tone" style="--h:265" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l6 8 6-8M12 12v8M7 13h10M7 17h10"/></svg><span><strong>返金はありません</strong><br><span class="small">今月分は月末まで利用できるためです</span></span></li></ul><div class="same"><button class="button danger">解約する</button><button type="button" class="button" data-back>前の画面へ戻る</button></div>`,
+    () => `<div style="text-align:center"><img class="photo" src="img/empty-done.svg" alt="" style="width:12rem;margin:auto"><h3 tabindex="-1" style="font-size:1.375rem">解約手続きが完了しました</h3></div><p style="margin-top:1rem">今後の請求はありません。5月31日までは、これまでどおり利用できます。控えを haru@example.com にお送りしました。</p><div class="same"><button type="button" class="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>写真をダウンロード</button><button type="button" class="button" data-again>解約を取り消す</button></div>`,
+  ];
+  function draw(focus) { by('flow').innerHTML = pages[step](); [...by('steps').children].forEach((item, index) => item.classList.toggle('on', index <= step)); if (focus) by('flow').querySelector('[tabindex]').focus(); }
+  by('flow').addEventListener('submit', (event) => { event.preventDefault(); if (step === 0) { reason = by('flow').querySelector(':checked').value; step = reason === 'none' ? 2 : 1; } else step = Math.min(3, step + 1); draw(true); }); // 理由がなければ、引き止めずに確認へ
+  by('flow').addEventListener('click', (event) => { const { act, back, again } = event.target.closest('button')?.dataset ?? {}; if (act) say(`「${act}」へ進みます（サンプル）`); if (back !== undefined) { step = reason === 'none' ? 0 : 1; draw(true); } if (again !== undefined) { step = 0; draw(true); say('解約を取り消しました（サンプル）'); } });
+  draw();
+  function rest() { const months = +by('months').value; by('rest-text').innerHTML = `6月1日から休止し、<strong>${6 + months}月1日</strong>に自動で再開します。休止中は<strong>0円</strong>、再開後は月980円です。途中で再開することもできます。`; }
+  by('months').addEventListener('change', rest);
+  by('rest').addEventListener('submit', (event) => { event.preventDefault(); say('6月から休止します（サンプル）'); by('rest').querySelector('.primary').textContent = '✓ 6月から休止予定'; });
+  rest();
+  by('again').addEventListener('click', () => { by('again').textContent = '✓ 再開済み'; say('契約を再開しました（サンプル）'); });
+</script>
+</body>
+</html>

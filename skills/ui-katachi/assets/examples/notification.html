@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通知・お知らせのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 3.75rem; padding: .25rem 1rem; border-bottom: 1px solid var(--line); background: var(--surface); }
+  .top nav { display: flex; gap: .25rem; }
+  .top nav a { display: inline-flex; align-items: center; gap: .375rem; min-height: 2.75rem; padding-inline: .625rem; color: inherit; text-decoration: none; }
+  .bell { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+  .bell:hover { background: var(--accent-soft); }
+  .bell svg { width: 1.5rem; }
+  .num { min-width: 1.25rem; padding: 0 .3125rem; border-radius: var(--radius-l); background: #b3261e; color: #fff; font: 700 .75rem/1.25rem system-ui, sans-serif; text-align: center; }
+  .bell .num { position: absolute; top: 0; right: 0; }
+  .news { padding: .125rem .5rem; border-radius: var(--radius-l); background: #b3261e; color: #fff; font: 700 .75rem/1.4 system-ui, sans-serif; }
+  .back { position: relative; min-height: 24rem; background: url("img/lake.svg") center / cover; }
+  .box { position: absolute; z-index: 2; top: .5rem; right: .75rem; width: min(22rem, calc(100% - 1.5rem)); padding: .75rem 0 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 12px 32px rgb(0 0 0 / .3); }
+  .box > .row { justify-content: space-between; padding: 0 1rem .25rem; }
+  .item { position: relative; display: grid; grid-template-columns: 2.75rem 1fr; gap: .75rem; padding: .75rem 1rem .75rem 1.5rem; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .item:hover { background: var(--accent-soft); }
+  .item.new { font-weight: 600; }
+  .item.new::before { content: ""; position: absolute; left: .5rem; top: 1.75rem; width: .5rem; height: .5rem; border-radius: 50%; background: #d23c30; }
+  .item svg.tone { width: 2.75rem; height: 2.75rem; padding: .625rem; border-radius: 50%; }
+  .tab { position: absolute; z-index: 2; right: 0; top: 4rem; display: flex; align-items: center; gap: .375rem; padding: .875rem .625rem; border: 0; border-radius: var(--radius) 0 0 12px; background: var(--accent); color: var(--on-accent); font: 700 1rem/1.2 system-ui, sans-serif; writing-mode: vertical-rl; cursor: pointer; }
+  .drawer { position: absolute; z-index: 3; inset: 0 0 0 auto; width: min(20rem, 88%); overflow: auto; padding: 1rem; background: var(--surface); box-shadow: -8px 0 24px rgb(0 0 0 / .3); }
+  .drawer .row, .float .row { justify-content: space-between; }
+  .drawer li { display: grid; grid-template-columns: 5rem 1fr; gap: .75rem; align-items: center; padding-block: .625rem; border-top: 1px solid var(--line); }
+  .float { position: absolute; z-index: 2; right: .75rem; bottom: .75rem; display: grid; grid-template-columns: 6.5rem 1fr; width: min(21rem, calc(100% - 1.5rem)); overflow: hidden; border-radius: var(--radius); background: var(--surface); box-shadow: 0 10px 28px rgb(0 0 0 / .35); }
+  .float .photo { height: 100%; border-radius: 0; }
+  .float > div { padding: .75rem .375rem .75rem .875rem; }
+  .float .bell { position: absolute; top: 0; right: 0; }
+  .inbox { display: grid; grid-template-columns: 11rem 1fr; overflow: hidden; padding: 0; }
+  .kinds { padding: .75rem; border-right: 1px solid var(--line); }
+  .kinds button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 2.75rem; padding: 0 .75rem; border: 0; border-radius: var(--radius-s); background: none; color: inherit; font: inherit; cursor: pointer; }
+  .kinds [aria-pressed="true"] { background: var(--accent-soft); font-weight: 700; }
+  .mail { position: relative; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; gap: .75rem; align-items: center; padding: .625rem .75rem .625rem 1.5rem; border-bottom: 1px solid var(--line); }
+  .mail.new { background: var(--accent-soft); }
+  .mail.new strong::after { content: "未読"; margin-left: .5rem; padding: 0 .375rem; border-radius: 4px; background: var(--accent); color: var(--on-accent); font-size: .75rem; }
+  .ask { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: center; }
+  .look { padding: 1.25rem; border-radius: var(--radius); background: url("img/night.svg") center / cover; }
+  .look > div { display: grid; grid-template-columns: 2.5rem 1fr; gap: .75rem; padding: .875rem; border-radius: var(--radius); background: #fffffff2; color: #17211f; box-shadow: 0 6px 20px rgb(0 0 0 / .3); }
+  .look svg { width: 2.5rem; height: 2.5rem; padding: .5rem; border-radius: var(--radius); background: var(--accent); color: var(--on-accent); }
+  @media (max-width: 40rem) { .inbox, .ask { grid-template-columns: 1fr; } .kinds { display: flex; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--line); } .kinds button { width: auto; gap: .5rem; } .back { min-height: 28rem; } .mail { grid-template-columns: 2.75rem minmax(0, 1fr); } .mail .button { grid-column: 2; justify-self: start; } .top nav a { padding-inline: .375rem; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>通知・お知らせ</h1>
+<p class="muted">架空の宿と、園芸仲間のアプリの画面です。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="n1"><header class="label"><h2 id="n1">ベル型の通知一覧・新着バッジ</h2></header><div class="browser"><div class="top"><nav aria-label="メニューのサンプル"><a href="#n1">予約</a><a href="#n1">イベント<span class="news">新着</span></a></nav><button type="button" class="bell" id="bell" aria-expanded="true" aria-controls="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V10a6 6 0 0112 0v7l2 2H4zM10 21h4"/></svg><span class="num" id="bell-num" aria-hidden="true">3</span></button></div><div class="back"><div class="box" id="box" role="region" aria-label="通知一覧"><div class="row"><strong>お知らせ</strong><button type="button" class="button text" id="read-all">すべて既読にする</button></div><a class="item new" href="#n1"><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span>5月23日のご予約が確定しました<br><span class="small">10分前</span></span></a><a class="item new" href="#n1"><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>宿から返信が届いています<br><span class="small">1時間前</span></span></a><a class="item new" href="#n1"><svg class="tone" style="--h:30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16v4H4zM6 13v8h12v-8M12 9v12M12 9c-6 0-5-6-2-5 2 .5 2 5 2 5zM12 9c6 0 5-6 2-5-2 .5-2 5-2 5z"/></svg><span>300ポイントが今月末に失効します<br><span class="small">昨日</span></span></a><a class="item" href="#n5" style="grid-template-columns:1fr;text-align:center">すべてのお知らせを見る</a></div></div></div></section>
+<div class="grid" style="--min:24rem">
+<section class="demo" aria-labelledby="n2"><header class="label"><h2 id="n2">画面端から開くパネル</h2></header><div class="browser"><div class="back" style="background-image:url(img/sunset.svg)"><button type="button" class="tab" id="tab" aria-expanded="false" aria-controls="drawer">お知らせ<span class="num">2</span></button><div class="drawer" id="drawer" role="region" aria-label="お知らせ" hidden><div class="row"><strong>お知らせ</strong><button type="button" class="bell" id="drawer-close" aria-label="お知らせを閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><ul class="plain"><li><img class="photo" src="img/onsen.svg" alt=""><span><strong>露天風呂の点検</strong><br><span class="small">6月2日は内湯のみご利用いただけます</span></span></li><li><img class="photo" src="img/wisteria.svg" alt=""><span><strong>藤が見頃を迎えました</strong><br><span class="small">庭園の開放は9時から17時</span></span></li></ul></div></div></div></section>
+<section class="demo" aria-labelledby="n3"><header class="label"><h2 id="n3">画面隅のカード</h2></header><div class="browser"><div class="back" style="background-image:url(img/forest.svg)"><div class="float" id="float"><img class="photo" src="img/paper-making.svg" alt=""><div><span class="tag">イベント</span><br><strong>紙すき体験</strong><br><span class="small">5月30日・残席4</span><br><a href="#n3">申し込む</a></div><button type="button" class="bell" id="float-close" aria-label="このお知らせを閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></div></section>
+</div>
+<section class="demo" aria-labelledby="n5"><header class="label"><h2 id="n5">受信箱</h2></header><div class="row" style="justify-content:space-between;margin-bottom:.75rem"><strong id="mail-count" role="status"></strong><label class="row"><input type="checkbox" id="only-new">未読のみ</label></div><div class="panel inbox"><div class="kinds" id="kinds" role="group" aria-label="通知の種類"><button type="button" data-kind="" aria-pressed="true">すべて</button><button type="button" data-kind="ask" aria-pressed="false">依頼</button><button type="button" data-kind="name" aria-pressed="false">メンション</button><button type="button" data-kind="info" aria-pressed="false">お知らせ</button></div><ul class="plain" id="mails"><li class="mail new" data-kind="ask"><img class="avatar" src="img/person-2.svg" alt="" style="--size:2.75rem"><span><strong>佐野 遥</strong><br><span class="small">水やり当番の交代を依頼しました</span></span><button type="button" class="button">既読にする</button></li><li class="mail new" data-kind="name"><img class="avatar" src="img/person-6.svg" alt="" style="--size:2.75rem"><span><strong>木村 樹</strong><br><span class="small">「写真は森川さんが詳しいです」とコメントしました</span></span><button type="button" class="button">既読にする</button></li><li class="mail" data-kind="info"><img class="avatar" src="img/person-4.svg" alt="" style="--size:2.75rem"><span><strong>温室管理室</strong><br><span class="small">土曜の朝、30分間断水します</span></span><button type="button" class="button">未読に戻す</button></li></ul></div></section>
+<section class="demo" aria-labelledby="n6"><header class="label"><h2 id="n6">通知許可の事前案内</h2></header><div class="panel ask"><div class="look" aria-hidden="true"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8"/></svg><span><strong>明日の朝は2度まで冷え込みます</strong><br><span class="small">鉢を軒下へ移動してください・18:00</span></span></div></div><div id="ask"><h3>霜の予報を前日にお知らせします</h3><p>冬の間だけ、多くても週に2回です。次の画面で「許可」を選ぶと通知が届きます。</p><div class="row"><button type="button" class="button primary" id="allow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V10a6 6 0 0112 0v7l2 2H4zM10 21h4"/></svg>通知を受け取る</button><button type="button" class="button" id="not-now">今は受け取らない</button></div><p id="ask-status" role="status" class="small" style="margin:.75rem 0 0"></p></div></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const fresh = () => by('box').querySelectorAll('.item.new').length;
+  function bell() { by('bell-num').textContent = fresh(); by('bell-num').hidden = !fresh(); by('bell').setAttribute('aria-label', fresh() ? `通知、未読${fresh()}件` : 'お知らせ'); }
+  function toggle(button, panel, show) { panel.hidden = !show; button.setAttribute('aria-expanded', String(show)); }
+  by('bell').addEventListener('click', () => toggle(by('bell'), by('box'), by('box').hidden));
+  by('box').addEventListener('click', (event) => { const item = event.target.closest('.item.new'); if (item) { event.preventDefault(); item.classList.remove('new'); bell(); } });
+  by('read-all').addEventListener('click', () => { by('box').querySelectorAll('.new').forEach((item) => item.classList.remove('new')); bell(); by('status').textContent = 'すべて既読にしました'; });
+  by('box').addEventListener('keydown', (event) => { if (event.key === 'Escape') { toggle(by('bell'), by('box'), false); by('bell').focus(); } });
+  bell();
+
+  const drawer = (show) => { toggle(by('tab'), by('drawer'), show); by(show ? 'drawer-close' : 'tab').focus(); };
+  by('tab').addEventListener('click', () => drawer(true));
+  by('drawer-close').addEventListener('click', () => drawer(false));
+  by('drawer').addEventListener('keydown', (event) => { if (event.key === 'Escape') drawer(false); });
+  by('float-close').addEventListener('click', () => { by('float').hidden = true; by('status').textContent = 'お知らせを閉じました。今後は表示しません'; });
+
+  let kind = '';
+  const mails = [...by('mails').children];
+  function list() {
+    mails.forEach((mail) => { mail.hidden = (kind && mail.dataset.kind !== kind) || (by('only-new').checked && !mail.classList.contains('new')); });
+    by('mail-count').textContent = `${mails.filter((mail) => !mail.hidden).length}件を表示・未読 ${mails.filter((mail) => mail.classList.contains('new')).length}件`;
+  }
+  by('kinds').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; kind = button.dataset.kind; [...by('kinds').children].forEach((one) => one.setAttribute('aria-pressed', String(one === button))); list(); });
+  by('only-new').addEventListener('change', list);
+  by('mails').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; const isNew = button.closest('li').classList.toggle('new'); button.textContent = isNew ? '既読にする' : '未読に戻す'; list(); if (!button.offsetParent) by('only-new').focus(); });
+  list();
+  by('allow').addEventListener('click', () => { by('ask-status').textContent = 'ここで、ブラウザーの許可画面を表示します（サンプルのため表示しません）'; });
+  by('not-now').addEventListener('click', () => { by('ask-status').textContent = '承知しました。設定の「通知」から、いつでも変更できます'; });
+</script>
+</body>
+</html>

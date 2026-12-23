@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>申請・承認のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .steps li { position: relative; display: grid; justify-items: center; gap: .25rem; text-align: center; }
+  .steps li + li::before { content: ""; position: absolute; top: 1.625rem; right: calc(50% + 2rem); width: calc(100% - 4rem); height: 3px; background: var(--line); }
+  .steps .done + li::before { background: var(--accent); }
+  .face { position: relative; }
+  .face .avatar { --size: 3.25rem; border: 3px solid var(--line); }
+  .done .face .avatar { border-color: var(--accent); } [aria-current] .face .avatar { border-color: #d98500; box-shadow: 0 0 0 4px light-dark(#ffeac2, #4b3a12); }
+  .wait .face .avatar { filter: grayscale(1); opacity: .6; }
+  .face svg { position: absolute; right: -.25rem; bottom: -.125rem; width: 1.375rem; padding: .1875rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+  [aria-current] .face svg { background: #8a5200; }
+  .box { display: grid; grid-template-columns: 17rem 1fr; padding: 0; overflow: hidden; }
+  .box ul { border-right: 1px solid var(--line); }
+  .box ul button { display: grid; grid-template-columns: 2.5rem 1fr auto; gap: .125rem .75rem; align-items: center; width: 100%; padding: .75rem; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .box ul [aria-pressed="true"] { background: var(--accent-soft); }
+  .box > div { padding: 1.25rem; }
+  .sum { font-size: 1.75rem; font-weight: 700; }
+  .paper { display: flex; align-items: center; gap: .75rem; padding: .625rem .75rem; border: 1px solid var(--line); border-radius: var(--radius); }
+  .paper .photo { width: 3.5rem; border-radius: var(--radius-s); }
+  .judge { display: grid; gap: .75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .mine > li { display: grid; grid-template-columns: 1fr auto; gap: .5rem 1rem; align-items: center; padding-block: .875rem; border-bottom: 1px solid var(--line); }
+  .mine .track { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .track i { height: .375rem; border-radius: var(--radius-l); background: var(--line); } .track .on { background: var(--accent); } .track .now { background: #d98500; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .log li { position: relative; display: grid; grid-template-columns: 2.5rem 1fr; gap: .75rem; padding-bottom: 1.25rem; }
+  .log li:not(:last-child)::before { content: ""; position: absolute; left: 1.1875rem; top: 2.5rem; bottom: 0; width: 2px; background: var(--line); }
+  .log svg.tone { width: 2.5rem; height: 2.5rem; padding: .5625rem; border-radius: 50%; }
+  .say { margin: .375rem 0 0; padding: .5rem .75rem; border-radius: var(--radius-s); background: var(--bg); }
+  .many li { display: grid; grid-template-columns: auto 1fr auto; gap: .875rem; align-items: center; padding-block: .75rem; border-bottom: 1px solid var(--line); }
+  @media (max-width: 46rem) { .box { grid-template-columns: 1fr; } .box ul { border-right: 0; border-bottom: 2px solid var(--line); } .steps { font-size: .8125rem; } .steps li + li::before { right: calc(50% + 1.75rem); width: calc(100% - 3.5rem); } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>申請・承認</h1>
+<p class="muted">架空の会社の申請画面です。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="w1"><header class="label"><h2 id="w1">承認の進捗</h2></header><div class="panel"><ol class="plain steps"><li class="done"><span class="face"><img class="avatar" src="img/person-5.svg" alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg></span><strong>申請</strong><span class="small">里見<br>5月11日</span></li><li class="done"><span class="face"><img class="avatar" src="img/person-2.svg" alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg></span><strong>店長</strong><span class="small">みなと<br>5月12日</span></li><li aria-current="step"><span class="face"><img class="avatar" src="img/person-4.svg" alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l4 2M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg></span><strong>経理</strong><span class="small">岡田<br>2日経過</span></li><li class="wait"><span class="face"><img class="avatar" src="img/person-6.svg" alt=""></span><strong>社長</strong><span class="small">日野<br>未着手</span></li></ol><p class="small" style="margin:1rem 0 0">岡田さんは15日まで休暇中です。お急ぎの場合は、代理の森さんが承認できます。 <button type="button" class="button text" id="other">森さんに依頼する</button></p></div></section>
+<section class="demo" aria-labelledby="w2"><header class="label"><h2 id="w2">承認待ち一覧・承認・差し戻し・却下</h2></header><div class="panel box"><ul class="plain" id="inbox"></ul><div id="one"></div></div></section>
+<div class="pair">
+<section class="demo" aria-labelledby="w3"><header class="label"><h2 id="w3">申請状況・取り下げ・再申請</h2></header><ul class="plain panel mine" id="mine"><li><span><strong>工具の追加購入 24,800円</strong><br><span class="small">経理の岡田さんが確認中です（2日経過）</span></span><button type="button" class="button" id="drop">取り下げる</button><span class="track" aria-hidden="true"><i class="on"></i><i class="now"></i><i></i></span></li><li><span><span class="tag tone" style="--h:10">差し戻し</span><br><strong>大阪への出張 38,200円</strong><br><span class="small">「宿泊費の領収書を添付してください」みなと・昨日</span></span><button type="button" class="button primary" id="redo">修正して再申請</button><div id="again" hidden style="grid-column:1/-1"><label for="slip">宿泊費の領収書</label><input type="file" id="slip" accept="image/*,.pdf" style="margin-block:.375rem"><label for="why">修正内容</label><input id="why" value="宿泊費の領収書を添付しました" style="margin-block:.375rem .75rem"><button type="button" class="button primary" id="again-go">再申請する</button></div></li><li><span><span class="tag tone" style="--h:150">承認済み</span><br><strong>刃物研ぎ講習 12,000円</strong><br><span class="small">5月8日承認・25日に振り込み予定</span></span></li></ul></section>
+<section class="demo" aria-labelledby="w4"><header class="label"><h2 id="w4">承認履歴</h2></header><ol class="plain panel log"><li><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg><span><strong>みなと</strong> が承認しました<br><span class="small">5月12日 09:40・店長</span></span></li><li><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L20 4l-5 16-3-7zM12 13l8-9"/></svg><span><strong>里見</strong> が再申請しました<br><span class="small">5月11日 17:30</span><p class="say small">相見積もりを2社から取りました。</p></span></li><li><svg class="tone" style="--h:10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg><span><strong>みなと</strong> が差し戻しました<br><span class="small">5月11日 14:02・店長</span><p class="say small">他社の見積もりも添付してください。</p></span></li><li><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L20 4l-5 16-3-7zM12 13l8-9"/></svg><span><strong>里見</strong> が申請しました<br><span class="small">5月11日 10:15</span></span></li></ol></section>
+</div>
+<section class="demo" aria-labelledby="w5"><header class="label"><h2 id="w5">一括承認</h2></header><div class="panel"><ul class="plain many" id="many"><li><input type="checkbox" id="m1" data-yen="1240" checked><label for="m1">電車代 1,240円<br><span class="small">あおい・規定の範囲内</span></label><span class="tag tone" style="--h:150">問題なし</span></li><li><input type="checkbox" id="m2" data-yen="860" checked><label for="m2">文具 860円<br><span class="small">里見・規定の範囲内</span></label><span class="tag tone" style="--h:150">問題なし</span></li><li><input type="checkbox" id="m3" disabled aria-describedby="m3-why"><label for="m3">会食費 18,600円<br><span class="small" id="m3-why">上限の15,000円を超えています。個別にご確認ください</span></label><a class="button" href="#w2">確認する</a></li></ul><button type="button" class="button primary" id="many-go" style="margin-top:1rem"></button></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  by('other').addEventListener('click', () => { by('other').textContent = '✓ 森さんに依頼済み'; say('森さんに承認を依頼しました（サンプル）'); });
+  let list = [{ id: 'a', who: 'あおい', face: 3, what: '仕上げ用の布', yen: 32400, days: 4, why: '在庫は残り3脚分です。今週中に発注すれば、20日に届きます。', image: 'fabric', file: '相見積もり_2社.pdf' }, { id: 'b', who: '里見', face: 5, what: '工具の追加購入', yen: 24800, days: 2, why: 'かんなの刃が欠けたため、替え刃と予備を1枚ずつ購入します。', image: 'workshop', file: '見積もり.pdf' }, { id: 'c', who: '森', face: 1, what: '引き取り時の駐車料金', yen: 1800, days: 0, why: '山手のお客様3軒を訪問しました。', image: 'street', file: '領収書.jpg' }];
+  let open = 'a';
+  function draw(focus) {
+    by('inbox').innerHTML = list.map((item) => `<li><button type="button" value="${item.id}" aria-pressed="${item.id === open}"><img class="avatar" src="img/person-${item.face}.svg" alt="" style="--size:2.5rem"><span><strong>${item.what}</strong><br><span class="small">${item.who}・${item.yen.toLocaleString()}円</span></span><span class="tag ${item.days > 2 ? 'tone' : ''}" style="--h:10">${item.days ? `${item.days}日経過` : '今日'}</span></button></li>`).join('');
+    const item = list.find((one) => one.id === open);
+    by('one').innerHTML = item ? `<div class="row"><img class="avatar" src="img/person-${item.face}.svg" alt=""><span><h3 tabindex="-1" style="font-size:1.25rem">${item.what}</h3><span class="small">${item.who}さんの申請</span></span></div><p class="sum" style="margin:.75rem 0 .25rem">${item.yen.toLocaleString()}円</p><p>${item.why}</p><div class="paper"><img class="photo" src="img/${item.image}.svg" alt=""><a href="#w2">${item.file}</a></div><form class="judge" novalidate><div><label for="word">コメント（差し戻し・却下のときは必須）</label><textarea id="word" rows="2" style="margin-top:.375rem" aria-describedby="word-error"></textarea><p class="error" id="word-error" role="alert"></p></div><div class="row"><button class="button primary" value="承認しました"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg>承認する</button><button class="button" value="差し戻しました"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg>差し戻す</button><button class="button text" value="却下しました" style="color:var(--danger)">却下する</button></div></form>` : '<div style="text-align:center"><img class="photo" src="img/empty-done.svg" alt="" style="width:12rem;margin:auto"><h3 tabindex="-1">承認待ちの申請はありません</h3></div>';
+    if (focus) by('one').querySelector('h3').focus();
+  }
+  by('inbox').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) { open = button.value; draw(true); } });
+  by('one').addEventListener('submit', (event) => { event.preventDefault(); const how = event.submitter.value; const item = list.find((one) => one.id === open); if (how !== '承認しました' && !by('word').value.trim()) { by('word-error').textContent = '理由を入力してください。申請者が次の対応を判断できます'; by('word').focus(); return; } list = list.filter((one) => one !== item); open = list[0]?.id; draw(true); say(`${item.what}を${how}（サンプル）`); });
+  draw();
+  by('drop').addEventListener('click', () => { const row = by('drop').closest('li'); const back = by('drop').textContent !== '取り下げる'; by('drop').textContent = back ? '取り下げる' : '再申請する'; row.querySelector('.small').textContent = back ? '経理の岡田さんが確認中です' : '取り下げました。入力内容は残っています'; say(row.querySelector('.small').textContent); });
+  by('redo').addEventListener('click', () => { by('again').hidden = false; by('redo').hidden = true; by('slip').focus(); });
+  by('again-go').addEventListener('click', () => { const row = by('redo').closest('li'); row.querySelector('.tag').textContent = '再申請しました'; row.querySelector('.tag').style.setProperty('--h', 205); by('again').hidden = true; say('みなとさんに再申請しました（サンプル）'); });
+  function many() { const picked = [...by('many').querySelectorAll('input:checked')]; by('many-go').disabled = !picked.length; by('many-go').textContent = picked.length ? `${picked.length}件・${picked.reduce((sum, box) => sum + +box.dataset.yen, 0).toLocaleString()}円を承認する` : '承認する申請を選択してください'; }
+  by('many').addEventListener('change', many);
+  by('many-go').addEventListener('click', () => { const picked = [...by('many').querySelectorAll('input:checked')]; picked.forEach((box) => { box.checked = false; box.disabled = true; box.closest('li').querySelector('.tag').textContent = '✓ 承認しました'; }); many(); say(`${picked.length}件を承認しました（サンプル）`); });
+  many();
+</script>
+</body>
+</html>

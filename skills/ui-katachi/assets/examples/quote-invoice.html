@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>見積書・請求書のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .kind { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+  .kind label { display: grid; justify-items: center; gap: .5rem; padding: 1rem .5rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); text-align: center; cursor: pointer; }
+  .kind label:has(:checked) { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .mini { width: 4rem; height: 5.25rem; padding: .5rem; border-radius: 3px; background: #fffefb; box-shadow: 0 1px 6px rgb(0 0 0 / .3); }
+  .mini i { display: block; height: 4px; margin-bottom: 5px; border-radius: 2px; background: #c5cdcb; } .mini i:first-child { width: 60%; margin-inline: auto; background: var(--c); } .mini i:last-child { width: 50%; height: 8px; margin: 10px 0 0 auto; background: var(--c); }
+  .make { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+  .fields { display: grid; gap: 1rem; } .fields > div > label { display: block; margin-bottom: .25rem; }
+  .items { display: grid; gap: .75rem; }
+  .items li { display: grid; grid-template-columns: 1fr 1.5fr 1.25fr 2.5rem; gap: .375rem; align-items: center; padding-bottom: .75rem; border-bottom: 1px solid var(--line); } .items li > :first-child { grid-column: 1 / -1; }
+  .items [type="number"] { appearance: textfield; }
+  .items input, .items select { min-width: 0; padding-inline: .5rem; } .items .button { width: 2.5rem; padding: 0; }
+  .desk { position: sticky; top: 1rem; padding: 1.25rem; border-radius: var(--radius); background: light-dark(#cdd6d3, #2b3533); }
+  .bill { padding: 1.5rem; background: #fffefb; color: #222; box-shadow: 0 2px 14px rgb(0 0 0 / .25); font-size: .8125rem; line-height: 1.6; overflow-wrap: anywhere; }
+  .bill h3 { margin-bottom: 1rem; text-align: center; font-size: 1.375rem; letter-spacing: .4em; text-indent: .4em; color: #17211f; }
+  .bill .top { display: flex; justify-content: space-between; gap: 1rem; } .bill .amount { margin: 1rem 0; padding: .5rem .75rem; border-bottom: 3px double #17211f; font-size: 1.25rem; font-weight: 700; }
+  .bill table { width: 100%; border-collapse: collapse; } .bill th, .bill td { padding: .3125rem .25rem; border-bottom: 1px solid #cfd6d4; text-align: start; } .bill .n { text-align: end; white-space: nowrap; } .bill thead th { background: #e6efed; }
+  .seal { position: relative; } .seal svg { position: absolute; right: -.25rem; top: 1rem; width: 2.75rem; opacity: .85; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .old li { display: grid; grid-template-columns: auto 1fr auto; gap: .875rem; align-items: center; padding-block: .75rem; border-bottom: 1px solid var(--line); }
+  .old .mini { width: 2.5rem; height: 3.25rem; padding: .3125rem; } .old .mini i { height: 3px; margin-bottom: 3px; }
+  .sure { display: grid; grid-template-columns: 6rem 1fr; gap: .625rem; margin: 0 0 1rem; } .sure dt { color: var(--muted); } .sure dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .sent > li { display: grid; grid-template-columns: 1fr auto; gap: .375rem 1rem; align-items: center; padding-block: .875rem; border-bottom: 1px solid var(--line); }
+  .trail { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; font-size: .75rem; } .trail span { padding-top: .375rem; border-top: .375rem solid var(--line); } .trail .on { border-color: var(--accent); } .trail .bad { border-color: var(--danger); color: var(--danger); font-weight: 700; }
+  @media (max-width: 52rem) { .make { grid-template-columns: minmax(0, 1fr); } .desk { position: static; padding: .75rem; } }
+  @media (max-width: 40rem) { .kind { gap: .375rem; } .bill { padding: 1rem; font-size: .75rem; } .old li { grid-template-columns: auto 1fr; } .old .button { grid-column: 2; justify-self: start; } }
+  @media print { body > *, main > * { display: none; } main > #q1 { display: block; } #q1 > :not(.make), .make > :not(.desk) { display: none; } .make { display: block; } .desk { padding: 0; background: none; } .bill { box-shadow: none; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>見積書・請求書</h1>
+<p class="muted">架空の工房の書類です。登録番号と振込先も架空のものです。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="q1"><header class="label"><h2 id="q1">書類の種類・宛先・明細・税率・期限・プレビュー</h2></header><fieldset style="margin-bottom:1.25rem"><legend class="visually-hidden">書類の種類</legend><div class="kind" id="kind"><label><span class="mini" style="--c:#35618a" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><input type="radio" name="kind" value="見積書"> 見積書</span></label><label><span class="mini" style="--c:#0b5c56" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><input type="radio" name="kind" value="請求書" checked> 請求書</span></label><label><span class="mini" style="--c:#b0502c" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><input type="radio" name="kind" value="納品書"> 納品書</span></label></div></fieldset><div class="make"><form class="panel fields" id="form" novalidate><div><label for="to">宛先（会社名）</label><input id="to" list="tos" value="湖口木工所"><datalist id="tos"><option>湖口木工所</option><option>山手茶舗</option></datalist></div><div><label for="who">担当者名（任意）</label><input id="who" value="日野 そら"></div><fieldset><legend style="margin-bottom:.375rem">明細（品名・数量・単価・税率）</legend><ul class="plain items" id="items"></ul><button type="button" class="button" id="more" style="margin-top:.75rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>明細行を追加</button></fieldset><div><label for="day" id="day-name"></label><input type="date" id="day" value="2026-05-14"></div><div id="limit-box"><label for="limit" id="limit-name"></label><select id="limit"></select><p class="small" id="limit-text" role="status" style="margin:.375rem 0 0"></p></div><div id="bank-box"><label for="bank">振込先</label><select id="bank"><option>みずうみ銀行 本店 普通 0000000</option><option>まる信用金庫 北町 普通 0000000</option></select></div></form><div class="desk"><div class="bill" id="bill" role="region" aria-label="プレビュー"></div><button type="button" class="button" id="print" style="margin-top:1rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg>印刷</button></div></div></section>
+<div class="pair">
+<section class="demo" aria-labelledby="q2"><header class="label"><h2 id="q2">既存の書類からの作成</h2></header><div class="panel"><ul class="plain old" id="old"><li><span class="mini" style="--c:#35618a" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>見積書 Q-041</strong><br><span class="small">山手茶舗・5月2日・承認済み</span></span><button type="button" class="button" data-from="quote">請求書に変換</button></li><li><span class="mini" style="--c:#0b5c56" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>請求書 S-108</strong><br><span class="small">湖口木工所・4月14日</span></span><button type="button" class="button" data-from="bill">今月分を作成</button></li></ul><p class="small" id="old-text" role="status" style="margin:.75rem 0 0">宛先、明細、税率を引き継ぎます。番号と日付は新しくなります。</p></div></section>
+<section class="demo" aria-labelledby="q3"><header class="label"><h2 id="q3">送信前の確認</h2></header><form class="panel" id="send"><dl class="sure" id="sure"></dl><div class="pills" role="radiogroup" aria-label="送付方法"><label><input type="radio" name="by" value="mail" checked><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg>メール</label><label><input type="radio" name="by" value="link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/></svg>リンク</label><label><input type="radio" name="by" value="post"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg>郵便</label></div><div id="mail-box" style="margin-top:.75rem"><label for="mail">メール</label><input type="email" id="mail" value="sora@example.com" style="margin-top:.25rem"></div><p class="error" id="send-error" role="alert"></p><button class="button primary" id="send-go"></button></form></section>
+</div>
+<section class="demo" aria-labelledby="q4"><header class="label"><h2 id="q4">送付した書類のステータス</h2></header><ul class="plain panel sent" id="sent"><li><span><strong>S-103 山手茶舗</strong> 48,400円<br><span class="small">支払期限 4月30日・14日超過</span></span><button type="button" class="button primary">督促メールを送る</button><span class="trail"><span class="on">送信済み<br>4/1</span><span class="on">閲覧済み<br>4/2</span><span class="bad">期限超過<br>14日</span><span>入金</span></span></li><li><span><strong>S-108 湖口木工所</strong> 12,960円<br><span class="small">支払期限 5月31日</span></span><span class="small">未閲覧</span><span class="trail"><span class="on">送信済み<br>5/12</span><span>閲覧済み</span><span>期限<br>5/31</span><span>入金</span></span></li><li><span><strong>S-099 北町旅館</strong> 88,000円</span><span class="tag tone" style="--h:150">✓ 入金済み</span><span class="trail"><span class="on">送信済み<br>4/1</span><span class="on">閲覧済み<br>4/1</span><span class="on">期限<br>4/30</span><span class="on">入金<br>4/25</span></span></li></ul></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const esc = (text) => String(text).replace(/[&<>"]/g, (mark) => `&#${mark.charCodeAt(0)};`);
+  const yen = (value) => `${value.toLocaleString()}円`;
+  let rows = [['丸椅子の座面の張り替え', 4, 6800, 10], ['くるみ材の木皿', 2, 3200, 10], ['お茶菓子（手土産）', 3, 540, 8]];
+  const limits = { 請求書: [['end', '月末締め、翌月末払い'], ['30', '30日以内'], ['0', '受領後すぐ']], 見積書: [['30', '30日間'], ['14', '14日間']], 納品書: [] };
+  let number = 'S-112';
+  const kind = () => by('kind').querySelector(':checked').value;
+  const read = (date) => `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+  const start = () => new Date(`${by('day').value}T00:00`);
+  function until() { const date = start(); const how = by('limit').value; if (how === 'end') return new Date(date.getFullYear(), date.getMonth() + 2, 0); date.setDate(date.getDate() + +how); return date; }
+  // 税は、1枚の書類につき税率ごとに1回だけ計算し、1円未満を切り捨てる
+  function sums() { const rates = [...new Set(rows.map((row) => row[3]))].sort((a, b) => b - a).map((rate) => { const base = rows.filter((row) => row[3] === rate).reduce((sum, row) => sum + row[1] * row[2], 0); return { rate, base, tax: Math.floor(base * rate / 100) }; }); return { rates, all: rates.reduce((sum, row) => sum + row.base + row.tax, 0) }; }
+  const problem = () => (!by('to').value.trim() ? ['to', '宛先を入力してください'] : !by('day').value ? ['day', '日付を入力してください'] : !rows.length || rows.some((row) => !row[0].trim() || !(row[1] > 0) || !(row[2] >= 0)) ? ['more', '品名、数量、単価を入力してください'] : null);
+  function bill() {
+    const type = kind();
+    const { rates, all } = sums();
+    const day = by('day').value ? read(start()) : '（日付）';
+    const limit = limits[type].length && by('day').value ? read(until()) : '';
+    by('limit-text').textContent = limit ? type === '請求書' ? `${limit}が支払期限です` : `${limit}まで有効です` : '';
+    by('bill').innerHTML = `<h3>${type}</h3><div class="top"><div><strong>${esc(by('to').value) || '（宛先）'} ${by('who').value.trim() ? '' : '御中'}</strong>${by('who').value.trim() ? `<br>${esc(by('who').value)} 様` : ''}</div><div class="seal">${number}<br>${day}<br><strong>つむぎ工房</strong><br>湖口市北町1-2-3${type === '請求書' ? '<br>登録番号 T0000000000000' : ''}<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="4" y="4" width="52" height="52" rx="6" fill="none" stroke="#c2362b" stroke-width="4"/><text x="30" y="28" text-anchor="middle" font-size="18" fill="#c2362b" font-family="serif">つむ</text><text x="30" y="48" text-anchor="middle" font-size="18" fill="#c2362b" font-family="serif">ぎ印</text></svg></div></div><p class="amount">${{ 請求書: 'ご請求', 見積書: 'お見積り', 納品書: '納品' }[type]}金額 ${yen(all)}</p><table><thead><tr><th scope="col">品名</th><th scope="col" class="n">数量</th><th scope="col" class="n">単価</th><th scope="col" class="n">金額</th></tr></thead><tbody>${rows.map(([name, count, price, rate]) => `<tr><td>${esc(name) || '（品名）'}${rate === 8 ? ' ※' : ''}</td><td class="n">${count}</td><td class="n">${price.toLocaleString()}</td><td class="n">${(count * price).toLocaleString()}</td></tr>`).join('')}${rates.map(({ rate, base, tax }) => `<tr><td colspan="3" class="n">${rate}%の対象 ${yen(base)}　消費税</td><td class="n">${tax.toLocaleString()}</td></tr>`).join('')}<tr><th scope="row" colspan="3" class="n">合計（税込）</th><td class="n"><strong>${yen(all)}</strong></td></tr></tbody></table>${rates.some((row) => row.rate === 8) ? '<p style="margin:.5rem 0 0">※は軽減税率（8%）の対象です</p>' : ''}${type === '請求書' ? `<p style="margin:.75rem 0 0"><strong>お支払い期限</strong> ${limit}<br><strong>振込先</strong> ${esc(by('bank').value)}<br>取引年月日 ${day}</p>` : type === '見積書' ? `<p style="margin:.75rem 0 0"><strong>有効期限</strong> ${limit}</p>` : ''}`;
+    by('sure').innerHTML = Object.entries({ 書類: `${type} ${number}`, 宛先: `${esc(by('to').value)} ${by('who').value.trim() ? `${esc(by('who').value)} 様` : '御中'}`, 金額: yen(all), ...(limit && { 期限: limit }) }).map(([key, value]) => `<dt>${key}</dt><dd>${value}</dd>`).join('');
+    by('send-go').textContent = `${yen(all)}の${type}を送信`;
+  }
+  function items(focus) { by('items').innerHTML = rows.map(([name, count, price, rate], i) => `<li data-i="${i}"><input data-key="0" value="${esc(name)}" aria-label="${i + 1}行目の品名"><input data-key="1" type="number" min="1" value="${count}" aria-label="${i + 1}行目の数量"><input data-key="2" type="number" min="0" value="${price}" aria-label="${i + 1}行目の単価"><select data-key="3" aria-label="${i + 1}行目の税率"><option value="10" ${rate === 10 ? 'selected' : ''}>10%</option><option value="8" ${rate === 8 ? 'selected' : ''}>8%</option></select><button type="button" class="button text" aria-label="${i + 1}行目を削除">×</button></li>`).join(''); bill(); if (focus !== undefined) (by('items').children[focus]?.querySelector('input') ?? by('more')).focus(); }
+  by('items').addEventListener('input', ({ target }) => { const row = rows[target.closest('li').dataset.i]; row[target.dataset.key] = target.dataset.key === '0' ? target.value : Math.max(0, Math.trunc(+target.value)); bill(); });
+  by('items').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) { const i = +button.closest('li').dataset.i; rows.splice(i, 1); items(Math.min(i, rows.length - 1)); } });
+  by('more').addEventListener('click', () => { rows.push(['', 1, 0, 10]); items(rows.length - 1); });
+  function type() { const list = limits[kind()]; by('limit').innerHTML = list.map(([value, name]) => `<option value="${value}">${name}</option>`).join(''); by('limit-box').hidden = !list.length; by('limit-name').textContent = kind() === '請求書' ? '支払条件' : '見積書の有効期限'; by('day-name').textContent = `${kind()}の日付`; by('bank-box').hidden = kind() !== '請求書'; number = `${{ 請求書: 'S', 見積書: 'Q', 納品書: 'N' }[kind()]}-112`; bill(); }
+  by('kind').addEventListener('change', type);
+  by('form').addEventListener('input', (event) => { if (!event.target.closest('#items')) bill(); });
+  by('form').addEventListener('submit', (event) => event.preventDefault());
+  by('print').addEventListener('click', () => print());
+  by('old').addEventListener('click', (event) => { const from = event.target.closest('button')?.dataset.from; if (!from) return; by('kind').querySelector('[value="請求書"]').checked = true; if (from === 'quote') { by('to').value = '山手茶舗'; by('who').value = ''; rows = [['看板の塗り直し', 1, 44000, 10]]; } else { by('to').value = '湖口木工所'; by('who').value = '日野 そら'; rows = [['道具の定期メンテナンス（毎月）', 1, 12000, 10]]; } type(); items(); by('old-text').textContent = `${from === 'quote' ? 'Q-041' : 'S-108'}をもとに、新しい請求書 ${number}を作成しました。上のプレビューをご確認ください。`; });
+  const how = () => by('send').querySelector(':checked').value;
+  by('send').addEventListener('change', () => { by('mail-box').hidden = how() !== 'mail'; });
+  by('send').addEventListener('submit', (event) => { event.preventDefault(); const wrong = problem() ?? (how() === 'mail' && !/^\S+@\S+\.\S+$/.test(by('mail').value) ? ['mail', 'メールアドレスの形式を確認してください'] : null); by('send-error').textContent = wrong?.[1] ?? ''; if (wrong) by(wrong[0]).focus(); else { by('send-go').textContent = '✓ 送信済み'; say('送信しました（サンプル）'); } });
+  by('send').noValidate = true;
+  by('sent').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) { button.disabled = true; button.textContent = '✓ 送信済み'; say('督促メールを送信しました（サンプル）'); } });
+  items();
+  type();
+</script>
+</body>
+</html>

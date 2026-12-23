@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>データのインポート・エクスポートのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 1.5rem; text-align: center; font-size: .875rem; counter-reset: s; }
+  .steps li { position: relative; counter-increment: s; }
+  .steps li::before { content: counter(s); position: relative; z-index: 1; display: grid; place-items: center; width: 2rem; height: 2rem; margin: 0 auto .25rem; border: 2px solid var(--control); border-radius: 50%; background: var(--surface); font-weight: 700; }
+  .steps li + li::after { content: ""; position: absolute; top: 1rem; right: 50%; width: 100%; height: 2px; background: var(--control); }
+  .steps .ok::before { content: "✓"; border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .steps [aria-current] { font-weight: 700; } .steps [aria-current]::before { border-color: var(--accent); color: var(--accent); }
+  .start { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .start .panel { display: grid; justify-items: start; align-content: start; gap: .5rem; }
+  .mini { width: 100%; border-collapse: collapse; font-size: .8125rem; }
+  .mini th, .mini td { padding: .25rem .5rem; border: 1px solid var(--line); text-align: start; } .mini th { background: light-dark(#e0efed, #1c3936); }
+  .start .drop { place-items: center; align-content: center; text-align: center; border: 2px dashed var(--control); }
+  .map { display: grid; gap: .5rem; }
+  .map li { display: grid; grid-template-columns: 1fr 1.5rem 1fr; gap: .75rem; align-items: center; padding: .625rem .875rem; border: 1px solid var(--line); border-radius: var(--radius); }
+  .map li > svg { rotate: 90deg; color: var(--accent); }
+  .map .skip { border-style: dashed; }
+  .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-bottom: 1rem; }
+  .counts b { display: block; font-size: 1.75rem; line-height: 1.3; }
+  .wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+  .wrap table { width: 100%; border-collapse: collapse; } .wrap th, .wrap td { padding: .5rem .75rem; border-bottom: 1px solid var(--line); text-align: start; white-space: nowrap; }
+  .wrap .bad { background: var(--danger-soft); box-shadow: inset 0 0 0 2px var(--danger); }
+  .wrap td input { min-width: 11rem; }
+  .same { display: grid; gap: .5rem; }
+  .same label { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; padding: .875rem 1rem; border: 1px solid var(--control); border-radius: var(--radius); cursor: pointer; }
+  .same label:has(:checked) { border: 2px solid var(--accent); background: var(--accent-soft); } .same .small { grid-column: 2; font-weight: 400; }
+  .foot { display: flex; justify-content: space-between; margin-top: 1.25rem; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .out { display: grid; gap: 1.125rem; }
+  .out legend { margin-bottom: .375rem; }
+  .past li { display: grid; grid-template-columns: 2.5rem 1fr auto; gap: .875rem; align-items: center; padding-block: .75rem; border-bottom: 1px solid var(--line); }
+  .past svg.tone { width: 2.5rem; height: 2.5rem; padding: .5625rem; }
+  @media (max-width: 40rem) { .start { grid-template-columns: 1fr; } .steps { font-size: .75rem; } .map li { grid-template-columns: 1fr; gap: .25rem; } .map li > svg { rotate: 180deg; width: 1.25rem; } .past li { grid-template-columns: 2.5rem 1fr; } .past li > .button { grid-column: 2; justify-self: start; } .counts { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>データのインポート・エクスポート</h1>
+<p class="muted">架空の教室の受講者名簿です。ファイルはどこにも送信されません。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="i1"><header class="label"><h2 id="i1">インポート（ファイル選択・列の対応付け・エラー修正・重複確認・結果）</h2><p class="muted">サンプルの名簿で、インポートの一連の流れを試せます。</p></header><div class="panel" style="margin-top:1rem"><ol class="plain steps" id="steps"><li>ファイル</li><li>列の対応付け</li><li>内容の確認</li><li>結果</li></ol><div id="page"></div></div></section>
+<div class="pair">
+<section class="demo" aria-labelledby="i2"><header class="label"><h2 id="i2">エクスポートする範囲と列の選択</h2></header><form class="panel out" id="out"><fieldset><legend>範囲</legend><div class="pills"><label><input type="radio" name="range" value="86" checked>現在の絞り込み結果 86人</label><label><input type="radio" name="range" value="312">全員 312人</label></div></fieldset><fieldset id="cols"><legend>出力する列</legend><div class="pills"><label><input type="checkbox" checked>氏名</label><label><input type="checkbox" checked>受講曜日</label><label><input type="checkbox" checked>受講開始日</label><label><input type="checkbox" data-private><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 018 0v4"/></svg>メールアドレス</label><label><input type="checkbox" data-private><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 018 0v4"/></svg>電話番号</label></div></fieldset><p class="small" id="private" role="status" hidden style="margin:0;padding:.75rem;border-radius:10px;background:light-dark(#fff6dc,#332a12)">個人情報が含まれます。共有相手を確認し、使用後は削除してください。エクスポートの操作は履歴に残ります。</p><button class="button primary" style="justify-self:start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span id="out-text"></span></button></form></section>
+<section class="demo" aria-labelledby="i3"><header class="label"><h2 id="i3">エクスポート履歴・定期送信</h2></header><div class="panel"><ul class="plain past"><li><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5"/></svg><span><strong>名簿_0514.csv</strong><br><span class="small">86人・ダウンロード期限まで7日</span></span><button type="button" class="button">ダウンロード</button></li><li><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg><span><strong>売上_4月.xlsx</strong><br><span class="small">作成中（残り約1分）</span></span></li><li><svg class="tone" style="--h:30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l4 2M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg><span><strong>名簿_0401.csv</strong><br><span class="small">期限切れのため削除されました</span></span><button type="button" class="button">再作成</button></li></ul><form id="mail" style="margin-top:1rem"><label class="row"><input type="checkbox" id="weekly" checked>定期送信</label><div class="row" id="weekly-box" style="margin-top:.5rem"><select id="day" aria-label="曜日" style="width:auto"><option>月曜</option><option>金曜</option></select><select id="time" aria-label="時刻" style="width:auto"><option>8:00</option><option>18:00</option></select></div><p class="small" id="mail-text" role="status" style="margin:.5rem 0 0"></p></form></div></section>
+</div>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  let step = 0;
+  let same = 'update';
+  const people = [{ line: 2, name: '里見 はる', mail: 'haru@example.com', day: '土曜' }, { line: 3, name: '森 ゆう', mail: 'yu.example.com', day: '日曜' }, { line: 4, name: '日野 そら', mail: 'sora@example.com', day: '土曜' }, { line: 5, name: '岡田 りん', mail: '', day: '水曜' }];
+  const wrong = (person) => (!person.mail.trim() ? 'メールアドレスが入力されていません' : /^\S+@\S+\.\S+$/.test(person.mail) ? '' : 'メールアドレスに @ が含まれていません');
+  const bad = () => people.filter(wrong);
+  const map = { 氏名: ['氏名', '里見 はる'], 'E-mail': ['メールアドレス', 'haru@example.com'], 希望日: ['', '土曜'], 備考2: ['インポートしない', '（空）'] };
+  const pages = [
+    () => `<div class="start"><div class="panel"><strong>初めての方は、テンプレートをご利用ください</strong><table class="mini"><thead><tr><th>氏名*</th><th>メールアドレス*</th><th>受講曜日</th></tr></thead><tbody><tr><td>里見 はる</td><td>haru@…</td><td>土曜</td></tr></tbody></table><span class="small">* は必須項目です</span><button type="button" class="button" data-sample><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>テンプレートをダウンロード</button></div><div class="panel drop"><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><strong>CSVまたはExcelファイル</strong><span class="small">10MB、5万行まで</span><button type="button" class="button primary" data-next>サンプルの「名簿.csv」で試す</button></div></div>`,
+    () => `<h3 tabindex="-1">名簿.csv の列と項目を対応付けてください</h3><p class="small">50行・4列。名前の似た2列は、自動で対応付けました。</p><ul class="plain map">${Object.entries(map).map(([from, [to, example]], i) => `<li class="${to === 'インポートしない' ? 'skip' : ''}"><span><strong>${from}</strong><br><span class="small">例: ${example}</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg><select aria-label="${from}の対応先" data-from="${from}" ${to ? '' : 'aria-describedby="map-error"'}><option value="">選択してください</option>${['氏名', 'メールアドレス', '受講曜日', 'インポートしない'].map((name) => `<option ${name === to ? 'selected' : ''}>${name}</option>`).join('')}</select></li>`).join('')}</ul><p class="error" id="map-error" role="alert"></p><div class="foot"><button type="button" class="button" data-back>戻る</button><button type="button" class="button primary" data-map>次へ</button></div>`,
+    () => `<h3 tabindex="-1">インポート前の確認</h3><div class="counts" style="margin-top:.75rem"><div class="panel"><b>${50 - bad().length - 6}人</b>新規</div><div class="panel"><b>6人</b>既存</div><div class="panel"><b style="color:${bad().length ? 'var(--danger)' : 'inherit'}">${bad().length}人</b>要修正</div></div><div class="wrap" tabindex="0" role="region" aria-label="名簿の確認"><table><thead><tr><th scope="col">行</th><th scope="col">氏名</th><th scope="col">メールアドレス</th><th scope="col">受講曜日</th></tr></thead><tbody>${people.map((person, i) => `<tr><td>${person.line}</td><td>${person.name}</td><td class="${wrong(person) ? 'bad' : ''}">${wrong(person) || person.edited ? `<input data-fix="${i}" value="${person.mail.replace(/"/g, '&quot;')}" aria-label="${person.line}行目のメールアドレス"><span class="error">${wrong(person)}</span>` : person.mail}</td><td>${person.day}</td></tr>`).join('')}</tbody></table></div><fieldset style="margin-top:1.25rem"><legend style="margin-bottom:.375rem">登録済みの6人（メールアドレスが一致）</legend><div class="same">${[['update', '新しい内容で上書きする', '受講曜日などを、ファイルの値に更新します'], ['skip', 'インポートしない', '登録済みの内容をそのまま残します'], ['add', '別の受講者として追加する', '同じメールアドレスの受講者が2人になります']].map(([value, title, note]) => `<label><input type="radio" name="same" value="${value}" ${value === same ? 'checked' : ''}>${title}<span class="small">${note}</span></label>`).join('')}</div></fieldset><div class="foot"><button type="button" class="button" data-back>戻る</button><button type="button" class="button primary" data-next>${bad().length ? `要修正の${bad().length}人を除いてインポート` : '50人をインポート'}</button></div>`,
+    () => { const add = 50 - bad().length - 6 + (same === 'add' ? 6 : 0); return `<div style="text-align:center"><img class="photo" src="img/empty-done.svg" alt="" style="width:11rem;margin:auto"><h3 tabindex="-1" style="font-size:1.25rem">インポートが完了しました</h3></div><div class="counts" style="margin-top:1rem"><div class="panel"><b>${add}人</b>追加</div><div class="panel"><b>${same === 'update' ? 6 : 0}人</b>更新</div><div class="panel"><b>${bad().length + (same === 'skip' ? 6 : 0)}人</b>スキップ</div></div><p class="small">24時間以内であれば、まとめて取り消せます。</p><div class="row"><a class="button primary" href="admin-list.html">名簿を見る</a>${bad().length ? '<button type="button" class="button" data-sample><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>スキップした行をダウンロード</button>' : ''}<button type="button" class="button text" data-undo>インポートを取り消す</button></div>`; },
+  ];
+  function draw(focus) { by('page').innerHTML = pages[step](); [...by('steps').children].forEach((item, i) => { item.className = i < step ? 'ok' : ''; if (i === step) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current'); }); if (focus) by('page').querySelector('h3')?.focus(); }
+  by('page').addEventListener('click', (event) => {
+    const data = event.target.closest('button')?.dataset;
+    if (!data) return;
+    if ('sample' in data) say('ファイルをダウンロードしました（サンプル）');
+    if ('next' in data) step += 1;
+    if ('back' in data) step -= 1;
+    if ('undo' in data) { step = 0; say('インポートを取り消しました（サンプル）'); }
+    if ('map' in data) { const list = Object.values(map).map(([to]) => to); const twice = list.find((to, i) => to && to !== 'インポートしない' && list.indexOf(to) !== i); const text = list.includes('') ? '「希望日」の対応先を選択してください' : twice ? `「${twice}」が重複しています。どちらかを変更してください` : !list.includes('氏名') || !list.includes('メールアドレス') ? '「氏名」と「メールアドレス」は必須です' : ''; if (text) { by('map-error').textContent = text; return; } step += 1; }
+    if (['next', 'back', 'undo', 'map'].some((key) => key in data)) draw(true);
+  });
+  by('page').addEventListener('change', (event) => { const { from, fix } = event.target.dataset; if (from) { map[from][0] = event.target.value; event.target.closest('li').classList.toggle('skip', event.target.value === 'インポートしない'); } if (fix) { people[fix].mail = event.target.value; people[fix].edited = true; draw(); say(wrong(people[fix]) || `${people[fix].line}行目を修正しました`); } if (event.target.name === 'same') same = event.target.value; });
+  draw();
+  function out() { const columns = by('cols').querySelectorAll(':checked').length; by('private').hidden = !by('cols').querySelector('[data-private]:checked'); by('out-text').textContent = columns ? `${by('out').querySelector('[name=range]:checked').value}人・${columns}列をエクスポート` : '列を1つ以上選択してください'; by('out').querySelector('.primary').disabled = !columns; }
+  by('out').addEventListener('change', out);
+  by('out').addEventListener('submit', (event) => { event.preventDefault(); say(`${by('out-text').textContent}（サンプル）`); });
+  out();
+  function mail() { const on = by('weekly').checked; by('weekly-box').hidden = !on; by('mail-text').textContent = on ? `毎週${by('day').value}の${by('time').value}に、前週の売上データを keiri@example.com へ送信します。` : '定期送信は停止中です。'; }
+  by('mail').addEventListener('change', mail);
+  mail();
+</script>
+</body>
+</html>

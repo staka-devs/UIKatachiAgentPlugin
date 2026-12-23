@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>カメラのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .phones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0 2rem; }
+  .phones > * { min-width: 0; }
+  .cam { display: grid; grid-template-rows: auto 1fr auto; height: 100%; background: #0c0f0f; color: #fff; }
+  .cam button { color: #fff; font: inherit; cursor: pointer; }
+  .tools { display: flex; justify-content: space-between; padding: .5rem; }
+  .tools button { display: grid; justify-items: center; gap: .125rem; min-width: 4rem; padding: .25rem; border: 0; border-radius: var(--radius-s); background: none; font-size: .75rem; } .tools [aria-pressed="true"], .tools .on { color: #ffd36b; }
+  #card .see { background: #7a8f8c; }
+  .see { position: relative; overflow: hidden; min-height: 0; }
+  .see > .photo { width: 100%; height: 100%; border-radius: 0; object-fit: cover; scale: var(--zoom, 1); transition: scale .2s, filter .2s; filter: brightness(var(--light, 1)); }
+  .lines { position: absolute; inset: 0; background: linear-gradient(90deg, #0000 33.2%, #fffa 33.2% 33.5%, #0000 33.5% 66.5%, #fffa 66.5% 66.8%, #0000 66.8%), linear-gradient(#0000 33.2%, #fffa 33.2% 33.5%, #0000 33.5% 66.5%, #fffa 66.5% 66.8%, #0000 66.8%); }
+  .big { position: absolute; inset: 0; display: grid; place-items: center; font-size: 6rem; font-weight: 700; text-shadow: 0 2px 12px #000; }
+  .rec { position: absolute; top: .75rem; left: 50%; translate: -50%; padding: .125rem .75rem; border-radius: var(--radius-s); background: #b3261e; font-variant-numeric: tabular-nums; }
+  .zoom { position: absolute; bottom: .75rem; left: 50%; translate: -50%; display: flex; gap: .25rem; padding: .25rem; border-radius: 2rem; background: rgb(0 0 0 / .6); }
+  .zoom button { min-width: 2.75rem; height: 2.25rem; border: 0; border-radius: 2rem; background: none; } .zoom [aria-pressed="true"] { background: #fff; color: #17211f; font-weight: 700; }
+  .low { padding: .5rem 1rem 1rem; }
+  .modes { display: flex; justify-content: center; gap: .25rem; margin-bottom: .5rem; } .modes button { min-height: 2.25rem; padding: 0 .875rem; border: 0; border-radius: 2rem; background: none; } .modes [aria-pressed="true"] { background: #ffd36b; color: #17211f; font-weight: 700; }
+  .shoot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+  .shutter { width: 4.5rem; height: 4.5rem; border: 4px solid #fff; border-radius: 50%; background: #fff; background-clip: content-box; padding: 4px; } .shutter.video { background-color: #e0372c; } .shutter.live { padding: 1.125rem; border-radius: 50%; }
+  .roll { position: relative; justify-self: start; width: 3.25rem; height: 3.25rem; padding: 0; border: 2px solid #fff; border-radius: var(--radius); overflow: hidden; background: #333; } .roll .photo { height: 100%; border-radius: 0; } .roll b { position: absolute; right: 0; bottom: 0; padding: 0 .3125rem; background: #000c; font-size: .75rem; }
+  .turn { justify-self: end; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border: 0; border-radius: 50%; background: #333; }
+  .frame { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 82%; aspect-ratio: 1.55; border: 3px solid var(--c, #fff); border-radius: var(--radius); box-shadow: 0 0 0 99rem rgb(0 0 0 / .5); }
+  .hint { position: absolute; inset: 1rem 1rem auto; z-index: 1; padding: .625rem; border-radius: var(--radius); background: rgb(0 0 0 / .75); text-align: center; font-weight: 600; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: 1rem; } .two button { min-height: 3rem; border: 1px solid #fff; border-radius: var(--radius); background: none; } .two .use { background: #fff; color: #17211f; font-weight: 700; }
+  .set { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; padding: .75rem; } .set li { display: grid; gap: .25rem; font-size: .75rem; text-align: center; } .set .photo, .set i { aspect-ratio: 1; width: 100%; border-radius: var(--radius-s); object-fit: cover; } .set i { display: grid; place-items: center; border: 2px dashed #aebbb8; }
+  .none { display: grid; place-content: center; justify-items: center; gap: .75rem; height: 100%; padding: 1.25rem; text-align: center; } .none p { margin: 0; }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>カメラ</h1>
+<p class="muted">実際のカメラは使いません。サンプル画像を撮影します。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<div class="phones">
+<section class="demo" aria-labelledby="c1"><header class="label"><h2 id="c1">基本画面・モード切り替え・フラッシュ・ズーム</h2></header><div class="device" style="--tall:38rem"><div class="cam"><div class="tools"><button type="button" id="flash" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg>フラッシュ</button><button type="button" id="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l4 2M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg><span id="timer-text">タイマーなし</span></button><button type="button" id="lines" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>グリッド</button></div><div class="see" id="see"><img class="photo" id="scene" src="img/teapot.svg" alt="被写体: 急須"><div class="lines" id="grid"></div><div class="big" id="big" hidden></div><div class="rec" id="rec" hidden></div><div class="zoom" id="zoom" role="group" aria-label="倍率"><button type="button" value="1" aria-pressed="true">1×</button><button type="button" value="1.5" aria-pressed="false">1.5×</button><button type="button" value="2.2" aria-pressed="false">2×</button></div></div><div class="low"><div class="modes" id="modes" role="group" aria-label="撮影モード"><button type="button" value="photo" aria-pressed="true">写真</button><button type="button" value="video" aria-pressed="false">動画</button></div><div class="shoot"><button type="button" class="roll" id="roll"><span class="visually-hidden">撮影した写真を見る</span><img class="photo" src="img/mug.svg" alt=""><b id="roll-n">4</b></button><button type="button" class="shutter" id="shutter" aria-label="撮影"></button><button type="button" class="turn" id="turn" aria-label="被写体を切り替える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg></button></div></div></div></div></section>
+<section class="demo" aria-labelledby="c2"><header class="label"><h2 id="c2">ガイド枠つき撮影・撮影結果の確認</h2></header><div class="device" style="--tall:38rem"><div class="cam" id="card"></div></div></section>
+<section class="demo" aria-labelledby="c3"><header class="label"><h2 id="c3">連続撮影</h2></header><div class="device" style="--tall:38rem"><div class="cam"><div class="tools" style="justify-content:center"><strong id="set-text" role="status"></strong></div><div class="see"><img class="photo" id="set-scene" src="img/chair-side.svg" alt="被写体: 横から見た椅子"></div><div><ul class="plain set" id="set"></ul><div style="display:grid;place-items:center;padding-bottom:1rem"><button type="button" class="shutter" id="set-go" aria-label="この向きで撮影"></button></div></div></div></div></section>
+<section class="demo" aria-labelledby="c4"><header class="label"><h2 id="c4">カメラを使えないとき</h2></header><div class="device" style="--tall:38rem"><div class="none"><img class="photo" src="img/camera.svg" alt=""><h3 style="font-size:1.25rem">カメラを使用できません</h3><p>この端末の設定で、カメラの使用が許可されていません。</p><label class="button primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5M16 9h.5"/></svg>写真ライブラリから選ぶ<input type="file" accept="image/*" id="pick" class="visually-hidden"></label><button type="button" class="button" id="open">設定を開く</button><p class="small" id="pick-text" role="status"></p></div></div></section>
+</div>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const press = (group, button) => group.querySelectorAll('button').forEach((one) => one.setAttribute('aria-pressed', String(one === button)));
+  const scenes = [['teapot', '急須'], ['chair', '座面が傷んだ椅子'], ['cat', '猫']];
+  let scene = 0;
+  let count = 4;
+  let wait = 0;
+  let live;
+  by('flash').addEventListener('click', () => { const on = by('flash').getAttribute('aria-pressed') !== 'true'; by('flash').setAttribute('aria-pressed', String(on)); by('see').style.setProperty('--light', on ? 1.18 : 1); });
+  by('timer').addEventListener('click', () => { wait = { 0: 3, 3: 10, 10: 0 }[wait]; by('timer-text').textContent = wait ? `${wait}秒後` : 'タイマーなし'; by('timer').classList.toggle('on', !!wait); });
+  by('lines').addEventListener('click', () => { by('grid').hidden = !by('grid').hidden; by('lines').setAttribute('aria-pressed', String(!by('grid').hidden)); });
+  by('zoom').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) { press(by('zoom'), button); by('see').style.setProperty('--zoom', button.value); } });
+  by('turn').addEventListener('click', () => { scene = (scene + 1) % scenes.length; by('scene').src = `img/${scenes[scene][0]}.svg`; by('scene').alt = `被写体: ${scenes[scene][1]}`; });
+  const mode = () => by('modes').querySelector('[aria-pressed="true"]').value;
+  const stop = () => { clearInterval(live); live = null; by('rec').hidden = true; by('shutter').classList.remove('live'); by('shutter').setAttribute('aria-label', '録画を開始'); };
+  by('modes').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; if (live) stop(); press(by('modes'), button); by('shutter').classList.toggle('video', button.value === 'video'); by('shutter').setAttribute('aria-label', button.value === 'video' ? '録画を開始' : '撮影'); });
+  const take = () => { count += 1; by('roll-n').textContent = count; by('roll').querySelector('img').src = `img/${scenes[scene][0]}.svg`; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) by('see').animate([{ opacity: 0 }, { opacity: 1 }], 250); say(`${count}枚目を撮影しました`); };
+  let down;
+  by('shutter').addEventListener('click', () => {
+    if (mode() === 'video') { if (live) { stop(); take(); return; } let seconds = 0; const show = () => { by('rec').textContent = `● 0:${String(seconds).padStart(2, '0')}`; }; show(); by('rec').hidden = false; live = setInterval(() => { seconds += 1; show(); if (seconds === 59) { stop(); take(); } }, 1000); by('shutter').classList.add('live'); by('shutter').setAttribute('aria-label', '録画を停止'); return; }
+    if (down) { clearInterval(down); down = null; by('big').hidden = true; say('キャンセルしました'); return; }
+    if (!wait) { take(); return; }
+    let rest = wait;
+    by('big').textContent = rest; by('big').hidden = false; say(`${wait}秒後に撮影します。もう一度押すとキャンセルできます`);
+    down = setInterval(() => { rest -= 1; by('big').textContent = rest; if (!rest) { clearInterval(down); down = null; by('big').hidden = true; take(); } }, 1000);
+  });
+  by('roll').addEventListener('click', () => say(`撮影した${count}枚を開きます（サンプル）`));
+
+  const hints = [['少し離してください', '#ffd36b', 1.25], ['もう少し明るい場所で撮影してください', '#ffd36b', .84], ['そのまま動かさないでください', '#7ee0a1', .84]];
+  let hint = 0;
+  function card(focus) {
+    const [text, color, zoom] = hints[hint];
+    by('card').innerHTML = `<div class="tools" style="justify-content:center"><strong>名刺（表面）</strong></div><div class="see" style="--zoom:${zoom};--light:${hint === 1 ? .55 : 1}"><img class="photo" src="img/name-card.svg" alt="机に置いた名刺"><div class="frame" style="--c:${color}"></div><div class="hint" role="status">${text}</div></div><div class="two"><button type="button" data-next>${hint < 2 ? '位置を調整する' : 'もう一度'}</button><button type="button" class="use" data-take>${hint < 2 ? 'このまま撮影' : '撮影'}</button></div>`;
+    if (focus) by('card').querySelector(focus).focus();
+  }
+  by('card').addEventListener('click', (event) => {
+    const data = event.target.closest('button')?.dataset;
+    if (!data) return;
+    if ('next' in data) { hint = (hint + 1) % 3; card('[data-next]'); }
+    if ('take' in data) { by('card').innerHTML = `<div class="tools" style="justify-content:center"><strong tabindex="-1">文字は読み取れますか</strong></div><div class="see" style="--zoom:.95;--light:${hint === 1 ? .55 : 1}"><img class="photo" src="img/name-card.svg" alt="撮影した名刺"></div><div class="two"><button type="button" data-again>撮り直す</button><button type="button" class="use" data-use>この写真を使う</button></div>`; by('card').querySelector('strong').focus(); }
+    if ('again' in data) card('[data-take]');
+    if ('use' in data) { event.target.closest('button').textContent = '✓ 決定しました'; say('この写真を使用します（サンプル）'); }
+  });
+  card();
+
+  const sides = [['正面', 'chair'], ['側面', 'chair-side'], ['背面', 'chair'], ['傷', 'fabric']];
+  let done = 1;
+  function set() { by('set').innerHTML = sides.map(([name, image], i) => `<li>${i < done ? `<img class="photo" src="img/${image}.svg" alt="">` : '<i aria-hidden="true">?</i>'}<span>${name}${i < done ? '<span class="visually-hidden">は撮影済みです</span>' : ''}</span></li>`).join(''); by('set-text').textContent = done < 4 ? `次は「${sides[done][0]}」・残り${4 - done}枚` : '✓ 4枚の撮影が完了しました'; by('set-go').disabled = done === 4; if (done < 4) { by('set-scene').src = `img/${sides[done][1]}.svg`; by('set-scene').alt = `被写体: 椅子の${sides[done][0]}`; } }
+  by('set-go').addEventListener('click', () => { done += 1; set(); });
+  set();
+  by('pick').addEventListener('change', () => { by('pick-text').textContent = by('pick').files.length ? `${by('pick').files[0].name} を選びました` : ''; });
+  by('open').addEventListener('click', () => say('端末の設定を開きます（サンプル）'));
+</script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja" data-look="shop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>カルーセルのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .slide { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; align-items: center; }
+  .controls { margin-bottom: .75rem; }
+  .track { display: flex; gap: 1rem; margin: 0; padding: .25rem; list-style: none; overflow-x: auto; scroll-padding: .25rem; scroll-snap-type: x mandatory; scroll-behavior: smooth; }
+  .track > li { flex: 0 0 var(--size); scroll-snap-align: start; }
+  .pages { --size: calc((100% - 2rem) / 3); }
+  .peek { --size: min(78%, 17rem); }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .75rem; }
+  .tabs { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid var(--control); }
+  .tabs button { min-height: 2.75rem; padding: 0 1rem; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .tabs [aria-selected="true"] { border-color: var(--accent); font-weight: 700; }
+  .flow { overflow: hidden; margin-top: .75rem; }
+  .flow ul { display: flex; width: max-content; margin: 0; padding: 0; list-style: none; animation: flow 24s linear infinite; }
+  .flow li { flex: none; width: 11rem; margin-right: 1rem; }
+  .flow.stopped ul { animation-play-state: paused; }
+  @keyframes flow { to { translate: -50%; } }
+  .center { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 1rem; align-items: center; }
+  .center .side { scale: .88; }
+  .circles { display: flex; gap: 1rem; }
+  .circles button { width: 5.5rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .circles .photo { aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--surface); outline: 2px solid var(--accent); }
+  dialog { width: min(23rem, calc(100% - 1rem)); padding: 1rem; border: 0; border-radius: var(--radius-l); background: var(--surface); color: var(--text); }
+  dialog::backdrop { background: rgb(0 0 0 / .8); }
+  .story { aspect-ratio: 9 / 13; max-height: 60vh; }
+  .bars { display: flex; gap: .25rem; margin-bottom: .75rem; }
+  .bars i { flex: 1; height: .25rem; border-radius: 2px; background: var(--line); }
+  .bars .done { background: var(--accent); }
+  @media (max-width: 40rem) { .slide { grid-template-columns: 1fr; } .pages { --size: 100%; } .center { grid-template-columns: 1fr; } .center .side { display: none; } }
+  .pages .photo { margin-bottom: .75rem; }
+  [role="tabpanel"]:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: center; }
+  [role="tabpanel"] p { margin: 0; font-size: 1.125rem; }
+  @media (max-width: 40rem) { [role="tabpanel"]:not([hidden]) { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>カルーセル</h1>
+  <p class="muted">架空の宿と体験プログラムを題材にしています。自動では切り替わりません（流し続ける型は停止できます）。</p>
+  <section class="demo" aria-roledescription="カルーセル" aria-labelledby="k1"><header class="label"><h2 id="k1">1枚表示</h2></header><div class="row controls"><button type="button" class="button" data-slide="-1">前へ</button><button type="button" class="button" data-slide="1">次へ</button><span id="position"></span></div>
+    <div id="slides" aria-live="polite"><div class="slide"><img class="photo" src="img/lake.svg" alt=""><div><h3>湖畔の客室</h3><p>朝は、漁に出る舟を窓からご覧いただけます。</p></div></div><div class="slide" hidden><img class="photo" src="img/forest.svg" alt=""><div><h3>森の朝の散歩</h3><p>宿の案内人と一緒に、1時間ほど森を歩きます。</p></div></div><div class="slide" hidden><img class="photo" src="img/dinner.svg" alt=""><div><h3>囲炉裏の夕食</h3><p>湖の魚と、近くの畑で採れた野菜を炭火で焼き上げます。</p></div></div></div></section>
+  <section class="demo" aria-labelledby="k2"><header class="label"><h2 id="k2">複数枚表示</h2></header><div class="head" style="justify-content:flex-end"><div class="row"><button type="button" class="button icon" data-page="-1" aria-label="前の体験を見る">←</button><button type="button" class="button icon" data-page="1" aria-label="次の体験を見る">→</button></div></div>
+    <ul class="track pages" id="pages" tabindex="0" aria-label="体験の一覧"><li class="panel"><img class="photo" src="img/lake.svg" alt=""><h3>舟遊び</h3>60分</li><li class="panel"><img class="photo" src="img/paper-making.svg" alt=""><h3>紙すき</h3>90分</li><li class="panel"><img class="photo" src="img/night.svg" alt=""><h3>星空観察</h3>45分</li><li class="panel"><img class="photo" src="img/miso.svg" alt=""><h3>味噌づくり</h3>120分</li><li class="panel"><img class="photo" src="img/vegetables.svg" alt=""><h3>野菜の収穫</h3>90分</li><li class="panel"><img class="photo" src="img/dye.svg" alt=""><h3>染めもの</h3>120分</li></ul></section>
+  <section class="demo" aria-labelledby="k3"><header class="label"><h2 id="k3">次の画像をのぞかせる</h2></header><ul class="track peek" tabindex="0" aria-label="客室の一覧"><li><img class="photo" src="img/washitsu.svg" alt="">湖側の和室</li><li><img class="photo" src="img/garden.svg" alt="">庭側の和室</li><li><img class="photo" src="img/house.svg" alt="">離れ</li><li><img class="photo" src="img/living.svg" alt="">ファミリールーム</li><li><img class="photo" src="img/apartment.svg" alt="">シングルルーム</li></ul></section>
+  <section class="demo" aria-labelledby="k4"><header class="label"><h2 id="k4">タブで切り替え</h2></header><div class="tabs" role="tablist" aria-labelledby="k4"><button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="true">春</button><button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">夏</button><button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">冬</button></div><div role="tabpanel" id="p1" aria-labelledby="t1" tabindex="0" class="panel"><img class="photo" src="img/forest.svg" alt=""><p>山菜を採り、昼食に天ぷらを作ります。</p></div><div role="tabpanel" id="p2" aria-labelledby="t2" tabindex="0" class="panel" hidden><img class="photo" src="img/beach.svg" alt=""><p>夕方まで、湖の浅瀬で泳げます。</p></div><div role="tabpanel" id="p3" aria-labelledby="t3" tabindex="0" class="panel" hidden><img class="photo" src="img/snow.svg" alt=""><p>かんじきを履いて、雪の林を歩きます。</p></div></section>
+  <section class="demo" aria-labelledby="k5"><header class="label"><h2 id="k5">自動で流れる表示</h2></header><button type="button" class="button" id="stop" aria-pressed="false">停止する</button><div class="flow"><ul><li><img class="photo" src="img/sunset.svg" alt="朝焼け"></li><li><img class="photo" src="img/field.svg" alt="稲穂"></li><li><img class="photo" src="img/forest.svg" alt="杉林"></li><li><img class="photo" src="img/lake.svg" alt="湖面"></li><li><img class="photo" src="img/wisteria.svg" alt="藤の花"></li><li><img class="photo" src="img/sunset.svg" alt="夕空"></li></ul></div></section>
+  <section class="demo" aria-labelledby="k6"><header class="label"><h2 id="k6">中央を拡大</h2></header><div class="center" id="center"></div><div class="row" style="justify-content:center;margin-top:1rem"><button type="button" class="button" data-center="-1">前の部屋</button><button type="button" class="button" data-center="1">次の部屋</button></div></section>
+  <section class="demo" aria-labelledby="k7"><header class="label"><h2 id="k7">縦型ストーリー</h2></header><div class="circles"><button type="button" data-story="0"><img class="photo" src="img/lake.svg" alt="">今日の湖</button><button type="button" data-story="1"><img class="photo" src="img/dinner.svg" alt="">夕食</button><button type="button" data-story="2"><img class="photo" src="img/forest.svg" alt="">散歩道</button></div></section>
+</main>
+<dialog id="stories" aria-label="宿からのお知らせ"><div class="bars" id="bars" aria-hidden="true"></div><img class="photo story" id="story" src="img/lake.svg" alt=""><p id="story-text" aria-live="polite" style="margin:.75rem 0"></p><div class="row"><button type="button" class="button" data-story-step="-1">前へ</button><button type="button" class="button" data-story-step="1">次へ</button><button type="button" class="button" id="story-close">閉じる</button></div></dialog>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let slide = 0;
+  function showSlide(next) {
+    slide = (next + slides.length) % slides.length;
+    slides.forEach((item, index) => { item.hidden = index !== slide; });
+    document.getElementById('position').textContent = `全${slides.length}枚中 ${slide + 1}枚目`;
+  }
+  document.querySelectorAll('[data-slide]').forEach((button) => button.addEventListener('click', () => showSlide(slide + Number(button.dataset.slide))));
+  showSlide(0);
+
+  const pages = document.getElementById('pages');
+  const pageButtons = [...document.querySelectorAll('[data-page]')];
+  // 端では無効に見せるが、フォーカスを失わないようdisabledにはしない
+  const updatePages = () => {
+    pageButtons[0].setAttribute('aria-disabled', String(pages.scrollLeft < 8));
+    pageButtons[1].setAttribute('aria-disabled', String(pages.scrollLeft + pages.clientWidth > pages.scrollWidth - 8));
+  };
+  pageButtons.forEach((button) => button.addEventListener('click', () => pages.scrollBy({ left: button.dataset.page * pages.clientWidth })));
+  pages.addEventListener('scroll', updatePages);
+  addEventListener('resize', updatePages);
+  updatePages();
+
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function select(tab) {
+    tabs.forEach((item) => {
+      const on = item === tab;
+      item.setAttribute('aria-selected', String(on));
+      item.tabIndex = on ? 0 : -1;
+      document.getElementById(item.getAttribute('aria-controls')).hidden = !on;
+    });
+    tab.focus();
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (event) => {
+      const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: -1 }[event.key];
+      if (next !== undefined) { event.preventDefault(); select(tabs.at(next % tabs.length)); }
+    });
+  });
+
+  // 途切れなく見せるための複製は、読み上げから外す
+  const flow = document.querySelector('.flow ul');
+  [...flow.children].forEach((item) => { const copy = item.cloneNode(true); copy.setAttribute('aria-hidden', 'true'); flow.append(copy); });
+  const stop = document.getElementById('stop');
+  const setStopped = (on) => { stop.setAttribute('aria-pressed', String(on)); document.querySelector('.flow').classList.toggle('stopped', on); };
+  stop.addEventListener('click', () => setStopped(stop.getAttribute('aria-pressed') !== 'true'));
+  setStopped(matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  const rooms = [['湖側の和室', 'washitsu'], ['離れ', 'house'], ['庭側の和室', 'garden'], ['ファミリールーム', 'living']];
+  let room = 0;
+  function showRoom(next) {
+    room = (next + rooms.length) % rooms.length;
+    document.getElementById('center').replaceChildren(...[-1, 0, 1].map((offset) => {
+      const [name, image] = rooms[(room + offset + rooms.length) % rooms.length];
+      const item = document.createElement('div');
+      const photo = document.createElement('img');
+      const text = document.createElement('p');
+      item.className = offset ? 'side' : '';
+      if (!offset) item.setAttribute('aria-live', 'polite');
+      photo.className = 'photo';
+      photo.src = `img/${image}.svg`;
+      photo.alt = '';
+      text.textContent = name;
+      item.append(photo, text);
+      return item;
+    }));
+  }
+  document.querySelectorAll('[data-center]').forEach((button) => button.addEventListener('click', () => showRoom(room + Number(button.dataset.center))));
+  showRoom(0);
+
+  const stories = [['今朝は霧が晴れ、湖の対岸まで見渡せます。', 'lake'], ['今夜の夕食は、岩魚の炭火焼きです。', 'dinner'], ['森の入口で山桜が咲き始めました。', 'forest']];
+  const dialog = document.getElementById('stories');
+  let story = 0;
+  function showStory(next) {
+    if (next >= stories.length) return dialog.close();
+    story = Math.max(0, next);
+    document.getElementById('story').src = `img/${stories[story][1]}.svg`;
+    document.getElementById('story-text').textContent = `${story + 1} / ${stories.length}　${stories[story][0]}`;
+    document.getElementById('bars').replaceChildren(...stories.map((_, index) => Object.assign(document.createElement('i'), { className: index <= story ? 'done' : '' })));
+  }
+  document.querySelectorAll('[data-story]').forEach((button) => button.addEventListener('click', () => { showStory(Number(button.dataset.story)); dialog.showModal(); }));
+  document.querySelectorAll('[data-story-step]').forEach((button) => button.addEventListener('click', () => showStory(story + Number(button.dataset.storyStep))));
+  document.getElementById('story-close').addEventListener('click', () => dialog.close());
+</script>
+</body>
+</html>

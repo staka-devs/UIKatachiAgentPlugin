@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>取引先の登録 | 湖口商会 販売管理</title>
+<link rel="stylesheet" href="../examples/base.css">
+<link rel="stylesheet" href="screen.css">
+<style>
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.25rem; align-items: start; }
+  form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; } form .panel > h2 { margin-bottom: .75rem; }
+  .f { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: .25rem 1rem; padding: .625rem 0; }
+  .f > :first-child { padding-top: .3125rem; } .f > div { min-width: 0; } legend { float: left; } legend + div { clear: none; }
+  .must { margin-left: .375rem; color: var(--danger); font-size: .75rem; }
+  .s { max-width: 9rem; } .m { max-width: 16rem; } .l { max-width: 30rem; }
+  .part { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; } .part input { width: 4rem !important; } .part select { width: auto; }
+  aside { position: sticky; top: 1rem; display: grid; gap: 1.25rem; }
+  .letter { aspect-ratio: 235 / 120; padding: 1.25rem; border: 1px solid #b9b2a2; background: #fbf8f0; color: #222; line-height: 1.55; font-size: .875rem; }
+  .letter b { display: block; margin: .5rem 0 0 1rem; font-size: 1.0625rem; }
+  .plan { display: grid; grid-template-columns: repeat(3, 1fr); margin: .75rem 0 0; padding: 0; list-style: none; text-align: center; }
+  .plan li { position: relative; padding-top: 1.25rem; font-size: .8125rem; } .plan strong { display: block; font-size: 1rem; }
+  .plan li::before { content: ""; position: absolute; top: .25rem; left: calc(50% - .375rem); z-index: 1; width: .75rem; height: .75rem; border-radius: 50%; background: var(--accent); }
+  .plan li + li::after { content: ""; position: absolute; top: calc(.625rem - 1px); right: 50%; width: 100%; height: 2px; background: var(--control); }
+  .same { margin-top: .75rem; padding: .75rem; border: 1px solid var(--control); } .same .photo { width: 5rem; }
+  .sum { padding: 1rem 1.25rem; border: 2px solid var(--danger); background: var(--surface); } .sum ul { margin: .25rem 0 0; padding-left: 1.25rem; }
+  .save { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem .75rem; padding: .75rem 1.25rem; border: 1px solid var(--control); background: var(--surface); }
+  @media (max-width: 64rem) { .two { grid-template-columns: minmax(0, 1fr); } aside { position: static; } }
+  @media (max-width: 40rem) { .f { grid-template-columns: minmax(0, 1fr); } legend { float: none; } .f > :first-child { padding: 0; } .letter { padding: .875rem; } }
+</style>
+</head>
+<body>
+<header class="top"><strong>湖口商会 販売管理</strong>
+  <nav aria-label="メインメニュー"><a href="order-management.html">受注</a><a href="slip-entry.html">売上伝票</a><a href="#" aria-current="page">取引先</a></nav>
+  <span class="row" style="gap:.5rem"><img class="avatar" src="../examples/img/person-1.svg" alt="">里見（営業部）</span></header>
+<main>
+  <div class="head"><h1 id="title" tabindex="-1">取引先の登録</h1><button type="button" class="button" id="fill">サンプルの内容を入力する</button></div>
+  <div class="two" id="work"><form id="form" novalidate>
+    <div class="sum" id="sum" role="alert" tabindex="-1" hidden></div>
+    <section class="panel" aria-labelledby="t1"><h2 id="t1">基本情報</h2>
+      <fieldset class="f"><legend>区分</legend><div class="pills"><label><input type="radio" name="kind" value="corp" checked>法人</label><label><input type="radio" name="kind" value="person">個人事業主</label></div></fieldset>
+      <div class="f" data-corp><label for="number">法人番号</label><div><input id="number" class="m" inputmode="numeric" autocomplete="off" aria-describedby="number-note"><p class="hint" id="number-note">13桁の数字です。ハイフンや空白が入っていても構いません</p></div></div>
+      <div class="f"><label for="name"><span id="name-label">法人名</span><span class="must">必須</span></label><div><input id="name" class="l" autocomplete="off" aria-describedby="name-note"><p class="hint" id="name-note">登記のとおりに入力してください。例: 株式会社花町商店</p><div id="same" role="status"></div></div></div>
+      <div class="f"><label for="kana">フリガナ<span class="must">必須</span></label><div><input id="kana" class="l" autocomplete="off" aria-describedby="kana-note"><p class="hint" id="kana-note">「カブシキガイシャ」などは除きます。五十音順の並べ替えと検索に使います</p></div></div>
+      <fieldset class="f" data-corp><legend>設立日</legend><div><div class="part"><select id="era" aria-label="元号"><option value="1868">明治</option><option value="1912">大正</option><option value="1926">昭和</option><option value="1989" selected>平成</option><option value="2019">令和</option></select><input id="y" inputmode="numeric" aria-label="年" autocomplete="off"><span>年</span><input id="m" inputmode="numeric" aria-label="月" autocomplete="off"><span>月</span><input id="d" inputmode="numeric" aria-label="日" autocomplete="off"><span>日</span></div><p class="hint" id="era-note" role="status">1年は「1」または「元」と入力します</p></div></fieldset>
+    </section>
+    <section class="panel" aria-labelledby="t2"><h2 id="t2">連絡先</h2>
+      <div class="f"><label for="zip">郵便番号<span class="must">必須</span></label><div><input id="zip" class="s" inputmode="numeric" autocomplete="off" aria-describedby="zip-note"><p class="hint" id="zip-note" role="status">入力すると町名まで自動で入ります。サンプルで使える番号: 0000012</p></div></div>
+      <div class="f"><label for="address">住所<span class="must">必須</span></label><div><input id="address" class="l" autocomplete="off"></div></div>
+      <div class="f"><label for="building">建物名・部屋番号</label><div><input id="building" class="l" autocomplete="off"></div></div>
+      <div class="f"><label for="tel">電話番号</label><div><input id="tel" class="m" type="tel" autocomplete="off"></div></div>
+      <div class="f"><label for="person">担当者</label><div><input id="person" class="m" autocomplete="off"></div></div>
+    </section>
+    <section class="panel" aria-labelledby="t3"><h2 id="t3">請求と支払い</h2>
+      <div class="f"><label for="invoice">登録番号</label><div><input id="invoice" class="m" autocomplete="off" aria-describedby="invoice-note"><p class="hint" id="invoice-note">適格請求書発行事業者の番号です。Tと13桁の数字</p></div></div>
+      <div class="f"><label for="close">締め日</label><div><select id="close" class="s"><option value="10">10日</option><option value="20">20日</option><option value="31" selected>月末</option></select></div></div>
+      <fieldset class="f"><legend>支払日</legend><div class="part"><select id="month" aria-label="支払月"><option value="1">翌月</option><option value="2">翌々月</option></select><select id="pay" aria-label="支払日"><option value="10">10日</option><option value="20">20日</option><option value="31" selected>月末</option></select></div></fieldset>
+      <div class="f"><label for="round">消費税の端数</label><div><select id="round" class="s"><option>切り捨て</option><option>四捨五入</option><option>切り上げ</option></select><p class="hint">請求書1枚につき、税率ごとに1回だけ処理します</p></div></div>
+      <div class="f"><label for="bank">振込元の口座名義</label><div><input id="bank" class="l" autocomplete="off" aria-describedby="bank-note"><p class="hint" id="bank-note">フリガナから半角カナで自動入力します。入金の照合に使うため、通帳の表記と違う場合は直してください</p></div></div>
+    </section>
+    <div class="save"><span class="row"><a class="button" href="order-management.html">キャンセル</a><button class="button primary">取引先を登録する</button></span></div>
+  </form>
+  <aside aria-label="入力内容の確認">
+    <section class="panel" aria-labelledby="p1"><h2 id="p1" style="margin-bottom:.75rem">請求書の宛名</h2><div class="letter" id="letter"></div></section>
+    <section class="panel" aria-labelledby="p2"><h2 id="p2">入金までの流れ</h2><ol class="plan" id="plan"></ol></section>
+  </aside></div>
+  <section class="panel" id="done" hidden></section>
+  <p class="note">サンプル用の架空のデータです。今日の日付は2026年5月14日としています。法人番号や住所を外部のサービスには問い合わせません。</p>
+</main>
+<script>
+  const by = (id) => document.getElementById(id); const form = by('form'); const el = (id) => by(id).value.trim();
+  const safe = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const corp = () => form.kind.value === 'corp';
+  const known = [{ code: '000120', name: '株式会社みなと食堂', number: '8000000000001', img: 'shop', address: '架空県湖口市並木町2-8' }, { code: '000123', name: '川辺ガーデン株式会社', number: '', img: 'garden', address: '架空県湖口市川辺1-3' }, { code: '000124', name: '北町文具店', number: '', img: 'paper-shelf', address: '架空県湖口市北町5-1' }];
+  const zips = { '0000012': '架空県湖口市並木町', '0000034': '架空県湖口市北町' };
+  const types = { 株式会社: 'カ', 有限会社: 'ユ', 合同会社: 'ド', 合資会社: 'シ', 合名会社: 'メ' };
+
+  // ㈱や(株)を正式な表記に直し、法人格と位置を分ける
+  const formal = (text) => text.normalize('NFKC').replace(/\s+/g, ' ').replace(/^\(株\)|\(株\)$/g, '株式会社').replace(/^\(有\)|\(有\)$/g, '有限会社').replace(/^\(同\)|\(同\)$/g, '合同会社').trim();
+  const split = (text) => { const type = Object.keys(types).find((one) => text.startsWith(one) || text.endsWith(one)); return type ? { type, front: text.startsWith(type), core: text.replace(type, '').trim() } : { type: '', core: text }; };
+  const kataFull = (text) => text.normalize('NFKC').replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 96)).replace(/\s+/g, ' ').trim();
+  const half = (() => { const full = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン', narrow = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ'; const map = Object.fromEntries([...full].map((c, i) => [c, narrow[i]])); Object.assign(map, { ヲ: 'ｦ', ー: '-', '・': '.', '\u3099': 'ﾞ', '\u309a': 'ﾟ' });
+    const small = { ァ: 'ア', ィ: 'イ', ゥ: 'ウ', ェ: 'エ', ォ: 'オ', ッ: 'ツ', ャ: 'ヤ', ュ: 'ユ', ョ: 'ヨ', ヮ: 'ワ' }; return (text) => [...text.normalize('NFD')].map((c) => map[small[c] ?? c] ?? c).join('').toUpperCase(); })();
+  // 法人番号の1桁目は、残り12桁から計算する検査用の数字
+  const checkDigit = (text) => /^\d{13}$/.test(text) && +text[0] === 9 - [...text.slice(1)].reverse().reduce((sum, n, i) => sum + n * (i % 2 ? 2 : 1), 0) % 9;
+
+  function era() {
+    const raw = ['y', 'm', 'd'].map((id) => el(id).normalize('NFKC')); if (raw.every((v) => !v)) return { text: '1年は「1」または「元」と入力します' };
+    if (raw.some((v) => !v)) return { text: '年・月・日をすべて入力してください', bad: true, part: true };
+    const [y, m, d] = raw.map((v) => v === '元' ? 1 : +v); const start = +by('era').value; const at = new Date(start + y - 1, m - 1, d); const limits = { 1868: ['1868-10-23', '1912-07-29'], 1912: ['1912-07-30', '1926-12-24'], 1926: ['1926-12-25', '1989-01-07'], 1989: ['1989-01-08', '2019-04-30'], 2019: ['2019-05-01', '2026-05-14'] }[start];
+    if (!(y >= 1) || at.getMonth() !== m - 1 || at.getDate() !== d) return { text: '存在しない日付です。年・月・日を確認してください', bad: true };
+    const iso = `${start + y - 1}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; const name = by('era').selectedOptions[0].text;
+    if (iso < limits[0] || iso > limits[1]) return { text: start === 2019 && iso > limits[1] ? '今日より後の日付です' : `${name}は${limits.map((v) => v.replace(/-0?/g, '/')).join('〜')}です。元号を確認してください`, bad: true };
+    return { text: `西暦 ${start + y - 1}年${m}月${d}日`, iso };
+  }
+  const plan = () => { const close = +el('close'), pay = +el('pay'); const last = (y, m) => new Date(y, m + 1, 0).getDate(); const base = close < 14 ? 5 : 4; const closeDay = new Date(2026, base, Math.min(close, last(2026, base))); const month = base + +el('month'); const payDay = new Date(2026, month, Math.min(pay, last(2026, month))); const f = (date) => `${date.getMonth() + 1}/${date.getDate()}`; return [['売上', '5/14'], ['締め', f(closeDay)], ['入金予定', f(payDay)]]; };
+  function preview() {
+    const zip = el('zip').normalize('NFKC').replace(/\D/g, ''); const name = el('name');
+    by('letter').innerHTML = `${zip ? `〒${zip.replace(/^(\d{3})(\d+)/, '$1-$2')}<br>` : ''}${safe(el('address') || '住所')}${el('building') ? `<br>${safe(el('building'))}` : ''}<b>${safe(name || (corp() ? '法人名' : '屋号・氏名'))} ${corp() && !el('person') ? '御中' : corp() ? '' : '様'}</b>${corp() && el('person') ? `<b style="margin-top:0">${safe(el('person'))} 様</b>` : ''}`;
+    by('plan').innerHTML = plan().map(([label, day]) => `<li>${label}<strong>${day}</strong></li>`).join('');
+  }
+  let same = null, apart = false, auto = '';
+  function duplicate() {
+    const number = el('number').normalize('NFKC').replace(/\D/g, ''); const core = split(formal(el('name'))).core.replace(/\s/g, ''); const before = same;
+    same = known.find((one) => (corp() && number && one.number === number) || (core && split(one.name).core === core)) ?? null; if (same !== before) apart = false;
+    if (same === before) return;
+    by('same').innerHTML = same ? `<div class="same"><strong>登録済みの取引先と一致しています</strong><div class="row" style="margin:.5rem 0"><img class="photo" src="../examples/img/${same.img}.svg" alt=""><span>${same.name}<br><span class="small muted">コード ${same.code}　${same.address}</span></span></div><label class="row"><input type="checkbox" id="apart">支店など、別の取引先として登録する</label></div>` : '';
+  }
+  const kanaChanged = () => { const { type, front } = split(formal(el('name'))); const kana = el('kana'); if (by('bank').value !== auto) return; auto = by('bank').value = kana ? half(kana).replace(/^/, corp() && type && front ? `${half(types[type])})` : '').replace(/$/, corp() && type && !front ? `(${half(types[type])}` : '') : ''; };
+
+  const mend = (t) => { t.removeAttribute('aria-invalid'); if (by(`${t.id}-bad`)) { by(`${t.id}-bad`).remove(); const rest = t.getAttribute('aria-describedby').replace(`${t.id}-bad`, '').trim(); if (rest) t.setAttribute('aria-describedby', rest); else t.removeAttribute('aria-describedby'); } };
+  form.addEventListener('input', (event) => { const t = event.target; if (t.id === 'apart') { apart = t.checked; return; } mend(t); if (t.name === 'kind') { form.querySelectorAll('[data-corp]').forEach((one) => { one.hidden = !corp(); }); by('name-label').textContent = corp() ? '法人名' : '屋号・氏名'; by('name-note').textContent = corp() ? '登記のとおりに入力してください。例: 株式会社花町商店' : '屋号がない場合は氏名を入力してください'; duplicate(); kanaChanged(); }
+    if (['era', 'y', 'm', 'd'].includes(t.id)) { const r = era(); if (!r.part) { by('era-note').textContent = r.text; by('era-note').className = r.bad ? 'error' : 'hint'; } }
+    if (t.id === 'zip' && !event.isComposing) { const zip = t.value.normalize('NFKC').replace(/\D/g, ''); if (zip.length === 7) { const hit = zips[zip]; by('zip-note').textContent = hit ? '住所を入力しました。続きの番地を入力してください' : '一致する住所がありません。住所を直接入力してください'; if (hit && !el('address').startsWith(hit)) by('address').value = hit; } }
+    preview(); });
+  // 表記の統一は、入力中ではなく欄を離れたときに行う
+  form.addEventListener('change', (event) => { const t = event.target;
+    if (t.id === 'name') { const fixed = corp() ? formal(t.value) : t.value.trim(); if (corp() && fixed !== t.value.trim()) by('name-note').textContent = `「${t.value.trim()}」を「${fixed}」に直しました`; t.value = fixed; duplicate(); kanaChanged(); }
+    if (t.id === 'kana') { t.value = kataFull(t.value); kanaChanged(); }
+    if (t.id === 'zip') t.value = t.value.normalize('NFKC').replace(/\D/g, '').replace(/^(\d{3})(\d{4})$/, '$1-$2');
+    if (t.id === 'tel') t.value = t.value.normalize('NFKC').replace(/[ー−‐]/g, '-');
+    if (t.id === 'number') { t.value = t.value.normalize('NFKC').replace(/[\s\-ー−‐]/g, ''); const ok = checkDigit(t.value); by('number-note').textContent = !t.value ? '13桁の数字です。ハイフンや空白が入っていても構いません' : ok ? '番号の形式に問題はありません' : '番号に間違いがあります。13桁の数字を確認してください'; by('number-note').className = t.value && !ok ? 'error' : 'hint'; if (ok && !el('invoice')) by('invoice').value = `T${t.value}`; duplicate(); }
+    if (t.id === 'invoice') t.value = t.value.normalize('NFKC').toUpperCase().replace(/[\s\-ー−‐]/g, '');
+    preview(); });
+  form.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing && event.target.matches('input')) event.preventDefault(); }); // 項目の多い画面では、Enterで登録しない
+  form.addEventListener('submit', (event) => { event.preventDefault(); const bad = []; const check = (id, ok, text) => { mend(by(id)); if (ok) return; bad.push([id, text]); by(id).setAttribute('aria-invalid', 'true'); if (id !== 'y') { by(id).insertAdjacentHTML('afterend', `<p class="error" id="${id}-bad">${safe(text)}</p>`); by(id).setAttribute('aria-describedby', `${id}-bad ${by(id).getAttribute('aria-describedby') ?? ''}`.trim()); } };
+    check('number', !corp() || !el('number') || checkDigit(el('number')), '法人番号を13桁の数字で入力してください'); check('name', !!el('name'), `${by('name-label').textContent}を入力してください`); check('kana', /^[ァ-ヶー・ 　A-Z0-9]+$/i.test(el('kana')), 'フリガナをカタカナで入力してください');
+    const r = corp() ? era() : {}; check('y', !r.bad, `設立日: ${r.text}`); check('zip', /^\d{3}-\d{4}$/.test(el('zip')), '郵便番号を7桁の数字で入力してください'); check('address', !!el('address') && !Object.values(zips).includes(el('address')), '住所を番地まで入力してください'); check('invoice', !el('invoice') || /^T\d{13}$/.test(el('invoice')), '登録番号をTと13桁の数字で入力してください');
+    if (same && !apart) bad.push(['apart', `「${same.name}」と一致しています。別の取引先の場合は、チェックを入れてください`]);
+    by('sum').hidden = !bad.length; if (bad.length) { by('sum').innerHTML = `<strong>${bad.length}件の入力を確認してください</strong><ul>${bad.map(([id, text]) => `<li><a href="#${id}" data-to="${id}">${safe(text)}</a></li>`).join('')}</ul>`; by('sum').focus(); return; }
+    sent = true; by('work').hidden = true; by('fill').hidden = true; by('title').textContent = '取引先を登録しました'; by('done').hidden = false;
+    by('done').innerHTML = `<p style="font-size:1.25rem"><strong>${safe(el('name'))}</strong><br>取引先コード <strong>000126</strong></p><div class="row"><a class="button primary" href="slip-entry.html">売上伝票を入力する</a><button type="button" class="button" onclick="location.reload()">続けて登録する</button></div>`; by('title').focus(); });
+  by('sum').addEventListener('click', (event) => { const id = event.target.dataset.to; if (id) { event.preventDefault(); by(id).focus(); } });
+  let sent = false; const start = new Map([...form.elements].map((one) => [one, one.value]));
+  addEventListener('beforeunload', (event) => { if (!sent && [...start].some(([one, value]) => one.value !== value)) event.preventDefault(); });
+  by('fill').addEventListener('click', () => { const put = (id, value) => { by(id).value = value; by(id).dispatchEvent(new Event('input', { bubbles: true })); by(id).dispatchEvent(new Event('change', { bubbles: true })); }; for (const [id, value] of [['name', '㈱みなと食堂'], ['kana', 'みなとしょくどう'], ['number', '８０００００００００００１'], ['era', '1989'], ['y', '元'], ['m', '4'], ['d', '1'], ['zip', '０００００１２'], ['address', '架空県湖口市並木町2-8'], ['tel', '000-000-0000'], ['person', '岸本 直'], ['close', '20']]) put(id, value); by('name').focus(); });
+  preview();
+</script>
+</body>
+</html>

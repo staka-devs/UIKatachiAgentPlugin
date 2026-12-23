@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja" data-look="public">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>エリア選択のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; align-items: start; }
+  .japan { width: 100%; height: auto; }
+  .japan g { cursor: pointer; }
+  .japan rect { stroke: var(--bg); stroke-width: 2; rx: 5px; }
+  .japan text { font: 600 11px system-ui, sans-serif; fill: #17201f; text-anchor: middle; }
+  .japan g.on rect { stroke: var(--text); stroke-width: 2.5; }
+  .japan g:not(.on) { opacity: .75; }
+  .region { display: grid; grid-template-columns: 6rem 1fr; gap: 0 1rem; margin: 0; }
+  .region dt, .region dd { margin: 0; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+  .region dt { font-weight: 700; }
+  .region a { display: inline-block; padding: .25rem .625rem .25rem 0; }
+  .path { display: flex; flex-wrap: wrap; gap: .5rem; min-height: 2rem; font-weight: 700; }
+  .cities { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0 1rem; }
+  .cities label, .all { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin: 0; }
+  .all { border-bottom: 1px solid var(--line); }
+  .rail { position: relative; display: flex; margin: 1rem 0; padding: 0; overflow-x: auto; list-style: none; }
+  .rail li { flex: 1 0 5.5rem; text-align: center; background: linear-gradient(var(--line-color), var(--line-color)) 0 1.125rem / 100% .5rem no-repeat; }
+  .rail li:first-child { background-position: 100% 1.125rem; background-size: 50% .5rem; }
+  .rail li:last-child { background-size: 50% .5rem; }
+  .rail label { display: grid; justify-items: center; gap: .375rem; margin: 0; padding: .5rem 0; cursor: pointer; }
+  .rail input { width: 1.75rem; height: 1.75rem; margin: 0; background: var(--surface); }
+  .map { width: 100%; height: auto; border-radius: var(--radius); background: #b9dcea; }
+  .map path { stroke: #fff; stroke-width: 4; cursor: pointer; }
+  .map path.on { stroke: #17201f; }
+  .map text { font: 700 16px system-ui, sans-serif; fill: #17201f; text-anchor: middle; pointer-events: none; }
+  .ways a { display: grid; justify-items: center; gap: .5rem; height: 100%; color: inherit; text-align: center; }
+  .now { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+  .now .button { margin-left: auto; }
+  @media (max-width: 40rem) { .two { grid-template-columns: 1fr; } .japan text { display: none; } .region { grid-template-columns: 4.5rem 1fr; } .map text { font-size: 22px; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>エリア選択</h1>
+<p class="muted">架空の公営住宅の検索ページです。地図は都道府県のおおよその位置を表しています。</p>
+<section class="demo" aria-labelledby="a1"><header class="label"><h2 id="a1">現在のエリアの表示と変更</h2></header><div class="panel now"><svg class="tone" style="--h:10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12zM12 11a2 2 0 100-4 2 2 0 000 4z"/></svg><span><span class="small">検索中のエリア</span><br><strong id="now">長野県 湖口市</strong></span><button type="button" class="button" id="change" aria-expanded="false" aria-controls="quick">変更</button><div class="pills" id="quick" hidden style="width:100%"><button type="button" class="button">長野県 湖口市</button><button type="button" class="button">長野県 山手市</button><button type="button" class="button">静岡県 港市</button></div></div></section>
+<section class="demo" aria-labelledby="a2"><header class="label"><h2 id="a2">日本地図からの選択</h2></header><div class="two"><svg class="japan" id="japan" viewBox="0 0 476 420" aria-hidden="true"></svg><div><div class="pills" role="group" aria-label="地方" id="regions"></div><p class="path" id="path" role="status" style="margin-top:1rem"></p><div class="pills" role="group" aria-label="都道府県" id="prefs"></div></div></div></section>
+<section class="demo" aria-labelledby="a3"><header class="label"><h2 id="a3">地方別の都道府県一覧</h2></header><details class="panel"><summary>47都道府県をすべて見る</summary><dl class="region" id="list"></dl></details></section>
+<section class="demo" aria-labelledby="a4"><header class="label"><h2 id="a4">市区町村の一括選択</h2></header><fieldset class="panel" id="cities"><legend class="visually-hidden">湖周辺の市町村</legend><label class="all"><input type="checkbox" id="all"> <strong>湖周辺をすべて選択</strong></label><div class="cities"><label><input type="checkbox" data-count="12" checked> 湖口市（12）</label><label><input type="checkbox" data-count="7"> 並木町（7）</label><label><input type="checkbox" data-count="5"> 川辺町（5）</label><label><input type="checkbox" data-count="0" disabled> 奥山村（0）</label></div><button type="button" class="button primary" id="show" style="margin-top:.75rem"></button></fieldset></section>
+<section class="demo" aria-labelledby="a5"><header class="label"><h2 id="a5">路線・駅</h2></header><div class="pills" role="group" aria-label="路線" id="lines"><button type="button" class="button" aria-pressed="true">湖岸線</button><button type="button" class="button" aria-pressed="false">山手線路</button></div><ol class="rail" id="rail"></ol><p id="stations" role="status"></p></section>
+<section class="demo" aria-labelledby="a6"><header class="label"><h2 id="a6">県内のエリアマップ</h2></header><div class="two"><svg class="map" id="map" viewBox="0 0 560 340" aria-hidden="true"><path data-area="0" d="M60 60 200 20l80 60-40 90-130 20z" fill="#a9d39a"/><path data-area="1" d="M280 80 400 40l110 70-30 90-120 10-120-40z" fill="#f1c98e"/><path data-area="2" d="M110 190l130-20 120 40-20 90-170 10z" fill="#e6b0b8"/><text x="170" y="110">山エリア</text><text x="385" y="130">湖エリア</text><text x="235" y="250">市街地エリア</text></svg><div><div class="pills" role="group" aria-label="エリア" id="areas"><button type="button" class="button">山エリア</button><button type="button" class="button">湖エリア</button><button type="button" class="button">市街地エリア</button></div><div class="panel" style="margin-top:1rem" aria-live="polite"><img class="photo" id="area-photo" src="img/lake.svg" alt=""><h3 id="area-name" style="margin:.75rem 0 .25rem"></h3><p id="area-text" style="margin:0"></p></div></div></div></section>
+<section class="demo" aria-labelledby="a7"><header class="label"><h2 id="a7">検索方法の選択</h2></header><ul class="plain grid ways" style="--min:8rem"><li class="panel"><a href="#a2"><svg class="tone" style="--h:10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12zM12 11a2 2 0 100-4 2 2 0 000 4z"/></svg><strong>地図から探す</strong></a></li><li class="panel"><a href="#a5"><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v13H6zM6 10h12M8 20l2-4M16 20l-2-4M9 13h.5M15 13h.5"/></svg><strong>駅から探す</strong></a></li><li class="panel"><a href="#a4"><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M6 9v11h12V9"/></svg><strong>市町村から探す</strong></a></li><li class="panel"><a href="#a1"><svg class="tone" style="--h:340" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S3 14 3 8a4.500 4.500 0 019-1 4.500 4.500 0 019 1c0 6-9 12-9 12z"/></svg><strong>最近検索したエリア</strong></a></li></ul></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const pressed = (box, index) => [...box.children].forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+  by('change').addEventListener('click', () => { by('quick').hidden = !by('quick').hidden; by('change').setAttribute('aria-expanded', String(!by('quick').hidden)); });
+  by('quick').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; by('now').textContent = button.textContent; by('quick').hidden = true; by('change').setAttribute('aria-expanded', 'false'); by('change').focus(); });
+
+  // 県名, 列, 行
+  const regions = [
+    ['北海道', '#8fc1df', [['北海道', 12, 0]]],
+    ['東北', '#a9d39a', [['青森', 12, 2], ['岩手', 12, 3], ['宮城', 12, 4], ['秋田', 11, 3], ['山形', 11, 4], ['福島', 12, 5]]],
+    ['関東', '#f3b38f', [['茨城', 13, 6], ['栃木', 12, 6], ['群馬', 11, 6], ['埼玉', 11, 7], ['千葉', 13, 7], ['東京', 12, 7], ['神奈川', 12, 8]]],
+    ['中部', '#f1d27a', [['新潟', 11, 5], ['富山', 10, 5], ['石川', 9, 5], ['福井', 8, 6], ['山梨', 10, 7], ['長野', 10, 6], ['岐阜', 9, 6], ['静岡', 10, 8], ['愛知', 9, 7]]],
+    ['近畿', '#e8a9b4', [['三重', 8, 8], ['滋賀', 8, 7], ['京都', 7, 6], ['大阪', 6, 7], ['兵庫', 6, 6], ['奈良', 7, 7], ['和歌山', 7, 8]]],
+    ['中国・四国', '#c3b1e1', [['鳥取', 5, 6], ['島根', 4, 6], ['岡山', 5, 7], ['広島', 4, 7], ['山口', 3, 6], ['徳島', 5, 10], ['香川', 5, 9], ['愛媛', 4, 9], ['高知', 4, 10]]],
+    ['九州・沖縄', '#8ed1c4', [['福岡', 2, 7], ['佐賀', 1, 7], ['長崎', 0, 7], ['熊本', 1, 8], ['大分', 2, 8], ['宮崎', 2, 9], ['鹿児島', 1, 9], ['沖縄', 0, 11]]],
+  ];
+  by('japan').innerHTML = regions.map(([, color, prefs], index) => `<g data-region="${index}">${prefs.map(([name, x, y]) => { const size = name === '北海道' ? 66 : 34; return `<rect x="${x * 34 - (size > 34 ? 6 : 0)}" y="${y * 34}" width="${size}" height="${size}" fill="${color}"/><text x="${x * 34 + (size > 34 ? 27 : 17)}" y="${y * 34 + size / 2 + 4}">${name}</text>`; }).join('')}</g>`).join('');
+  by('regions').innerHTML = regions.map(([name]) => `<button type="button" class="button">${name}</button>`).join('');
+  let region = 3;
+  function choose(index) {
+    region = index;
+    pressed(by('regions'), index);
+    by('japan').querySelectorAll('g').forEach((group, i) => group.classList.toggle('on', i === index));
+    by('path').textContent = `${regions[index][0]} › 都道府県を選んでください`;
+    by('prefs').innerHTML = regions[index][2].map(([name]) => `<button type="button" class="button" aria-pressed="false">${name}</button>`).join('');
+  }
+  by('regions').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) choose([...by('regions').children].indexOf(button)); });
+  by('japan').addEventListener('click', (event) => { const group = event.target.closest('g'); if (group) choose(Number(group.dataset.region)); });
+  by('prefs').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; pressed(by('prefs'), [...by('prefs').children].indexOf(button)); by('path').textContent = `${regions[region][0]} › ${button.textContent}を選びました`; });
+  choose(3);
+  by('list').innerHTML = regions.map(([name, , prefs]) => `<dt>${name}</dt><dd>${prefs.map(([pref]) => `<a href="#a2">${pref}</a>`).join(' ')}</dd>`).join('');
+
+  const boxes = [...by('cities').querySelectorAll('[data-count]:not(:disabled)')];
+  function count() {
+    const on = boxes.filter((box) => box.checked);
+    by('all').checked = on.length === boxes.length;
+    by('all').indeterminate = on.length > 0 && on.length < boxes.length;
+    const sum = on.reduce((total, box) => total + Number(box.dataset.count), 0);
+    by('show').textContent = sum ? `${sum}件を見る` : '市町村を選んでください';
+  }
+  by('all').addEventListener('change', () => { boxes.forEach((box) => { box.checked = by('all').checked; }); count(); });
+  by('cities').addEventListener('change', count);
+  count();
+
+  const lines = [['#2f83b5', ['湖口', '並木町', '公園前', '中央', '港']], ['#b0503c', ['中央', '坂下', '山手', '奥山']]];
+  const chosen = new Set(['中央']);
+  function rail(index) {
+    pressed(by('lines'), index);
+    by('rail').style.setProperty('--line-color', lines[index][0]);
+    by('rail').innerHTML = lines[index][1].map((name) => `<li><label><input type="checkbox" value="${name}"${chosen.has(name) ? ' checked' : ''}>${name}</label></li>`).join('');
+    by('stations').textContent = chosen.size ? `選択中の駅: ${[...chosen].join('、')}` : '駅を選んでください';
+  }
+  by('lines').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) rail([...by('lines').children].indexOf(button)); });
+  by('rail').addEventListener('change', (event) => { if (event.target.checked) chosen.add(event.target.value); else chosen.delete(event.target.value); by('stations').textContent = chosen.size ? `選択中の駅: ${[...chosen].join('、')}` : '駅を選んでください'; });
+  rail(0);
+
+  const areas = [['山エリア', 'forest', '奥山村、坂下町。冬は雪が積もります。'], ['湖エリア', 'lake', '湖口市、並木町。駅や学校が近くにあります。'], ['市街地エリア', 'street', '中央市、港町。商店や病院が集まっています。']];
+  function area(index) { pressed(by('areas'), index); by('map').querySelectorAll('path').forEach((path, i) => path.classList.toggle('on', i === index)); by('area-photo').src = `img/${areas[index][1]}.svg`; by('area-name').textContent = areas[index][0]; by('area-text').textContent = areas[index][2]; }
+  by('areas').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) area([...by('areas').children].indexOf(button)); });
+  by('map').addEventListener('click', (event) => { if (event.target.dataset.area) area(Number(event.target.dataset.area)); });
+  area(1);
+</script>
+</body>
+</html>

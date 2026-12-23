@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja" data-look="public">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用語集のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .hero { display: grid; grid-template-columns: 1.3fr 1fr; overflow: hidden; padding: 0; }
+  .hero > div { padding: 1.75rem; }
+  .hero .photo { height: 100%; border-radius: 0; }
+  .find { display: flex; gap: .5rem; margin-block: .375rem 1rem; }
+  .find input { min-width: 0; }
+  .find .button { flex: none; }
+  .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-top: 1rem; }
+  .fields button { display: grid; justify-items: center; gap: .375rem; padding: 1rem .5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); font: 600 1rem/1.5 inherit; font-family: inherit; cursor: pointer; }
+  .fields button:hover, .fields [aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .kana { display: flex; flex-wrap: wrap; gap: .25rem; position: sticky; top: 0; z-index: 1; padding: .5rem 0; background: var(--bg); }
+  .kana a, .kana span { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: var(--radius-s); font-weight: 700; text-decoration: none; }
+  .kana a { background: var(--accent-soft); }
+  .kana span { color: var(--muted); }
+  .words h3 { margin-top: 1.25rem; padding-bottom: .25rem; border-bottom: 2px solid var(--accent); color: var(--accent); scroll-margin-top: 4rem; }
+  .words dl { margin: 0; }
+  .words dl > div { display: grid; grid-template-columns: 12rem 1fr; gap: 0 1.5rem; padding: .875rem 0; border-bottom: 1px solid var(--line); scroll-margin-top: 4rem; }
+  .words dt { font-weight: 700; }
+  .words dt small, .read { color: var(--muted); font-size: .8125rem; font-weight: 400; }
+  .words dd { margin: 0; }
+  .words div:target { background: var(--accent-soft); }
+  .word { overflow: hidden; padding: 0; }
+  .word .photo { border-radius: 0; }
+  .word div { padding: .875rem 1rem; }
+  .word p { margin: .25rem 0 0; font-size: .875rem; }
+  .detail { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem; align-items: start; }
+  .detail h3 { font-size: 1.75rem; }
+  .detail svg { width: 100%; }
+  .detail text, .pair text { font: 600 15px system-ui, sans-serif; fill: var(--text); }
+  .lead { font-size: 1.125rem; font-weight: 600; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; counter-reset: n; }
+  .steps > li { position: relative; padding-top: 3rem; }
+  .steps > li::before { counter-increment: n; content: counter(n); position: absolute; top: 0; left: 0; z-index: 1; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .steps > li:not(:last-child)::after { content: ""; position: absolute; top: 1.0625rem; left: 2.25rem; right: -1rem; height: 2px; background: var(--accent); }
+  .steps ul { margin: .5rem 0 0; padding: 0; list-style: none; }
+  .reading { max-width: 40rem; font-size: 1.0625rem; line-height: 2; }
+  .reading dfn { font-style: normal; }
+  .reading button { padding: 0; border: 0; border-bottom: 2px dotted var(--accent); background: none; color: inherit; font: inherit; cursor: help; }
+  .reading .panel { line-height: 1.7; }
+  .notes { padding: 1rem 0 0 1.5rem; border-top: 1px solid var(--line); font-size: .9375rem; }
+  .notes :target, .reading sup:target { background: var(--accent-soft); outline: 2px solid var(--accent); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .pair svg { width: 100%; }
+  .pair dl { display: grid; grid-template-columns: 5rem 1fr; gap: .375rem .75rem; margin: .75rem 0 0; }
+  .pair dt { color: var(--muted); }
+  .pair dd { margin: 0; }
+  @media (max-width: 40rem) { .hero, .detail, .pair { grid-template-columns: 1fr; } .hero .photo { height: 9rem; order: -1; } .words dl > div { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr; } .steps > li { padding: 0 0 0 3.25rem; } .steps > li:not(:last-child)::after { inset: 2.25rem auto -1rem 1.0625rem; width: 2px; height: auto; } .find { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>用語集</h1>
+<p class="muted">架空の「紙と本の用語集」です。用語の説明は、サンプル用に短くまとめています。</p>
+<section class="demo" aria-labelledby="g1"><header class="label"><h2 id="g1">トップページ</h2></header><div class="panel hero"><div><h3>紙と本の用語集</h3><p>紙すきから製本まで、8つの用語を収録しています。</p><form id="search" role="search"><label for="word">用語・読みで検索</label><div class="find"><input id="word" type="search" placeholder="例: つか"><button class="button primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM16 16l5 5"/></svg>検索</button></div></form><p class="small">よく見られている用語　<a href="#tsuka">束</a>　<a href="#mikaeshi">見返し</a>　<a href="#kozo">楮</a></p></div><img class="photo" src="img/paper-shelf.svg" alt=""></div><div class="fields" id="fields" role="group" aria-label="分野"><button type="button" data-field="紙" aria-pressed="false"><svg class="tone" style="--h:100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8"/></svg>紙</button><button type="button" data-field="製本" aria-pressed="false"><svg class="tone" style="--h:30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6a5 5 0 006 6l-9 9-4-4 9-9zM14 6l4-4M20 12l2-4"/></svg>製本</button><button type="button" data-field="本の部位" aria-pressed="false"><svg class="tone" style="--h:250" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z"/></svg>本の部位</button></div></section>
+<section class="demo" aria-labelledby="g2"><header class="label"><h2 id="g2">五十音索引・検索・絞り込み</h2></header><nav class="kana" id="kana" aria-label="五十音順"></nav><p class="row"><strong id="count" role="status">8語</strong><button type="button" class="button text" id="all" hidden>すべて見る</button></p><div class="words" id="words"><section data-row="あ"><h3 id="row-a">あ行</h3><dl><div id="itotoji" data-field="製本" data-also="糸かがり"><dt>糸綴じ <small>いととじ</small></dt><dd>折った紙を糸で縫い合わせる綴じ方。本がよく開き、長持ちします。</dd></div><div id="oricho" data-field="製本" data-also="折丁"><dt>折り丁 <small>おりちょう</small></dt><dd>大きな紙を折り畳んだ、本を構成する単位。16ページを1折とするのが基本です。</dd></div></dl></section><section data-row="か"><h3 id="row-ka">か行</h3><dl><div id="kamisuki" data-field="紙" data-also="抄紙"><dt>紙すき <small>かみすき</small></dt><dd>水に散らした繊維を、簀（す）ですくい上げて紙にする作業。</dd></div><div id="kozo" data-field="紙" data-also="かじの木"><dt>楮 <small>こうぞ</small></dt><dd>和紙の原料になる木。樹皮の繊維が長く、丈夫な紙になります。</dd></div></dl></section><section data-row="さ"><h3 id="row-sa">さ行</h3><dl><div id="se" data-field="本の部位" data-also="背表紙"><dt>背 <small>せ</small></dt><dd>本を綴じた側の面。棚に立てたとき、書名が見える部分です。</dd></div></dl></section><section data-row="た"><h3 id="row-ta">た行</h3><dl><div id="tsuka" data-field="本の部位" data-also="厚み"><dt>束 <small>つか</small></dt><dd>表紙を除いた、本の中身の厚さ。</dd></div></dl></section><section data-row="ま"><h3 id="row-ma">ま行</h3><dl><div id="mikaeshi" data-field="本の部位" data-also="遊び紙"><dt>見返し <small>みかえし</small></dt><dd>表紙と中身をつなぐ、やや厚い紙。</dd></div></dl></section><section data-row="わ"><h3 id="row-wa">わ行</h3><dl><div id="washi" data-field="紙" data-also="日本の紙"><dt>和紙 <small>わし</small></dt><dd>楮などの長い繊維から作る紙。薄くても破れにくいのが特徴です。</dd></div></dl></section></div><div id="zero" hidden><p>該当する用語はありません。別の読みで検索するか、分野からお選びください。</p><a class="button" href="#g1">この用語の追加をリクエスト</a></div></section>
+<section class="demo" aria-labelledby="g3"><header class="label"><h2 id="g3">図解つきカード</h2></header><ul class="plain grid" style="--min:12rem"><li class="panel word"><img class="photo" src="img/paper-making.svg" alt=""><div><strong>紙すき</strong> <span class="read">かみすき</span><p>繊維を水からすくい上げて紙にする</p></div></li><li class="panel word"><img class="photo" src="img/book-binding.svg" alt=""><div><strong>糸綴じ</strong> <span class="read">いととじ</span><p>折った紙を糸で縫い合わせる</p></div></li><li class="panel word"><img class="photo" src="img/leaflet.svg" alt=""><div><strong>折り丁</strong> <span class="read">おりちょう</span><p>大きな紙を折り畳んだ単位</p></div></li><li class="panel word"><img class="photo" src="img/books.svg" alt=""><div><strong>背</strong> <span class="read">せ</span><p>棚に立てたとき見える面</p></div></li></ul></section>
+<section class="demo" aria-labelledby="g4"><header class="label"><h2 id="g4">用語の個別ページ</h2></header><article class="panel detail"><div><p class="small"><a href="#g2">用語集</a> › 本の部位</p><h3><dfn style="font-style:normal">束</dfn> <span class="read">つか</span></h3><p class="lead">表紙を除いた、本の中身の厚さ。</p><p>束は、紙の種類とページ数で決まります。背表紙の文字の大きさや、函の寸法を決める際の基準になります。</p><strong>用例</strong><p>「束が12mmあるので、背に書名を入れましょう」</p><strong>関連用語</strong><div class="pills" style="margin-top:.375rem"><a class="button" href="#se">背</a><a class="button" href="#oricho">折り丁</a></div></div><svg viewBox="0 0 400 300" role="img" aria-label="本を横から見た図。中身の厚さが束"><path d="M70 90h240v26H70zM70 196h240v26H70zM50 90h26v132H50z" fill="#c9694a"/><path d="M76 116h228v80H76z" fill="#fdf6e3"/><g stroke="#cbb994" stroke-width="2"><path d="M76 128h228M76 140h228M76 152h228M76 164h228M76 176h228M76 186h228"/></g><path d="M330 116v80M322 116h16M322 196h16" stroke="var(--accent)" stroke-width="4"/><text x="346" y="162">束</text><text x="22" y="250">背</text><path d="M36 232l22-18" stroke="var(--control)" stroke-width="2"/><text x="160" y="78">表紙</text></svg></article></section>
+<section class="demo" aria-labelledby="g5"><header class="label"><h2 id="g5">工程順の一覧</h2></header><ol class="plain steps"><li><strong>原料をつくる</strong><img class="photo" src="img/forest.svg" alt=""><ul><li><a href="#kozo">楮</a></li></ul></li><li><strong>紙をすく</strong><img class="photo" src="img/paper-making.svg" alt=""><ul><li><a href="#kamisuki">紙すき</a></li><li><a href="#washi">和紙</a></li></ul></li><li><strong>折って束ねる</strong><img class="photo" src="img/leaflet.svg" alt=""><ul><li><a href="#oricho">折り丁</a></li><li><a href="#itotoji">糸綴じ</a></li></ul></li><li><strong>本に仕立てる</strong><img class="photo" src="img/books.svg" alt=""><ul><li><a href="#mikaeshi">見返し</a></li><li><a href="#se">背</a></li></ul></li></ol></section>
+<section class="demo" aria-labelledby="g6"><header class="label"><h2 id="g6">本文中の用語解説</h2></header><div class="reading"><p>この手帳は、中身を<button type="button" id="term" aria-expanded="false" aria-controls="meaning">糸綴じ</button>で仕立てました。開いたまま机に置けるので、片手でも書き込めます。</p><div class="panel" id="meaning" hidden><strong>糸綴じ</strong>とは、折った紙を糸で縫い合わせる綴じ方です。<a href="#itotoji">用語集で見る</a></div><p>表紙の内側には、藍色の見返し<sup id="back1"><a href="#note1" aria-label="注1 見返し">[1]</a></sup>を使っています。</p><ol class="notes"><li id="note1">見返し: 表紙と中身をつなぐ、やや厚い紙。<a href="#back1">↩ 本文に戻る</a></li></ol></div></section>
+<section class="demo" aria-labelledby="g7"><header class="label"><h2 id="g7">似た用語の比較</h2></header><div class="pair"><div class="panel"><svg viewBox="0 0 320 160" aria-hidden="true"><path d="M160 40Q90 10 30 40v84q60-30 130 0q70-30 130 0V40Q230 10 160 40z" fill="#fdf6e3" stroke="#b79f73" stroke-width="3"/><path d="M160 40v84" stroke="#b79f73" stroke-width="3"/><path d="M160 56v12M160 80v12M160 104v12" stroke="#c43d2b" stroke-width="7"/></svg><h3>中綴じ</h3><p>紙を重ねて二つに折り、折り目を針金で留める。</p><dl><dt>厚さ</dt><dd>60ページ程度まで</dd><dt>開きやすさ</dt><dd>平らに開く</dd><dt>適した用途</dt><dd>会報、薄い冊子</dd></dl></div><div class="panel"><svg viewBox="0 0 320 160" aria-hidden="true"><path d="M60 30h220v100H60z" fill="#fdf6e3" stroke="#b79f73" stroke-width="3"/><path d="M60 45h220M60 60h220M60 75h220M60 90h220M60 105h220M60 118h220" stroke="#d8c7a2" stroke-width="2"/><path d="M36 24h26v112H36z" fill="#c43d2b"/></svg><h3>無線綴じ</h3><p>重ねた紙の背を、糊で表紙に接着する。</p><dl><dt>厚さ</dt><dd>40ページ程度から</dd><dt>開きやすさ</dt><dd>ノド（中央）がやや隠れる</dd><dt>適した用途</dt><dd>文庫本、商品カタログ</dd></dl></div></div><p style="margin-top:1rem"><strong>選び方の目安:</strong> 薄く、開いて読む冊子には中綴じ、棚に並べる本には無線綴じが向いています。</p></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const items = [...by('words').querySelectorAll('dl > div')];
+  const sections = [...by('words').querySelectorAll('section')];
+  let field = '';
+  let word = '';
+  function draw() {
+    let count = 0;
+    items.forEach((item) => {
+      const text = item.textContent + item.dataset.also;
+      const match = (!field || item.dataset.field === field) && (!word || text.includes(word));
+      item.hidden = !match;
+      count += match;
+    });
+    sections.forEach((section) => { section.hidden = !section.querySelector('dl > div:not([hidden])'); });
+    by('kana').replaceChildren(...[...'あかさたなはまやらわ'].map((kana) => {
+      const section = sections.find((one) => one.dataset.row === kana && !one.hidden);
+      const node = document.createElement(section ? 'a' : 'span');
+      node.textContent = kana;
+      if (section) node.href = `#${section.querySelector('h3').id}`;
+      return node;
+    }));
+    by('count').textContent = [field, word && `「${word}」`, `${count}語`].filter(Boolean).join('・');
+    by('all').hidden = !field && !word;
+    by('zero').hidden = count > 0;
+    by('fields').querySelectorAll('button').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.field === field)));
+  }
+  by('search').addEventListener('submit', (event) => { event.preventDefault(); word = by('word').value.trim(); draw(); by('g2').scrollIntoView(); });
+  by('fields').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) { field = field === button.dataset.field ? '' : button.dataset.field; draw(); } });
+  by('all').addEventListener('click', () => { field = ''; word = ''; by('word').value = ''; draw(); });
+  // 絞り込みで隠れた言葉へのリンクでも、行き先を見せる
+  document.addEventListener('click', (event) => { const link = event.target.closest('a[href^="#"]'); const target = link && by(link.hash.slice(1)); if (target?.hidden) by('all').click(); }, true);
+  by('term').addEventListener('click', () => { by('meaning').hidden = !by('meaning').hidden; by('term').setAttribute('aria-expanded', String(!by('meaning').hidden)); });
+  draw();
+</script>
+</body>
+</html>

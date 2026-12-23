@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja" data-look="inn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>記事・記事一覧のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .lead-story { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem; }
+  .rows li { padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  .body { max-width: 40rem; line-height: 1.85; }
+  .meta { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+  .box { margin-block: 1rem; padding: 1rem 1.25rem; background: var(--accent-soft); }
+  .box.warn { border-color: var(--danger); background: var(--danger-soft); }
+  .box p { margin: .25rem 0 0; }
+  blockquote { margin: 1.5rem 0; padding-left: 1.25rem; border-left: 4px solid var(--control); }
+  :target { background: var(--accent-soft); }
+  .note { display: inline-block; min-width: 1.5rem; min-height: 1.5rem; }
+  .ranking { counter-reset: rank; }
+  .ranking li { counter-increment: rank; display: flex; gap: 1rem; align-items: center; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  .ranking li::before { content: counter(rank); font-size: 1.5rem; font-weight: 700; min-width: 1.5rem; }
+  .paper { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.5rem; }
+  .flash { padding: .75rem 1rem; background: var(--danger); color: var(--on-danger); margin-bottom: 1rem; }
+  .flash a { color: inherit; }
+  .series { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+  .fade { mask-image: linear-gradient(#000 40%, transparent); }
+  .wall { text-align: center; }
+  .wall p { margin-inline: auto; }
+  .wall .row { justify-content: center; }
+  .comments li { padding: 1rem 0; border-top: 1px solid var(--line); }
+  .comments p { margin: .25rem 0; }
+  .comments ul { margin-left: 1.5rem; }
+  summary { min-height: 2.75rem; padding-block: .5rem; cursor: pointer; font-weight: 600; }
+  @media (max-width: 40rem) { .lead-story, .paper { grid-template-columns: 1fr; } }
+  .thumb { width: 6rem; aspect-ratio: 4 / 3; border-radius: var(--radius-s); object-fit: cover; }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>記事・記事一覧</h1>
+  <p class="muted">一覧、本文、読了後の順に、よく使う部品を並べています。記事も数値も架空です。</p>
+  <section class="demo" aria-labelledby="a1"><header class="label"><h2 id="a1">注目記事のある一覧</h2></header><article class="lead-story"><img class="photo" src="img/farm.svg" alt=""><div><p class="small muted">編集部のおすすめ</p><h3><a href="#body-title">雨の少ない夏に、畑の水分を保つ方法</a></h3><p>土を覆う資材3種を比べ、手間と効果を整理しました。</p></div></article><ul class="plain rows"><li><a href="#main">種を冷蔵庫で保管するときの適切な湿度</a> <span class="small muted">道具・4月7日</span></li><li><a href="#main">小さな畑の区画の考え方</a> <span class="small muted">計画・4月3日</span></li></ul></section>
+  <section class="demo" aria-labelledby="a2"><header class="label"><h2 id="a2">ニュースサイトのトップ</h2></header><p class="flash"><strong>速報 14:05</strong>　<a href="#main">川の水位が低下、避難指示を解除</a></p><div class="paper"><article><img class="photo" src="img/market.svg" alt="" style="aspect-ratio:16/8"><h3><a href="#main">市場の建て替え工事、今秋に着工</a></h3><p>営業を続けながら、2期に分けて進めます。</p></article><ul class="plain rows"><li><time datetime="2026-04-10T13:40">13:40</time> <a href="#main">北町図書館、夜間開館を試行</a></li><li><time datetime="2026-04-10T12:15">12:15</time> <a href="#main">バスの時刻表、来月に改正</a></li><li><time datetime="2026-04-10T11:30">11:30</time> <a href="#main">【訂正】昨日のイベントの開始時刻について</a></li></ul></div></section>
+  <section class="demo" aria-labelledby="a3"><header class="label"><h2 id="a3">人気記事ランキング</h2><p class="muted">4月3日〜9日の閲覧数順（4月10日集計）</p></header><ol class="plain ranking"><li><img class="thumb" src="img/planter.svg" alt=""><a href="#main">苗がひょろひょろ伸びる原因</a></li><li><img class="thumb" src="img/rain-barrel.svg" alt=""><a href="#main">水やりは朝がよい理由</a></li><li><img class="thumb" src="img/compost.svg" alt=""><a href="#main">使い終えた土の再生方法</a></li></ol></section>
+  <section class="demo" aria-labelledby="a4"><header class="label"><h2 id="a4">カテゴリーとタグの一覧</h2></header><div class="grid"><div class="panel"><h3>カテゴリー</h3><ul><li><a href="#main">育て方</a>（42件）</li><li><a href="#main">道具</a>（18件）</li><li><a href="#main">畑の計画</a>（11件）</li></ul></div><div class="panel"><h3>タグ</h3><div class="row"><a href="#main">#初心者（25件）</a><a href="#main">#夏野菜（16件）</a><a href="#main">#日陰（8件）</a></div></div></div></section>
+  <section class="demo" aria-labelledby="body-title"><header class="label"><h2>記事本文の要素</h2></header><h3 id="body-title" style="font-size:1.75rem">雨の少ない夏に、畑の水分を保つ方法</h3><p class="meta small muted"><span>公開 <time datetime="2025-07-02">2025年7月2日</time></span><span>更新 <time datetime="2026-04-08">2026年4月8日</time></span><span>この記事は約6分で読めます</span></p>
+    <details class="panel"><summary>連載「小さな畑の一年」第3回（全4回）</summary><ol><li><a href="#main">春の土づくり</a></li><li><a href="#main">苗を植える間隔</a></li><li aria-current="true"><strong>夏の水分を保つ（この記事）</strong></li><li>秋の片づけ（7月公開予定）</li></ol></details>
+    <div class="body"><p>わらを敷くと、土に直射日光が当たりません。この畑では、水やりが週5回から3回に減りました<a class="note" href="#source-1" id="ref-1" aria-label="出典1へ">[1]</a>。</p><div class="box"><strong>ポイント</strong><p>まずは半分の面積だけ覆い、土の湿り具合を比べてみましょう。</p></div><div class="box warn"><strong>注意</strong><p>茎の根元まで覆うと、蒸れて傷むことがあります。</p></div><blockquote><p>土に触れて冷たければ、まだ水は必要ありません。</p><footer class="small muted">畑の管理人（架空の談話）</footer></blockquote><h3>出典</h3><ol><li id="source-1">「小さな畑の記録」2025年版、12ページ（架空の資料） <a href="#ref-1">本文へ戻る</a></li></ol></div>
+    <nav class="series" aria-label="連載の前後の記事"><a href="#main">← 第2回 苗を植える間隔</a><span class="muted">第4回は7月公開予定</span></nav></section>
+  <section class="demo" aria-labelledby="a6"><header class="label"><h2 id="a6">記事下の案内・メールマガジン</h2></header><div class="grid" style="--min:18rem"><div class="panel"><h3>わらの必要量を計算する</h3><p>畑の縦と横の長さを入力すると、必要なわらの束数が分かります。</p><a class="button primary" href="#main">必要量を計算する</a></div><form class="panel" id="mail"><h3>新着記事をメールで受け取る</h3><p>月2回、新着記事をお届けします。</p><label for="email">メールアドレス</label><input id="email" type="email" autocomplete="email" required><button class="button" style="margin-top:.75rem">登録する</button><p id="mail-status" role="status" style="margin:.5rem 0 0"></p></form></div></section>
+  <section class="demo" aria-labelledby="a7"><header class="label"><h2 id="a7">関連記事</h2></header><ul class="plain grid"><li class="panel"><img class="photo" src="img/straw.svg" alt=""><h3><a href="#main">わらの選び方と保管</a></h3></li><li class="panel"><img class="photo" src="img/rain-barrel.svg" alt=""><h3><a href="#main">雨水タンクを設置する</a></h3></li><li class="panel"><img class="photo" src="img/vegetables.svg" alt=""><h3><a href="#main">暑さに強い葉物野菜</a></h3></li></ul></section>
+  <section class="demo" aria-labelledby="a8"><header class="label"><h2 id="a8">会員限定記事</h2></header><div class="body"><p class="fade">3つの資材は、費用だけでなく片づけの手間も異なります。わらは土にすき込めますが、布は秋に外して洗う必要があります。</p><div class="panel wall"><h3>ここから先は会員限定です</h3><p>残り約1,800字、図2点。月額500円（税込）で、いつでも解約できます。</p><div class="row"><a class="button primary" href="#main">会員になって続きを読む</a><a class="button" href="#main">この記事だけを購入する（120円）</a></div><p style="margin:1rem auto 0"><a href="#main">会員の方はこちらからログイン</a></p></div></div></section>
+  <section class="demo" aria-labelledby="a9"><header class="label"><h2 id="a9">コメント欄</h2></header><form id="comment"><label for="text">コメント</label><textarea id="text" rows="3" maxlength="400" required aria-describedby="rule"></textarea><p id="rule" class="small muted">400字以内。個人を特定できる情報は書かないでください。</p><button class="button primary">コメントを投稿する</button></form><p id="comment-status" role="status"></p><div style="max-width:14rem"><label for="order">並び順</label><select id="order"><option value="new">新しい順</option><option value="like">参考になった順</option></select></div>
+    <ul class="plain comments" id="comments"><li data-time="2" data-like="3"><strong>ゆず</strong> <span class="small muted">4月9日</span><p>わらの代わりに、刈った草を使っても大丈夫ですか。</p><div class="row"><button type="button" class="button" data-like-button aria-pressed="false">参考になった <span>3</span></button><button type="button" class="button text" data-report>通報する</button></div><ul class="plain"><li><strong>編集部</strong> <span class="tag">運営</span><p>種のついていない草を、よく乾かしてからお使いください。</p></li></ul></li><li data-time="1" data-like="8"><strong>北の畑</strong> <span class="small muted">4月8日</span><p>風の強い場所では、上に細い枝を置くと飛びにくくなります。</p><div class="row"><button type="button" class="button" data-like-button aria-pressed="false">参考になった <span>8</span></button><button type="button" class="button text" data-report>通報する</button></div></li></ul></section>
+</main>
+<script>
+  document.getElementById('mail').addEventListener('submit', (event) => {
+    event.preventDefault();
+    document.getElementById('mail-status').textContent = '確認メールを送信しました（サンプルのため、実際には送信していません）';
+  });
+  const status = document.getElementById('comment-status');
+  document.getElementById('comment').addEventListener('submit', (event) => {
+    event.preventDefault();
+    event.target.reset();
+    status.textContent = 'コメントを受け付けました。内容を確認のうえ公開します（サンプル）';
+  });
+  const comments = document.getElementById('comments');
+  document.getElementById('order').addEventListener('change', (event) => {
+    const key = event.target.value === 'new' ? 'time' : 'like';
+    comments.append(...[...comments.children].sort((a, b) => b.dataset[key] - a.dataset[key]));
+  });
+  comments.addEventListener('click', (event) => {
+    const like = event.target.closest('[data-like-button]');
+    if (like) {
+      const on = like.getAttribute('aria-pressed') !== 'true';
+      const item = like.closest('[data-like]');
+      item.dataset.like = Number(item.dataset.like) + (on ? 1 : -1);
+      like.setAttribute('aria-pressed', String(on));
+      like.querySelector('span').textContent = item.dataset.like;
+    }
+    if (event.target.closest('[data-report]')) status.textContent = '通報を受け付けました（サンプル）';
+  });
+</script>
+</body>
+</html>

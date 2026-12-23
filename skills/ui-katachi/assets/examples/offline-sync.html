@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>オフライン対応・同期のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .phones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0 2rem; }
+  .phones > * { min-width: 0; }
+  .app { display: grid; grid-template-rows: auto 1fr; height: 100%; }
+  .app > div:last-child { display: grid; align-content: start; gap: .875rem; overflow: auto; padding: 1rem; }
+  .off { display: flex; align-items: center; gap: .625rem; padding: .625rem 1rem; background: #2b3533; color: #fff; font-size: .875rem; } .off svg { width: 1.25rem; flex: none; } .off.on { background: var(--accent); color: var(--on-accent); }
+  .trips { display: grid; gap: .75rem; }
+  .trips li { display: grid; grid-template-columns: 5rem 1fr; gap: .75rem; align-items: center; } .trips .gone .photo { filter: grayscale(1); opacity: .45; } .trips .gone strong { color: var(--muted); }
+  .queue li { display: grid; grid-template-columns: 3.25rem 1fr auto; gap: .75rem; align-items: center; padding-block: .625rem; border-bottom: 1px solid var(--line); } .queue .photo { border-radius: var(--radius-s); }
+  .queue .sign svg { width: 1.375rem; } .queue .run svg { animation: turn 1s linear infinite; } @keyframes turn { to { rotate: 1turn; } }
+  .store li { display: grid; grid-template-columns: 1fr auto; gap: .375rem 1rem; align-items: center; padding: .875rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); } .store { display: grid; gap: .625rem; } .store progress { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+  .room { height: .875rem; border-radius: var(--radius-l); background: linear-gradient(90deg, var(--accent) var(--v), var(--line) 0); }
+  .clash { display: grid; gap: .625rem; } .clash label { display: grid; gap: .375rem; padding: .875rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); cursor: pointer; } .clash label:has(:checked) { border: 2px solid var(--accent); background: var(--accent-soft); }
+  mark { background: #ffe08a; color: #17211f; }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>オフライン対応・同期</h1>
+<p class="muted">架空の登山アプリです。実際の通信は行いません。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<div class="phones">
+<section class="demo" aria-labelledby="o1"><header class="label"><h2 id="o1">オフライン表示・閲覧できる項目の区別</h2></header><div class="device" style="--tall:36rem"><div class="app"><div class="off" id="band" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16M8 8a6 6 0 00-1 10h10M11 6a6 6 0 017 5 4 4 0 013 5"/></svg><span>オフラインです。14:20時点の内容を表示しています</span></div><div><h3 style="font-size:1.25rem">登山コース</h3><ul class="plain trips" id="trips"><li><img class="photo" src="img/forest.svg" alt=""><span><strong>森の近道コース</strong><br><span class="small">✓ 地図も利用可能</span></span></li><li><img class="photo" src="img/lake.svg" alt=""><span><strong>湖一周コース</strong><br><span class="small">✓ 地図も利用可能</span></span></li><li class="gone"><img class="photo" src="img/tower.svg" alt=""><span><strong>塔のある丘コース</strong><br><span class="small">オンラインで利用可能</span></span></li></ul><button type="button" class="button" id="net">オンライン時の表示を試す</button></div></div></div></section>
+<section class="demo" aria-labelledby="o2"><header class="label"><h2 id="o2">送信待ち・自動送信</h2></header><div class="device" style="--tall:36rem"><div class="app"><div class="off" id="band2" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16M8 8a6 6 0 00-1 10h10M11 6a6 6 0 017 5 4 4 0 013 5"/></svg><span>3件が送信待ちです</span></div><div><h3 style="font-size:1.25rem">送信待ちの項目</h3><ul class="plain queue" id="queue"></ul><button type="button" class="button primary" id="send">オンライン時の表示を試す</button><p class="small" style="margin:0">アプリを閉じても保持されます。</p></div></div></div></section>
+<section class="demo" aria-labelledby="o3"><header class="label"><h2 id="o3">オフライン用のダウンロード</h2></header><div class="device" style="--tall:36rem"><div class="app"><span></span><div><h3 style="font-size:1.25rem">オフラインマップ</h3><ul class="plain store" id="store"><li><span><strong>湖口エリア</strong><br><span class="small">✓ ダウンロード済み・84MB・6月13日まで</span></span><button type="button" class="button" data-size="-84">削除</button></li><li><span><strong>山手エリア</strong><br><span class="small">126MB</span></span><button type="button" class="button" data-size="126">ダウンロード</button></li></ul><div><strong class="small" id="room-text" role="status"></strong><div class="room" id="room" style="margin-top:.375rem"></div></div><label class="row"><input type="checkbox" checked>Wi-Fi接続時のみダウンロード</label></div></div></div></section>
+<section class="demo" aria-labelledby="o4"><header class="label"><h2 id="o4">編集内容の競合の解決</h2></header><div class="device" style="--tall:36rem"><form class="app" id="clash"><div class="off on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg><span>オンラインになりました</span></div><div><h3 style="font-size:1.25rem">「持ち物」の内容が2つあります</h3><p class="small" style="margin:0">オフラインの間に、パソコンでも編集されていました。</p><div class="clash"><label><span class="row"><input type="radio" name="keep" value="この端末" required>この端末・14:32</span><span>水、地図、<mark>雨具</mark></span></label><label><span class="row"><input type="radio" name="keep" value="パソコン">パソコン・14:10</span><span>水、地図、<mark>おにぎり</mark></span></label><label><span class="row"><input type="radio" name="keep" value="両方をまとめる">2つの内容をまとめる</span><span>水、地図、雨具、おにぎり</span></label></div><button class="button primary">この内容で保存</button></div></form></div></section>
+</div>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  const icons = { off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16M8 8a6 6 0 00-1 10h10M11 6a6 6 0 017 5 4 4 0 013 5"/></svg>', ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg>', wait: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l4 2M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg>', run: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg>', bad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg>' };
+  const band = (id, kind, text) => { by(id).className = `off ${kind === 'ok' ? 'on' : ''}`; by(id).innerHTML = `${icons[kind]}<span>${text}</span>`; };
+  let online = false;
+  by('net').addEventListener('click', () => { online = !online; band('band', online ? 'ok' : 'off', online ? 'オンラインです。最新の内容を表示しています' : 'オフラインです。14:20時点の内容を表示しています'); const last = by('trips').lastElementChild; last.classList.toggle('gone', !online); last.querySelector('.small').textContent = online ? '5.0km・登り' : 'オンラインで利用可能'; by('net').textContent = online ? 'オフライン時の表示を試す' : 'オンライン時の表示を試す'; });
+  const queue = [{ image: 'forest', name: '森の写真', note: '2.1MB', state: 'wait' }, { image: 'signpost', name: '道標の位置', note: '活動記録', state: 'wait' }, { image: 'lake', name: '湖の動画', note: '86MB', state: 'wait' }];
+  const words = { wait: '送信待ち', run: '送信中', ok: '送信済み', bad: '容量が大きいため送信できません。Wi-Fi接続時に再送信します' };
+  const draw = () => { by('queue').innerHTML = queue.map(({ image, name, note, state }) => `<li><img class="photo" src="img/${image}.svg" alt=""><span><strong>${name}</strong><br><span class="small">${note}・${words[state]}</span></span><span class="sign ${state}">${icons[state]}</span></li>`).join(''); };
+  by('send').addEventListener('click', async () => { by('send').disabled = true; for (const item of queue.filter((one) => one.state !== 'ok')) { item.state = 'run'; draw(); await new Promise((done) => { setTimeout(done, 500); }); item.state = item.name === '湖の動画' && by('send').textContent !== '再送信' ? 'bad' : 'ok'; draw(); } const bad = queue.filter((one) => one.state === 'bad').length; band('band2', bad ? 'bad' : 'ok', bad ? '2件を送信しました。1件はWi-Fiへの接続待ちです' : '✓ すべて送信しました'); by('send').textContent = bad ? '再送信' : '送信待ちの項目はありません'; by('send').disabled = !bad; });
+  draw();
+  let used = 84;
+  const room = () => { by('room').style.setProperty('--v', `${used / 5}%`); by('room-text').textContent = `使用容量 ${used}MB・空き容量 ${500 - used}MB`; };
+  by('store').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; const size = +button.dataset.size; const row = button.closest('li'); const note = row.querySelector('.small'); const finish = () => { used += size; button.dataset.size = -size; button.textContent = size > 0 ? '削除' : 'ダウンロード'; button.disabled = false; note.textContent = size > 0 ? `✓ ダウンロード済み・${size}MB・30日後まで` : `${-size}MB`; room(); }; if (size < 0) { finish(); return; } button.disabled = true; const bar = document.createElement('progress'); bar.max = 100; bar.value = 0; bar.setAttribute('aria-label', 'ダウンロード中の地図'); row.append(bar); const work = setInterval(() => { bar.value += 20; note.textContent = `ダウンロード中 ${bar.value}%`; if (bar.value >= 100) { clearInterval(work); bar.remove(); finish(); } }, 200); });
+  room();
+  by('clash').addEventListener('submit', (event) => { event.preventDefault(); say(`${by('clash').querySelector(':checked').value}の内容で保存しました（サンプル）`); by('clash').querySelector('.primary').textContent = '✓ 保存しました'; });
+</script>
+</body>
+</html>

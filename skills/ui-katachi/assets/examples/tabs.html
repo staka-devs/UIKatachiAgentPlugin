@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja" data-look="public">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>タブのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  [role="tab"], .links a { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: .5rem 1.125rem; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; }
+  [role="tab"] svg, .show svg { width: 1.375rem; height: 1.375rem; flex: none; }
+  [role="tab"]:hover, .links a:hover { background: var(--accent-soft); }
+  [role="tab"][aria-selected="true"], .links [aria-current] { border-color: var(--accent); color: var(--accent); }
+  [role="tablist"], .links { display: flex; border-bottom: 1px solid var(--control); }
+  .two { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.5rem; align-items: center; margin-top: 1.25rem; }
+  .two[hidden] { display: none; }
+  .segment[role="tablist"] { width: fit-content; padding: .25rem; border: 1px solid var(--control); border-radius: 2rem; background: var(--surface); }
+  .segment [role="tab"] { border: 0; border-radius: 2rem; min-height: 2.75rem; }
+  .segment [aria-selected="true"][role="tab"] { background: var(--accent); color: var(--on-accent); }
+  .side { display: grid; grid-template-columns: 13rem 1fr; gap: 1.5rem; }
+  .side [role="tablist"] { flex-direction: column; border: 0; }
+  .side [role="tab"] { justify-content: start; border: 0; }
+  .side [aria-selected="true"] { background: var(--accent-soft); }
+  .scroll[role="tablist"] { overflow-x: auto; }
+  .adapt { display: flex; flex-wrap: wrap; }
+  .adapt > button { order: 0; min-height: 3rem; padding: .5rem 1.25rem; border: 1px solid var(--line); border-bottom: 1px solid var(--control); background: var(--bg); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+  .adapt > [aria-expanded="true"] { border-color: var(--control) var(--control) var(--surface); border-top: 3px solid var(--accent); background: var(--surface); }
+  .adapt > div { order: 1; width: 100%; padding: 1.25rem; border: 1px solid var(--control); border-top: 0; background: var(--surface); }
+  .show { display: grid; grid-template-columns: 1fr 1.5fr; gap: 1.5rem; align-items: center; }
+  .show [role="tablist"] { flex-direction: column; gap: .5rem; border: 0; }
+  .show [role="tab"] { justify-content: start; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); text-align: left; white-space: normal; }
+  .show [aria-selected="true"][role="tab"] { border-color: var(--accent); background: var(--accent-soft); }
+  .show [role="tab"] span { font-weight: 400; color: var(--text); }
+  .screen { border: 1px solid var(--control); border-radius: var(--radius-l); overflow: hidden; }
+  .screen .photo { border-radius: 0; }
+  @media (max-width: 40rem) { .two, .side, .show { grid-template-columns: 1fr; gap: 1rem; } .side [role="tablist"] { border: 0; } .adapt > button { width: 100%; text-align: left; } .adapt > button, .adapt > div { order: 0; } #t1 .row { flex-wrap: nowrap; } #list1 [role="tab"] { flex: 1; padding-inline: .5rem; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>タブ</h1>
+<p class="muted">架空の宿と日記アプリを題材にしています。矢印キーでも切り替えられます。</p>
+<section class="demo" aria-labelledby="t1"><header class="label"><h2 id="t1">上部のタブ</h2></header><div role="tablist" aria-labelledby="t1" id="list1"><button type="button" role="tab" id="a1" aria-controls="b1" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M6 9v11h12V9"/></svg>客室</button><button type="button" role="tab" id="a2" aria-controls="b2" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8"/></svg>お食事</button><button type="button" role="tab" id="a3" aria-controls="b3" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s7 7 7 11a7 7 0 01-14 0c0-4 7-11 7-11z"/></svg>温泉</button></div><div class="two" role="tabpanel" id="b1" aria-labelledby="a1" tabindex="0"><img class="photo" src="img/washitsu.svg" alt="畳と障子のある客室"><div><h3>湖を望む和室</h3><p>10畳・定員4名。お布団は、ご夕食の間にご用意します。</p></div></div><div class="two" role="tabpanel" id="b2" aria-labelledby="a2" tabindex="0" hidden><img class="photo" src="img/dinner.svg" alt="焼き魚の夕食"><div><h3>湖の魚と、地元の野菜</h3><p>ご夕食は18時または19時から。アレルギーなどで召し上がれない食材は、前日までにお知らせください。</p></div></div><div class="two" role="tabpanel" id="b3" aria-labelledby="a3" tabindex="0" hidden><img class="photo" src="img/onsen.svg" alt="紅葉に囲まれた露天風呂"><div><h3>朝5時から入れる露天風呂</h3><p>男湯と女湯は、22時に入れ替わります。</p></div></div></section>
+<section class="demo" aria-labelledby="t2"><header class="label"><h2 id="t2">セグメントコントロール</h2></header><div class="segment" role="tablist" aria-labelledby="t2"><button type="button" role="tab" id="c1" aria-controls="d1" aria-selected="true">電車</button><button type="button" role="tab" id="c2" aria-controls="d2" aria-selected="false" tabindex="-1">車</button></div><div class="two" role="tabpanel" id="d1" aria-labelledby="c1" tabindex="0"><img class="photo" src="img/station.svg" alt="時計のある駅"><p>湖口駅北口から徒歩12分。15時と16時に無料送迎を運行します。</p></div><div class="two" role="tabpanel" id="d2" aria-labelledby="c2" tabindex="0" hidden><img class="photo" src="img/street.svg" alt="坂のある町並み"><p>湖口インターチェンジから10分。駐車場は20台分あり、予約は不要です。</p></div></section>
+<section class="demo" aria-labelledby="t3"><header class="label"><h2 id="t3">縦に並べるタブ</h2></header><div class="side"><div role="tablist" aria-orientation="vertical" aria-labelledby="t3"><button type="button" role="tab" id="e1" aria-controls="g1" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg>登録情報</button><button type="button" role="tab" id="e2" aria-controls="g2" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V10a6 6 0 0112 0v7l2 2H4zM10 21h4"/></svg>通知設定</button><button type="button" role="tab" id="e3" aria-controls="g3" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18"/></svg>お支払い方法</button></div><div class="panel" role="tabpanel" id="g1" aria-labelledby="e1" tabindex="0"><div class="row"><img class="avatar" src="img/person-3.svg" alt="" style="--size:4rem"><div><strong>森川 あおい</strong><br>会員番号 1042</div></div></div><div class="panel" role="tabpanel" id="g2" aria-labelledby="e2" tabindex="0" hidden>ご予約の前日に、メールでお知らせします。</div><div class="panel" role="tabpanel" id="g3" aria-labelledby="e3" tabindex="0" hidden>末尾4242のカードを使用します。</div></div></section>
+<section class="demo" aria-labelledby="t4"><header class="label"><h2 id="t4">狭い画面でのアコーディオン化</h2><p class="muted">画面幅を狭めると、同じ内容が縦の開閉式に変わります。</p></header><div class="adapt" id="adapt"><button type="button" aria-expanded="true" aria-controls="h1">春の過ごし方</button><div id="h1">山菜を摘み、お昼に天ぷらを揚げます。</div><button type="button" aria-expanded="false" aria-controls="h2">夏の過ごし方</button><div id="h2" hidden>夕方からは、湖の浅瀬で泳げます。</div><button type="button" aria-expanded="false" aria-controls="h3">冬の過ごし方</button><div id="h3" hidden>かんじきを履いて、雪の林を散策します。</div></div></section>
+<section class="demo" aria-labelledby="t5"><header class="label"><h2 id="t5">ページ遷移型のタブ</h2></header><nav class="links" aria-label="予約の種類"><a href="#t5" aria-current="page">今後の予約</a><a href="#t5">過去の予約</a></nav></section>
+<section class="demo" aria-labelledby="t6"><header class="label"><h2 id="t6">横スクロール</h2></header><div class="scroll" role="tablist" aria-labelledby="t6"><button type="button" role="tab" id="i1" aria-controls="j" aria-selected="true">すべての体験</button><button type="button" role="tab" id="i2" aria-controls="j" aria-selected="false" tabindex="-1">舟遊びと釣り</button><button type="button" role="tab" id="i3" aria-controls="j" aria-selected="false" tabindex="-1">紙漉き</button><button type="button" role="tab" id="i4" aria-controls="j" aria-selected="false" tabindex="-1">染物</button><button type="button" role="tab" id="i5" aria-controls="j" aria-selected="false" tabindex="-1">味噌づくり</button><button type="button" role="tab" id="i6" aria-controls="j" aria-selected="false" tabindex="-1">星空観察</button><button type="button" role="tab" id="i7" aria-controls="j" aria-selected="false" tabindex="-1">雪原散歩</button></div><div role="tabpanel" id="j" aria-labelledby="i1" tabindex="0" style="margin-top:1rem"><ul class="plain grid" id="fun" style="--min:8rem"><li data-tab="i2"><img class="photo" src="img/lake.svg" alt="">舟遊びと釣り</li><li data-tab="i3"><img class="photo" src="img/paper-making.svg" alt="">紙漉き</li><li data-tab="i4"><img class="photo" src="img/dye.svg" alt="">染物</li><li data-tab="i5"><img class="photo" src="img/miso.svg" alt="">味噌づくり</li><li data-tab="i6"><img class="photo" src="img/night.svg" alt="">星空観察</li><li data-tab="i7"><img class="photo" src="img/snow.svg" alt="">雪原散歩</li></ul></div></section>
+<section class="demo" aria-labelledby="t7"><header class="label"><h2 id="t7">大きな画面の切り替え</h2></header><div class="show"><div role="tablist" aria-orientation="vertical" aria-labelledby="t7"><button type="button" role="tab" id="k1" aria-controls="l1" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6M19 6a8 8 0 010 12"/></svg><span><strong>音声で入力</strong><br>話した内容を文字に変換します</span></button><button type="button" role="tab" id="k2" aria-controls="l2" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM16 16l5 5"/></svg><span><strong>日記を検索</strong><br>キーワードと日付で探せます</span></button><button type="button" role="tab" id="k3" aria-controls="l3" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S3 14 3 8a4.500 4.500 0 019-1 4.500 4.500 0 019 1c0 6-9 12-9 12z"/></svg><span><strong>製本する</strong><br>1年分の日記を1冊にまとめます</span></button></div><div class="screen"><div role="tabpanel" id="l1" aria-labelledby="k1" tabindex="0"><img class="photo" src="img/transcript.svg" alt="音声を文字に変換する画面"></div><div role="tabpanel" id="l2" aria-labelledby="k2" tabindex="0" hidden><img class="photo" src="img/empty-search.svg" alt="日記の検索画面"></div><div role="tabpanel" id="l3" aria-labelledby="k3" tabindex="0" hidden><img class="photo" src="img/books.svg" alt="完成した本"></div></div></div></section>
+</main>
+<script>
+  document.querySelectorAll('[role="tablist"]').forEach((list) => {
+    const tabs = [...list.querySelectorAll('[role="tab"]')];
+    const select = (tab) => {
+      tabs.forEach((item) => { const on = item === tab; item.setAttribute('aria-selected', String(on)); item.tabIndex = on ? 0 : -1; if (!on) document.getElementById(item.getAttribute('aria-controls')).hidden = true; });
+      const panel = document.getElementById(tab.getAttribute('aria-controls'));
+      panel.hidden = false;
+      panel.setAttribute('aria-labelledby', tab.id);
+      panel.querySelectorAll('[data-tab]').forEach((item) => { item.hidden = tab.id !== 'i1' && item.dataset.tab !== tab.id; });
+      tab.focus();
+    };
+    list.addEventListener('click', (event) => { const tab = event.target.closest('[role="tab"]'); if (tab) select(tab); });
+    list.addEventListener('keydown', (event) => {
+      const index = tabs.indexOf(event.target.closest('[role="tab"]'));
+      const next = { ArrowRight: index + 1, ArrowDown: index + 1, ArrowLeft: index - 1, ArrowUp: index - 1, Home: 0, End: -1 }[event.key];
+      if (next !== undefined) { event.preventDefault(); select(tabs.at(next % tabs.length)); }
+    });
+  });
+
+  const parts = [...document.querySelectorAll('#adapt > button')];
+  parts.forEach((button) => button.addEventListener('click', () => parts.forEach((other) => { other.setAttribute('aria-expanded', String(other === button)); other.nextElementSibling.hidden = other !== button; })));
+</script>
+</body>
+</html>

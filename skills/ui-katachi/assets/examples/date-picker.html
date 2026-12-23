@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja" data-look="public">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日付・時刻の選択のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .cal { width: 100%; max-width: 24rem; }
+  .cal table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .cal th { padding: .25rem 0; font-size: .8125rem; }
+  .cal td { padding: 1px 0; text-align: center; }
+  .cal td button { display: grid; place-content: center; width: 100%; min-height: 2.75rem; padding: 0; border: 0; border-radius: var(--radius-s); background: none; color: inherit; font: inherit; cursor: pointer; }
+  .cal td button:not([aria-pressed="true"]):hover { background: var(--accent-soft); }
+  .cal td [aria-current] { outline: 2px dotted var(--control); outline-offset: -3px; }
+  .cal td [aria-disabled="true"] { color: var(--muted); text-decoration: line-through; cursor: default; }
+  .cal td .in { border-radius: 0; background: var(--accent-soft); }
+  .cal td [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .cal td button:focus-visible { outline: 3px solid var(--text); outline-offset: -3px; }
+  .cal small { display: block; font-size: .6875rem; }
+  .head { display: flex; align-items: center; justify-content: space-between; }
+  .head strong { font-size: 1.125rem; }
+  .field { display: flex; gap: .5rem; max-width: 24rem; }
+  .field input { min-width: 0; }
+  .field .button { flex: none; }
+  .pop { position: absolute; z-index: 5; width: min(24rem, calc(100vw - 2rem)); margin-top: .5rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 12px 32px rgb(0 0 0 / .2); }
+  dialog { width: 100%; max-width: 28rem; margin: auto auto 0; padding: 1.25rem; border: 0; border-radius: 1.25rem 1.25rem 0 0; background: var(--surface); color: var(--text); }
+  dialog::before { content: ""; display: block; width: 3rem; height: 5px; margin: 0 auto 1rem; border-radius: var(--radius-l); background: var(--control); }
+  dialog::backdrop { background: rgb(0 0 0 / .55); }
+  .stay { display: grid; grid-template-columns: minmax(0, 24rem) 1fr; gap: 2rem; align-items: center; }
+  .stay .photo { max-width: 20rem; }
+  .band { display: flex; gap: .5rem; overflow-x: auto; padding: .25rem; }
+  .band label { position: relative; flex: none; display: grid; justify-items: center; width: 4.25rem; margin: 0; padding: .625rem 0; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+  .band label:has(:checked) { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .band label:has(:focus-visible) { outline: 3px solid var(--text); outline-offset: 1px; }
+  .band input { position: absolute; opacity: 0; }
+  .band b { font-size: 1.375rem; }
+  .band span { font-size: .8125rem; font-weight: 400; }
+  .slots { width: 100%; border-collapse: separate; border-spacing: .25rem; }
+  .slots th { font-size: .875rem; white-space: nowrap; }
+  .slots button { width: 100%; min-width: 2.75rem; min-height: 2.75rem; border: 1px solid var(--accent); border-radius: var(--radius-s); background: var(--accent-soft); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+  .slots button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .slots td { text-align: center; color: var(--muted); }
+  .scroll { overflow-x: auto; }
+  @media (max-width: 40rem) { .stay { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>日付・時刻の選択</h1>
+<p class="muted">架空の湖畔の宿と体験教室です。今日を2026年5月12日（火）としています。</p>
+<section class="demo" aria-labelledby="d1"><header class="label"><h2 id="d1">入力欄とカレンダーの併用</h2></header><label for="date">体験日</label><p class="small muted" id="date-hint">例: 2026/5/20。5月12日から7月31日まで選択できます。</p><div class="field"><input id="date" autocomplete="off" aria-describedby="date-hint date-error"><button type="button" class="button" id="open" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>選択</button></div><p id="date-error" role="status"></p><div class="pop" id="pop" role="group" aria-label="体験日のカレンダー" hidden><div class="cal" id="cal1"></div></div><details style="margin-top:1rem"><summary>標準の日付入力との比較</summary><p><label for="native">標準の日付入力欄</label><input id="native" type="date" min="2026-05-12" max="2026-07-31" style="max-width:14rem"></p></details></section>
+<section class="demo" aria-labelledby="d2"><header class="label"><h2 id="d2">ボトムシートでの選択</h2></header><button type="button" class="button" id="sheet-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span id="sheet-value">日付を選ぶ</span></button><dialog id="sheet" aria-labelledby="sheet-title"><h3 id="sheet-title">日付を選ぶ</h3><div class="cal" id="cal2"></div><div class="row" style="margin-top:1rem"><button type="button" class="button primary" id="sheet-ok">この日に決定</button><button type="button" class="button" id="sheet-cancel">閉じる</button></div></dialog></section>
+<section class="demo" aria-labelledby="d3"><header class="label"><h2 id="d3">宿泊期間の選択・料金の表示</h2></header><div class="stay"><div class="cal" id="cal3"></div><div class="panel"><img class="photo" src="img/washitsu.svg" alt="和室"><p id="stay" role="status" style="margin:.75rem 0 0;font-weight:700"></p><p class="small muted" style="margin:0">1室2名利用時の1泊料金（税込）です。★は月内の最安値を示します。</p></div></div></section>
+<section class="demo" aria-labelledby="d4"><header class="label"><h2 id="d4">クイック選択・日付の帯</h2></header><div class="pills" role="group" aria-label="日付のショートカット" id="quick"><button type="button" class="button" data-day="0">今日 12日</button><button type="button" class="button" data-day="1">明日 13日</button><button type="button" class="button" data-day="4">今週土曜 16日</button></div><fieldset style="margin-top:1rem"><legend>2週間分の日付</legend><div class="band" id="band"></div></fieldset></section>
+<section class="demo" aria-labelledby="d5"><header class="label"><h2 id="d5">時刻</h2></header><fieldset><legend>乗船時刻</legend><p class="small">午前</p><div class="pills" id="am"></div><p class="small" style="margin-top:1rem">午後</p><div class="pills" id="pm"></div></fieldset><p class="small muted">点線の時刻は満席です。出航の10分前までに乗り場へお越しください。</p></section>
+<section class="demo" aria-labelledby="d6"><header class="label"><h2 id="d6">予約枠の一覧</h2></header><p>○ 空席あり　△ 残り2席以下　× 満席</p><div class="scroll" tabindex="0" role="region" aria-label="紙すき体験の空き状況"><table class="slots" id="slots"></table></div><p id="slot" role="status"></p></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const names = '日月火水木金土';
+  const today = new Date(2026, 4, 12);
+  const first = today;
+  const last = new Date(2026, 6, 31);
+  const add = (date, days) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+  const same = (a, b) => Boolean(a && b) && a.getTime() === b.getTime();
+  const text = (date) => `${date.getMonth() + 1}月${date.getDate()}日（${names[date.getDay()]}）`;
+
+  function calendar(box, pick, { range = false, price } = {}) {
+    let focus = add(first, 0);
+    let start;
+    let end;
+    const draw = (move) => {
+      const year = focus.getFullYear();
+      const month = focus.getMonth();
+      const begin = add(new Date(year, month, 1), -new Date(year, month, 1).getDay());
+      let rows = '';
+      for (let week = 0; week < 6; week += 1) {
+        const days = Array.from({ length: 7 }, (_, index) => add(begin, week * 7 + index));
+        if (days[0] > new Date(year, month + 1, 0)) break;
+        rows += `<tr>${days.map((date) => {
+          if (date.getMonth() !== month) return '<td></td>';
+          const off = date < first || date > last;
+          const on = same(date, start) || same(date, end);
+          const cost = price && !off ? `<small>${price(date) === 8 ? '★' : ''}${price(date)}千<span class="visually-hidden">円</span></small>` : '';
+          return `<td><button type="button" data-day="${date.getDate()}" tabindex="${same(date, focus) ? 0 : -1}" aria-pressed="${on}"${off ? ' aria-disabled="true"' : ''}${same(date, today) ? ' aria-current="date"' : ''} class="${start && end && date > start && date < end ? 'in' : ''}"><span><span class="visually-hidden">${month + 1}月</span>${date.getDate()}<span class="visually-hidden">日（${names[date.getDay()]}）${off ? ' 選択できません' : ''}</span></span>${cost}</button></td>`;
+        }).join('')}</tr>`;
+      }
+      box.innerHTML = `<div class="head"><button type="button" class="button icon" data-go="-1" aria-label="前の月" aria-disabled="${month <= first.getMonth()}">←</button><strong aria-live="polite">${year}年${month + 1}月</strong><button type="button" class="button icon" data-go="1" aria-label="次の月" aria-disabled="${month >= last.getMonth()}">→</button></div><table><thead><tr>${[...names].map((name) => `<th scope="col">${name}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+      if (move) box.querySelector(move).focus();
+    };
+    const clamp = (date) => (date < first ? first : date > last ? last : date);
+    box.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button || button.getAttribute('aria-disabled') === 'true') return;
+      if (button.dataset.go) { focus = clamp(new Date(focus.getFullYear(), focus.getMonth() + Number(button.dataset.go), 1)); draw(`[data-go="${button.dataset.go}"]`); return; }
+      focus = new Date(focus.getFullYear(), focus.getMonth(), Number(button.dataset.day));
+      if (range && start && !end && focus > start) end = focus;
+      else { start = focus; end = undefined; }
+      draw('[tabindex="0"]');
+      pick(start, end);
+    });
+    box.addEventListener('keydown', (event) => {
+      const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+      if (!step || !event.target.dataset.day) return;
+      event.preventDefault();
+      focus = clamp(add(focus, step));
+      draw('[tabindex="0"]');
+    });
+    draw();
+    return { set(date) { focus = start = date; end = undefined; draw(); }, focus() { box.querySelector('[tabindex="0"]').focus(); } };
+  }
+
+  const close = () => { by('pop').hidden = true; by('open').setAttribute('aria-expanded', 'false'); by('open').focus(); };
+  const cal1 = calendar(by('cal1'), (date) => { by('date').value = `2026/${date.getMonth() + 1}/${date.getDate()}`; by('date-error').textContent = text(date); close(); });
+  by('open').addEventListener('click', () => { if (!by('pop').hidden) { close(); return; } by('pop').hidden = false; by('open').setAttribute('aria-expanded', 'true'); cal1.focus(); });
+  by('pop').addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
+  document.addEventListener('pointerdown', (event) => { if (!event.target.closest('#d1 ~ *, .demo:has(#d1)')) { by('pop').hidden = true; by('open').setAttribute('aria-expanded', 'false'); } });
+  by('date').addEventListener('change', () => {
+    const [year, month, day] = by('date').value.normalize('NFKC').split(/[^\d]+/).map(Number);
+    const date = new Date(year, month - 1, day);
+    const valid = date.getMonth() === month - 1 && date >= first && date <= last;
+    by('date').setAttribute('aria-invalid', String(!valid));
+    by('date-error').textContent = valid ? text(date) : '5月12日から7月31日までの日付を、2026/5/20 の形式で入力してください。';
+    if (valid) cal1.set(date);
+  });
+
+  let chosen;
+  calendar(by('cal2'), (date) => { chosen = date; });
+  by('sheet-open').addEventListener('click', () => by('sheet').showModal());
+  by('sheet-ok').addEventListener('click', () => { if (chosen) by('sheet-value').textContent = text(chosen); by('sheet').close(); });
+  by('sheet-cancel').addEventListener('click', () => by('sheet').close());
+
+  const price = (date) => (date.getDay() === 6 ? 14 : date.getDay() === 5 || date.getDay() === 0 ? 11 : date.getDay() === 2 ? 8 : 9);
+  by('stay').textContent = 'チェックイン日を選択してください';
+  calendar(by('cal3'), (start, end) => {
+    if (!end) { by('stay').textContent = `${text(start)}から。チェックアウト日を選択してください`; return; }
+    let sum = 0;
+    let nights = 0;
+    for (let date = start; date < end; date = add(date, 1)) { sum += price(date) * 1000; nights += 1; }
+    by('stay').textContent = `${text(start)}から${text(end)}まで、${nights}泊 ${sum.toLocaleString('ja-JP')}円`;
+  }, { range: true, price });
+
+  by('band').innerHTML = Array.from({ length: 14 }, (_, index) => { const date = add(today, index); return `<label><input type="radio" name="band" value="${index}"${index ? '' : ' checked'}><span>${index ? names[date.getDay()] : '今日'}</span><b>${date.getDate()}</b><span>${[3, 4].includes(index) ? '残り僅か' : '空席あり'}</span></label>`; }).join('');
+  const quick = [...by('quick').children];
+  const near = () => { const value = by('band').querySelector(':checked').value; quick.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.day === value))); };
+  quick.forEach((button) => button.addEventListener('click', () => { const input = by('band').querySelector(`[value="${button.dataset.day}"]`); input.checked = true; by('band').scrollLeft = input.parentElement.offsetLeft - by('band').offsetLeft; near(); }));
+  by('band').addEventListener('change', near);
+  near();
+
+  const times = (list) => list.map((time) => `<label><input type="radio" name="time"${time.endsWith('×') ? ' disabled' : ''}>${time.replace('×', ' 満席')}</label>`).join('');
+  by('am').innerHTML = times(['9:00', '9:30×', '10:00', '10:30', '11:00×']);
+  by('pm').innerHTML = times(['13:00', '13:30', '14:00×', '14:30', '15:00']);
+
+  const marks = ['○×○△○', '△○××○', '×○△○○'];
+  const hours = ['10:00', '13:00', '15:00'];
+  by('slots').innerHTML = `<caption class="visually-hidden">5月13日から17日の空き状況</caption><thead><tr><th scope="col">時刻</th>${[1, 2, 3, 4, 5].map((day) => `<th scope="col">${add(today, day).getDate()}日 ${names[add(today, day).getDay()]}</th>`).join('')}</tr></thead><tbody>${marks.map((row, hour) => `<tr><th scope="row">${hours[hour]}</th>${[...row].map((mark, index) => `<td>${mark === '×' ? '<span aria-label="満席" role="img">×</span>' : `<button type="button" aria-pressed="false" aria-label="${text(add(today, index + 1))} ${hours[hour]} ${mark === '○' ? '空席あり' : '残り僅か'} ${mark}">${mark}</button>`}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  by('slots').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; by('slots').querySelectorAll('button').forEach((other) => other.setAttribute('aria-pressed', String(other === button))); by('slot').textContent = `${button.getAttribute('aria-label').replace(/ \S+ \S$/, '')} を選択中`; });
+</script>
+</body>
+</html>

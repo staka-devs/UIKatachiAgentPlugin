@@ -1,0 +1,190 @@
+/* 全サンプル共通。プロダクトに組み込むときは、色や余白を既存のトークンに置き換える。 */
+:root {
+  color-scheme: light dark;
+  --danger: light-dark(#b3261e, #ffb4ab);
+  --danger-hover: light-dark(#8c1d18, #ffd0ca);
+  --on-danger: light-dark(#fff, #4a0905);
+  --danger-soft: light-dark(#fcebea, #3d1c19);
+  --gold: light-dark(#d98500, #ffc14d);
+  --gold-off: light-dark(#d3d3d0, #4c4c49);
+  --fill: var(--accent);
+  --fill-hover: var(--accent-hover);
+  --on-fill: var(--on-accent);
+  --shadow: 0 6px 20px rgb(0 0 0 / .18);
+  --gothic: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif;
+  --font: var(--gothic);
+  --head-font: var(--font);
+  --head-weight: 700;
+  --head-space: .02em;
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 1.8 3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4L7 14.1 1.8 9.2l7.1-.9z'/%3E%3C/svg%3E");
+}
+
+/* 題材ごとの見た目。--deepは白い文字を載せる濃い面。型は同じでも、色、角、書体、密度はプロダクトの性格に合わせて変える */
+/* 暮らしの道具店: 墨一色。商品の写真を主役にする */
+[data-look="shop"] {
+  --deep: #2a2724; --bg: light-dark(#fff, #171614); --surface: light-dark(#fff, #201e1c); --text: light-dark(#1d1b19, #ece8e2); --muted: light-dark(#625c56, #b3aca3);
+  --line: light-dark(#dfdbd6, #3b3835); --control: light-dark(#857e76, #8e867d);
+  --accent: light-dark(#23211f, #ece8e2); --accent-hover: light-dark(#48443f, #fff); --on-accent: light-dark(#fff, #171614); --accent-soft: light-dark(#f2f0ed, #2d2a27);
+  --radius: 0px; --radius-s: 0px; --radius-l: 0px; --head-weight: 600; --head-space: .05em;
+}
+/* 図書館、診療所、役所: 読みやすさを最優先にする */
+[data-look="public"] {
+  --deep: #0d2b52; --bg: light-dark(#fff, #12161b); --surface: light-dark(#fff, #1a2027); --text: light-dark(#1b1f24, #e7ebf0); --muted: light-dark(#4f5761, #aab4bf);
+  --line: light-dark(#ccd3da, #35404b); --control: light-dark(#6f7985, #84909d);
+  --accent: light-dark(#0b55a8, #8fbef5); --accent-hover: light-dark(#083d7a, #b5d5fb); --on-accent: light-dark(#fff, #08213f); --accent-soft: light-dark(#e7eff9, #1c3350);
+  --radius: 4px; --radius-s: 3px; --radius-l: 6px; --font: "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+/* 業務の画面: 情報の密度を上げ、飾りを減らす */
+[data-look="office"] {
+  --deep: #1a2b3c; --bg: light-dark(#eef0f2, #13161a); --surface: light-dark(#fff, #1c2025); --text: light-dark(#1e2329, #e4e8ec); --muted: light-dark(#555e68, #a7b0ba);
+  --line: light-dark(#d2d7dc, #363d45); --control: light-dark(#737d88, #808b96);
+  --accent: light-dark(#1f4468, #a3c6e8); --accent-hover: light-dark(#15304b, #c6ddf3); --on-accent: light-dark(#fff, #0c2236); --accent-soft: light-dark(#e2eaf2, #24384b);
+  --radius: 3px; --radius-s: 2px; --radius-l: 4px;
+}
+/* スマートフォンのアプリ: 指で押しやすい、丸みのある形 */
+[data-look="app"] {
+  --deep: #0f3a22; --bg: light-dark(#f4f5f3, #121412); --surface: light-dark(#fff, #1d201d); --text: light-dark(#191c19, #e9ece8); --muted: light-dark(#5a605a, #abb2ab);
+  --line: light-dark(#dcdfda, #373c37); --control: light-dark(#7a817a, #868e86);
+  --accent: light-dark(#0b7038, #7fd69b); --accent-hover: light-dark(#085429, #a9e6bd); --on-accent: light-dark(#fff, #05260f); --accent-soft: light-dark(#e2f1e6, #1b3a26);
+  --radius: 14px; --radius-s: 9px; --radius-l: 20px;
+}
+/* 宿、読み物、会社案内: 明朝の見出しと、広い余白 */
+[data-look="inn"] {
+  --deep: #3a1b25; --bg: light-dark(#fff, #171416); --surface: light-dark(#fff, #211d20); --text: light-dark(#231f21, #ece6e9); --muted: light-dark(#635b5f, #b5abb0);
+  --line: light-dark(#ded8db, #3e373b); --control: light-dark(#857a80, #92868c);
+  --accent: light-dark(#7a2338, #eeb0be); --accent-hover: light-dark(#591626, #f8d0d9); --on-accent: light-dark(#fff, #3c0b18); --accent-soft: light-dark(#f6edf0, #3b2229);
+  --radius: 0px; --radius-s: 0px; --radius-l: 2px;
+  --head-font: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; --head-weight: 600; --head-space: .06em;
+}
+/* サービス紹介: 黒と黄で、伝えたいことを1つ目立たせる */
+[data-look="service"] {
+  --deep: #1b1b19; --bg: light-dark(#fff, #141413); --surface: light-dark(#fff, #1f1f1d); --text: light-dark(#141413, #f2f1e8); --muted: light-dark(#5c5b54, #b2b0a4);
+  --line: light-dark(#dad9d2, #3c3b36); --control: light-dark(#7f7d73, #8c8a7f);
+  --accent: light-dark(#141413, #ffd91f); --accent-hover: light-dark(#3a3933, #ffe768); --on-accent: light-dark(#fff, #1d1800); --accent-soft: light-dark(#fff1a6, #3b340f);
+  --fill: #ffd91f; --fill-hover: #f2c800; --on-fill: #141413;
+  --radius: 6px; --radius-s: 4px; --radius-l: 10px; --head-weight: 800; --head-space: 0;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem/1.75 var(--font);
+  line-break: strict; overflow-wrap: anywhere; text-wrap: pretty;
+}
+[data-look="office"] body { font-size: .9375rem; line-height: 1.6; }
+main { max-width: 78rem; margin-inline: auto; padding: 3rem 1.25rem 6rem; }
+/* word-break: auto-phraseは、対応するブラウザーで文節の切れ目に改行する */
+h1, h2, h3 { font-family: var(--head-font); font-weight: var(--head-weight); letter-spacing: var(--head-space); line-height: 1.45; text-wrap: balance; word-break: auto-phrase; }
+h1 { margin: 0 0 .5rem; font-size: clamp(1.625rem, 3vw, 2.125rem); }
+h2 { margin: 0 0 .25rem; font-size: 1.375rem; }
+h3 { margin: 0; font-size: 1.0625rem; }
+p { margin: 0 0 1rem; max-width: 42em; }
+a { color: var(--accent); text-underline-offset: .2em; }
+.button, .tag, th, dt, legend, label { word-break: auto-phrase; }
+
+/* サンプルの並び。広い画面では、型の名前を左に寄せて、サンプルそのものと切り離す */
+main > h1, main > h1 + .muted, .label, .label > h2 { font-family: var(--gothic); letter-spacing: 0; }
+.demo { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.label { margin-bottom: 1.25rem; }
+.label > h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+.label > p { margin: .375rem 0 0; font-size: .8125rem; line-height: 1.65; }
+@media (min-width: 64rem) {
+  main > .demo { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); column-gap: 2.5rem; }
+  main > .demo > * { grid-column: 2; min-width: 0; }
+  main > .demo > :is(.button, .tag) { justify-self: start; }
+  main > .demo > .label { grid-column: 1; grid-row: 1 / span 40; }
+}
+.muted { color: var(--muted); }
+.small { font-size: .875rem; }
+.row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.plain { margin: 0; padding: 0; list-style: none; }
+.panel { padding: 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 15rem)), 1fr)); gap: 1rem; }
+.tag { display: inline-block; padding: .0625rem .5rem; border: 1px solid var(--control); border-radius: var(--radius-s); color: var(--text); font-size: .75rem; font-weight: 600; justify-self: start; align-self: start; }
+/* 絵はimg/にある。実際の写真に差し替え、widthとheightも指定する */
+.photo { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: var(--radius); object-fit: cover; }
+.avatar { width: var(--size, 3rem); height: var(--size, 3rem); flex: none; border-radius: 50%; object-fit: cover; }
+/* 評価の星。--scoreに小数も指定できる。読み上げ用に、点数の文字も必ず添える */
+.stars {
+  display: inline-block; width: calc(var(--size, 1.25rem) * 5); height: var(--size, 1.25rem); vertical-align: -.2em;
+  background: linear-gradient(90deg, var(--gold) calc(var(--score) * 20%), var(--gold-off) 0);
+  mask: var(--star) 0 / 20% 100%; forced-color-adjust: none; print-color-adjust: exact;
+}
+/* 大きさを決めていないアイコンの既定値。詳細度0なので、どの指定でも上書きできる */
+:where(svg[viewBox="0 0 24 24"]) { width: 1.5rem; flex: none; }
+/* 色つきの面。--hで色相を変える。色だけに意味を持たせず、文字を必ず添える */
+.tone { background: light-dark(hsl(var(--h) 45% 90%), hsl(var(--h) 30% 23%)); color: light-dark(hsl(var(--h) 70% 25%), hsl(var(--h) 65% 82%)); border-color: transparent; }
+/* アイコンは線だけで見せ、淡い色の四角には入れない */
+svg.tone { width: 2.25rem; height: 2.25rem; background: none; }
+.error { color: var(--danger); font-size: .875rem; margin: .25rem 0 0; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 2.75rem; padding: .5rem 1.125rem;
+  border: 1px solid var(--control); border-radius: var(--radius);
+  background: var(--surface); color: var(--text);
+  font: inherit; font-weight: 600; line-height: 1.4; text-align: center; text-decoration: none; cursor: pointer;
+}
+.button:hover { background: var(--accent-soft); }
+.button:active { translate: 0 1px; }
+.button.primary { background: var(--fill); border-color: var(--accent); color: var(--on-fill); }
+.button.primary:hover { background: var(--fill-hover); border-color: var(--accent-hover); }
+.button.danger { background: var(--danger); border-color: var(--danger); color: var(--on-danger); }
+.button.danger:hover { background: var(--danger-hover); border-color: var(--danger-hover); }
+.button.text { background: none; border-color: transparent; color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
+.button.icon { width: 2.75rem; padding: 0; }
+.button:disabled, .button[aria-disabled="true"] {
+  background: var(--bg); border: 1px dashed var(--control); color: var(--muted); cursor: not-allowed; translate: none;
+}
+.button svg { width: 1.25rem; height: 1.25rem; flex: none; }
+
+label, legend { font-weight: 600; }
+input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea {
+  display: block; width: 100%; min-height: 2.75rem; padding: .5rem .75rem;
+  border: 1px solid var(--control); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); font: inherit;
+}
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border: 2px solid var(--danger); }
+input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; margin: 0; flex: none; accent-color: var(--accent); }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* 横に並ぶ選択肢。ラジオ、チェックボックス、aria-pressedのボタンに使う */
+.pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pills label { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin: 0; padding: .25rem 1rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); font-weight: 600; cursor: pointer; }
+.pills label:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.pills label:has(:disabled) { border-style: dashed; color: var(--muted); background: none; }
+.pills [aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+label.row { flex-wrap: nowrap; }
+
+/* サンプルの画面枠。スマートフォンは.device、Webページは.browser。--tallで高さを変える */
+.device, .browser { position: relative; overflow: hidden; background: var(--bg); }
+.device { width: min(100%, 22rem); height: var(--tall, 34rem); border: 1px solid var(--control); border-radius: 1.75rem; }
+.browser { border: 1px solid var(--control); border-radius: var(--radius); }
+.fill { height: 100%; overflow: auto; }
+/* 画面枠の中で、下から出る面と、後ろを暗くする幕 */
+.scrim { position: absolute; inset: 0; z-index: 2; background: rgb(0 0 0 / .5); }
+.sheet { position: absolute; inset: auto 0 0; z-index: 3; max-height: 92%; overflow: auto; padding: 1.25rem; border-radius: var(--radius-l) var(--radius-l) 0 0; background: var(--surface); box-shadow: 0 -6px 24px rgb(0 0 0 / .22); }
+@media (prefers-reduced-motion: no-preference) { .sheet[role="dialog"] { animation: rise .2s ease-out; } @keyframes rise { from { translate: 0 2rem; opacity: 0; } } }
+
+/* 会話の吹き出し。自分の発言は.me */
+.talk { display: grid; align-content: start; gap: .75rem; margin: 0; padding: 1rem; list-style: none; }
+.talk > li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: .5rem; justify-items: start; }
+.talk > li > .avatar, .talk > li > svg { width: 2.25rem; height: 2.25rem; }
+.talk > li > svg { padding: .4375rem; border-radius: 50%; }
+.talk > li > svg.tone { background: light-dark(hsl(var(--h) 45% 90%), hsl(var(--h) 30% 23%)); }
+.talk > li > div { max-width: min(26rem, 100%); padding: .625rem .875rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow-wrap: anywhere; }
+.talk > .me { grid-template-columns: minmax(0, 1fr); justify-items: end; padding-left: 2.75rem; }
+.talk > .me > div { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+.talk .small { display: block; }

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ja" data-look="public">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>利用規約・法定表示のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .law { display: grid; grid-template-columns: 13rem 1fr; gap: 2rem; align-items: start; }
+  .law nav { position: sticky; top: 1rem; }
+  .law nav a { display: block; padding: .5rem .75rem; border-left: 3px solid var(--line); color: inherit; text-decoration: none; }
+  .law nav a:hover { background: var(--accent-soft); }
+  .law nav [aria-current] { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .law article { min-width: 0; }
+  .law section { padding-bottom: 1.5rem; scroll-margin-top: 1rem; }
+  .law ol { padding-left: 1.5rem; }
+  .easy { display: grid; grid-template-columns: auto 1fr; gap: .875rem; align-items: center; margin: .75rem 0 1rem; padding: .875rem 1rem; border-radius: var(--radius); background: var(--accent-soft); }
+  .easy p { margin: 0; }
+  .fact { width: 100%; border-collapse: collapse; background: var(--surface); }
+  .fact th, .fact td { padding: .75rem 1rem; border: 1px solid var(--line); text-align: start; vertical-align: top; }
+  .fact th { width: 11rem; background: var(--accent-soft); }
+  .line { position: relative; margin-left: .5rem; padding-left: 1.75rem; border-left: 3px solid var(--line); }
+  .line li { position: relative; padding-bottom: 1rem; }
+  .line li::before { content: ""; position: absolute; left: calc(-1.75rem - .5625rem); top: .375rem; width: .9375rem; height: .9375rem; border: 3px solid var(--accent); border-radius: 50%; background: var(--bg); }
+  .line li:first-child::before { background: var(--accent); }
+  .diff { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+  .diff del { background: var(--danger-soft); text-decoration-color: var(--danger); text-decoration-thickness: 2px; }
+  .diff ins { background: var(--accent-soft); text-decoration-thickness: 2px; text-decoration-color: var(--accent); }
+  .stage { position: relative; display: grid; place-items: center; padding: 2rem 1rem; background: url("img/lounge.svg") center / cover; }
+  .stage .scrim { z-index: 0; }
+  .again { position: relative; width: min(100%, 32rem); }
+  .again ul { margin: .75rem 0; }
+  .again li { display: grid; grid-template-columns: auto 1fr; gap: .75rem; align-items: center; padding-block: .5rem; }
+  .again svg.tone { width: 2.5rem; height: 2.5rem; padding: .5625rem; border-radius: 50%; }
+  .final { display: grid; grid-template-columns: 1fr 1.4fr; gap: 1.5rem; align-items: start; }
+  .final dl { display: grid; grid-template-columns: 7rem 1fr; gap: .5rem 1rem; margin: 0 0 1rem; }
+  .final dd { margin: 0; }
+  .sum { padding: .75rem 1rem; border: 2px solid var(--gold); border-radius: var(--radius); }
+  .papers a { display: grid; grid-template-columns: auto 1fr; gap: .875rem; align-items: center; color: inherit; text-decoration: none; }
+  .papers a:hover strong { text-decoration: underline; }
+  .papers svg.tone { width: 2.75rem; height: 2.75rem; padding: .625rem; }
+  .how { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-block: 1rem; }
+  .how li { text-align: center; }
+  .how svg.tone { display: block; margin: 0 auto .5rem; border-radius: 50%; }
+  @media (max-width: 40rem) { .law, .diff, .final { grid-template-columns: 1fr; gap: 1rem; } .law nav { position: static; } .fact, .fact tbody, .fact tr, .fact th, .fact td { display: block; width: auto; } .fact tr + tr { margin-top: -1px; } .how { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>利用規約・法定表示</h1>
+<p class="muted">架空の生活道具店の表示例です。条文と条件は画面用のサンプルで、そのまま法的な文書としては使えません。</p>
+<section class="demo" aria-labelledby="w1"><header class="label"><h2 id="w1">目次と要約つきの規約</h2></header><div class="law"><nav aria-label="規約の目次" id="toc"><a href="#rule1" aria-current="true">第1条 利用資格</a><a href="#rule2">第2条 キャンセル</a><a href="#rule3">第3条 サービスの停止</a></nav><article><p class="small">制定 2024年4月1日・改定 2026年5月1日　<button type="button" class="button text" id="print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg>印刷する</button></p><section id="rule1"><h3>第1条 利用資格</h3><div class="easy"><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg><p><strong>要点:</strong> 16歳からご利用いただけます。18歳未満の方は、保護者の同意が必要です。</p></div><ol><li>本サービスは、満16歳以上の方がご利用いただけます。</li><li>未成年の方は、法定代理人の同意を得たうえで利用するものとします。</li></ol></section><section id="rule2"><h3>第2条 キャンセル</h3><div class="easy"><svg class="tone" style="--h:40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l4 2M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg><p><strong>要点:</strong> 発送前であれば、注文履歴からキャンセルできます。</p></div><ol><li>注文のキャンセルは、当店が発送手続きを開始するまでの間に限り可能とします。</li><li>キャンセルが成立した場合、代金はお支払い時と同じ方法で返金します。</li></ol></section><section id="rule3"><h3>第3条 サービスの停止</h3><div class="easy"><svg class="tone" style="--h:10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><p><strong>要点:</strong> 点検などで停止する場合は、3日前までにお知らせします。</p></div><ol><li>当店は、設備の点検のため、本サービスの全部または一部を停止することがあります。</li><li>緊急の障害が発生した場合は、停止後にお知らせすることがあります。</li></ol></section><p class="small">要約は、内容の理解を助けるためのものです。契約の内容は、番号の付いた条文によって定まります。</p></article></div></section>
+<section class="demo" aria-labelledby="w2"><header class="label"><h2 id="w2">特定商取引法に基づく表記</h2></header><table class="fact"><tbody><tr><th scope="row">販売事業者</th><td>架空の生活道具店（運営責任者 見本 花子）</td></tr><tr><th scope="row">所在地・電話番号</th><td>架空県湖口市並木町2-8／<a href="tel:0000000000">000-000-0000</a>（平日10〜17時）</td></tr><tr><th scope="row">販売価格・送料</th><td>販売価格は各商品ページに税込で表示。送料は全国一律660円、8,000円以上のご注文で無料</td></tr><tr><th scope="row">お支払い時期・方法</th><td>クレジットカード（ご注文時）、銀行振込（ご注文から7日以内）</td></tr><tr><th scope="row">商品の引き渡し時期</th><td>お支払いの確認後、3営業日以内に発送</td></tr><tr><th scope="row">返品・交換</th><td>商品到着後8日以内にご連絡ください。不良品や誤配送の場合は当店が、お客様のご都合による場合はお客様が送料を負担します</td></tr></tbody></table></section>
+<section class="demo" aria-labelledby="w3"><header class="label"><h2 id="w3">改定内容の新旧比較</h2></header><ol class="plain line"><li><strong>2026年5月1日施行</strong>　キャンセル可能な期間を延長しました</li><li>2025年10月1日施行　支払い方法を追加しました　<a href="#w3">この版を読む</a></li><li>2024年4月1日施行　初版　<a href="#w3">この版を読む</a></li></ol><div class="diff"><div class="panel"><strong>改定前</strong><p style="margin:.5rem 0 0">キャンセルは、注文から<del>24時間以内</del>に限ります。</p></div><div class="panel"><strong>改定後</strong><p style="margin:.5rem 0 0">キャンセルは、<ins>発送手続きを開始するまでの間</ins>に限ります。</p></div></div></section>
+<section class="demo" aria-labelledby="w4"><header class="label"><h2 id="w4">改定のお知らせと再同意</h2></header><div class="browser"><div class="stage"><div class="scrim"></div><form class="panel again" id="agree"><h3>5月1日に利用規約を改定します</h3><ul class="plain"><li><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l4 2M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg><span>キャンセルできる期間が、<strong>発送前まで</strong>に延びます</span></li><li><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg><span>お知らせは、メールとこの画面の<strong>両方</strong>でお送りします</span></li></ul><p class="small"><a href="#w3">変更点をすべて見る</a></p><label class="row"><input type="checkbox" id="agree-check" aria-describedby="agree-error">改定後の利用規約に同意します</label><p id="agree-error" class="error" role="alert"></p><div class="row" style="margin-top:.75rem"><button class="button primary">同意して続ける</button><button type="button" class="button" id="later">後で確認する</button></div><p id="agree-status" role="status" class="small" style="margin:.75rem 0 0"></p></form></div></div></section>
+<section class="demo" aria-labelledby="w5"><header class="label"><h2 id="w5">申し込み前の最終確認</h2></header><form class="panel final" id="final"><div><img class="photo" src="img/vegetables.svg" alt=""></div><div><h3>旬の野菜の定期便</h3><dl style="margin-top:.75rem"><dt>お届け内容</dt><dd>毎月1箱（8〜10種類）</dd><dt>お支払い</dt><dd>毎月1日にクレジットカードで決済</dd><dt>お届け日</dt><dd>毎月第2土曜。初回は6月13日</dd><dt>解約方法</dt><dd>会員ページまたはお電話で、次回発送日の10日前まで</dd></dl><p class="sum"><strong>初回1,980円、2回目以降は毎月3,480円</strong><br><span class="small">税・送料込み。解約されるまで自動で継続します。1年間継続した場合の総額は40,260円です</span></p><label class="row"><input type="checkbox" id="final-check">毎月自動で継続する契約であることを確認しました</label><button class="button primary" style="margin-top:1rem">この内容で申し込む</button><p id="final-status" role="status" class="small" style="margin:.75rem 0 0"></p></div></form></section>
+<section class="demo" aria-labelledby="w6"><header class="label"><h2 id="w6">規約・ポリシー一覧</h2></header><ul class="plain grid papers"><li class="panel"><a href="#w1"><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.5M4 12h.5M4 18h.5"/></svg><span><strong>利用規約</strong><br><span class="small">利用資格、キャンセル、サービスの停止<br>2026年5月1日改定</span></span></a></li><li class="panel"><a href="#w7"><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6"/></svg><span><strong>プライバシーポリシー</strong><br><span class="small">取得する情報と利用目的<br>2025年10月1日改定</span></span></a></li><li class="panel"><a href="#w2"><svg class="tone" style="--h:30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/></svg><span><strong>特定商取引法に基づく表記</strong><br><span class="small">事業者の連絡先、送料、返品条件<br>2026年2月3日改定</span></span></a></li><li class="panel"><a href="cookie-consent.html"><svg class="tone" style="--h:270" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z"/></svg><span><strong>外部送信ポリシー</strong><br><span class="small">利用するサービスと送信される情報<br>2025年6月16日改定</span></span></a></li></ul></section>
+<section class="demo" aria-labelledby="w7"><header class="label"><h2 id="w7">個人情報に関する請求窓口</h2></header><div class="panel"><form id="claim"><fieldset><legend>請求の内容</legend><div class="pills" style="margin-top:.5rem"><label><input type="radio" name="claim" value="see" checked>開示を請求する</label><label><input type="radio" name="claim" value="fix">訂正を請求する</label><label><input type="radio" name="claim" value="stop">利用停止を請求する</label></div></fieldset></form><ol class="plain how"><li><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5"/></svg><strong>1 請求書を作成</strong></li><li><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg><strong>2 ご本人の確認</strong></li><li><svg class="tone" style="--h:30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM16 16l5 5"/></svg><strong>3 当店で調査</strong></li><li><svg class="tone" style="--h:265" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg><strong>4 結果を通知</strong></li></ol><p id="claim-text" role="status"></p><a class="button primary" href="#w7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>請求書をダウンロード</a></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  by('print').addEventListener('click', () => print());
+  const links = [...by('toc').children];
+  const seen = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) links.forEach((link) => (link.hash === `#${entry.target.id}` ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current'))); }), { rootMargin: '-10% 0px -75%' });
+  links.forEach((link) => seen.observe(by(link.hash.slice(1))));
+
+  by('agree').addEventListener('submit', (event) => { event.preventDefault(); const ok = by('agree-check').checked; by('agree-error').textContent = ok ? '' : '続けるには、同意欄にチェックを入れてください。'; by('agree-check').setAttribute('aria-invalid', String(!ok)); if (ok) by('agree-status').textContent = '同意を記録しました。控えをメールでお送りします（サンプル）'; else by('agree-check').focus(); });
+  by('later').addEventListener('click', () => { by('agree-status').textContent = '4月30日までは現行の規約でご利用いただけます。5月1日以降は、同意いただくまでご注文を停止します'; });
+  by('final').addEventListener('submit', (event) => { event.preventDefault(); by('final-status').textContent = by('final-check').checked ? 'お申し込みを受け付けました（サンプル）' : '自動で継続する契約であることを確認し、チェックを入れてください'; if (!by('final-check').checked) by('final-check').focus(); });
+  const claims = { see: '本人確認書類の写しが1点必要です。手数料は300円、回答まで約2週間です。', fix: '正しい内容を確認できる書類を添えてください。手数料は無料、回答まで約10日です。', stop: '利用停止を希望する理由をご記入ください。手数料は無料、回答まで約10日です。注文履歴など、法令で保存が義務付けられた情報は削除できません。' };
+  const claim = () => { by('claim-text').textContent = claims[by('claim').elements.claim.value]; };
+  by('claim').addEventListener('change', claim);
+  claim();
+</script>
+</body>
+</html>

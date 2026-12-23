@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja" data-look="inn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>動画のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .player { position: relative; display: grid; place-items: center; }
+  .player > * { grid-area: 1 / 1; }
+  .player .photo { aspect-ratio: 16 / 9; }
+  .play { min-width: 4rem; min-height: 4rem; border-radius: 4rem; }
+  .two { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.5rem; align-items: start; }
+  .time { place-self: end; margin: .75rem; padding: .125rem .5rem; border-radius: 4px; background: #17211f; color: #fff; font-size: .875rem; }
+  .card { width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .chapters button { display: grid; grid-template-columns: 3.5rem 1fr; width: 100%; min-height: 3rem; align-items: center; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .chapters [aria-current="true"] { background: var(--accent-soft); font-weight: 700; box-shadow: inset 4px 0 var(--accent); }
+  .chapters button > :first-child { padding-left: .75rem; }
+  .bar { width: 100%; accent-color: var(--accent); min-height: 2rem; }
+  .shorts { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x proximity; padding: .25rem; }
+  .shorts li { flex: 0 0 11rem; scroll-snap-align: start; }
+  .shorts .photo { aspect-ratio: 9 / 16; }
+  .script { max-height: 14rem; overflow: auto; }
+  .script p { margin-bottom: .75rem; }
+  dialog { width: min(46rem, calc(100% - 1.5rem)); padding: 1rem; border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); }
+  dialog::backdrop { background: rgb(0 0 0 / .75); }
+  @media (max-width: 40rem) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>動画</h1>
+  <p class="muted">動画ファイルは含まず、再生時の動きだけを再現しています。実際は、字幕つきの <code>video</code> に置き換えてください。</p>
+  <section class="demo" aria-labelledby="v1"><header class="label"><h2 id="v1">1本の動画と説明</h2></header><div class="two"><div class="player"><img class="photo" src="img/bicycle.svg" alt=""><button type="button" class="button primary play" data-toggle>再生</button><span class="time">2分10秒</span></div><div><h3>自転車の空気の入れ方</h3><p>バルブの見分け方と、入れすぎを防ぐ目安をご紹介します。字幕つきなので、音声なしでもご覧いただけます。</p><a href="#v5">文字起こしを読む</a></div></div></section>
+  <section class="demo" aria-labelledby="v2"><header class="label"><h2 id="v2">一覧からの再生</h2></header><ul class="plain grid"><li><button type="button" class="card" data-video="鍵の交換方法"><span class="player"><img class="photo" src="img/bike-lock.svg" alt=""><span class="time">3分05秒</span></span><strong>鍵の交換方法</strong></button></li><li><button type="button" class="card" data-video="ライトの電池交換"><span class="player"><img class="photo" src="img/bike-light.svg" alt=""><span class="time">1分20秒</span></span><strong>ライトの電池交換</strong></button></li><li><button type="button" class="card" data-video="サドルの高さ調整"><span class="player"><img class="photo" src="img/bike-saddle.svg" alt=""><span class="time">2分40秒</span></span><strong>サドルの高さ調整</strong></button></li></ul></section>
+  <section class="demo" aria-labelledby="v3"><header class="label"><h2 id="v3">チャプターつき動画</h2></header><div class="two"><div><div class="player"><img class="photo" src="img/bicycle.svg" alt=""><button type="button" class="button primary play" id="long-play">再生</button></div><label for="seek" class="visually-hidden">再生位置</label><input type="range" class="bar" id="seek" min="0" max="360" value="0"><p id="clock" class="small"></p></div><ol class="plain chapters" id="chapters"><li><button type="button" data-start="0"><span>0:00</span><span>必要な道具</span></button></li><li><button type="button" data-start="45"><span>0:45</span><span>タイヤを外す</span></button></li><li><button type="button" data-start="150"><span>2:30</span><span>穴を探してふさぐ</span></button></li><li><button type="button" data-start="280"><span>4:40</span><span>組み立てて確認する</span></button></li></ol></div></section>
+  <section class="demo" aria-labelledby="v4"><header class="label"><h2 id="v4">縦型ショート動画</h2></header><ul class="plain shorts" tabindex="0" aria-label="ショート動画"><li><div class="player"><img class="photo" src="img/bike-rain.svg" alt=""><button type="button" class="button" data-toggle>再生</button></div>雨の後に拭く場所<br><span class="small muted">35秒</span></li><li><div class="player"><img class="photo" src="img/bicycle.svg" alt=""><button type="button" class="button" data-toggle>再生</button></div>ブレーキ音のチェック<br><span class="small muted">28秒</span></li><li><div class="player"><img class="photo" src="img/bike-box.svg" alt=""><button type="button" class="button" data-toggle>再生</button></div>荷物の固定方法<br><span class="small muted">50秒</span></li><li><div class="player"><img class="photo" src="img/bicycle.svg" alt=""><button type="button" class="button" data-toggle>再生</button></div>チャイルドシートの外し方<br><span class="small muted">42秒</span></li></ul></section>
+  <section class="demo" aria-labelledby="v5"><header class="label"><h2 id="v5">文字起こしつき動画</h2></header><div class="two"><div class="player"><img class="photo" src="img/bicycle.svg" alt=""><button type="button" class="button primary play" data-toggle>再生</button></div><div><h3 id="script-title">文字起こし</h3><div class="panel script" tabindex="0" role="region" aria-labelledby="script-title"><p><strong>スタッフ</strong>　最初にバルブの先端を確認します。細い金具が付いていれば、キャップの下のねじを緩めます。</p><p>［空気を入れる音］</p><p><strong>スタッフ</strong>　親指で横から押し、少しへこむ程度で止めます。空気圧の目安は、タイヤの側面に記載されています。</p><p><strong>スタッフ</strong>　最後にねじを締め、キャップを戻せば完了です。</p></div></div></div></section>
+</main>
+<dialog id="theater" aria-labelledby="theater-title"><h2 id="theater-title"></h2><div class="player"><img class="photo" src="img/bicycle.svg" alt=""><button type="button" class="button primary play" data-toggle>再生</button></div><button type="button" class="button" id="theater-close" style="margin-top:1rem">閉じる</button></dialog>
+<script>
+  // 見本のため、ボタンの文字だけで再生中を表す。1つを再生したら、ほかは止める
+  const toggles = [...document.querySelectorAll('[data-toggle]')];
+  const pause = (button) => { button.textContent = '再生'; };
+  toggles.forEach((button) => button.addEventListener('click', () => {
+    const playing = button.textContent === '一時停止';
+    toggles.forEach(pause);
+    if (!playing) button.textContent = '一時停止';
+  }));
+  const theater = document.getElementById('theater');
+  document.querySelectorAll('[data-video]').forEach((button) => button.addEventListener('click', () => { document.getElementById('theater-title').textContent = button.dataset.video; theater.showModal(); }));
+  document.getElementById('theater-close').addEventListener('click', () => theater.close());
+  theater.addEventListener('close', () => toggles.forEach(pause));
+
+  const seek = document.getElementById('seek');
+  const longPlay = document.getElementById('long-play');
+  const chapters = [...document.querySelectorAll('[data-start]')];
+  const format = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  let timer;
+  function draw() {
+    const now = Number(seek.value);
+    const active = chapters.findLast((chapter) => now >= Number(chapter.dataset.start));
+    chapters.forEach((chapter) => chapter.setAttribute('aria-current', String(chapter === active)));
+    document.getElementById('clock').textContent = `${format(now)} / ${format(Number(seek.max))}　${active.lastElementChild.textContent}`;
+    seek.setAttribute('aria-valuetext', `${format(now)} ${active.lastElementChild.textContent}`);
+  }
+  function setPlaying(on) {
+    clearInterval(timer);
+    longPlay.textContent = on ? '一時停止' : '再生';
+    if (on) timer = setInterval(() => { seek.value = Number(seek.value) + 1; draw(); if (seek.value === seek.max) setPlaying(false); }, 1000);
+  }
+  longPlay.addEventListener('click', () => setPlaying(longPlay.textContent !== '一時停止'));
+  seek.addEventListener('input', draw);
+  chapters.forEach((chapter) => chapter.addEventListener('click', () => { seek.value = chapter.dataset.start; draw(); setPlaying(true); }));
+  draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja" data-look="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>強み・選ばれる理由のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .count { counter-reset: n; }
+  .count > li { counter-increment: n; }
+  .count .photo { margin-bottom: .75rem; }
+  .count > li::before { content: counter(n, decimal-leading-zero); font-size: 1.75rem; font-weight: 700; color: var(--accent); line-height: 1.2; }
+  .count p { margin: .25rem 0 0; }
+  .icons li { display: grid; grid-template-columns: 3.25rem 1fr; gap: .25rem .75rem; }
+  .icons svg { grid-row: 1 / 3; }
+  .icons p { margin: 0; }
+  .lines > li { display: grid; grid-template-columns: 3.5rem 14rem 1fr; gap: 1rem; padding: 1.5rem 0; border-bottom: 1px solid var(--line); }
+  .lines > li p { margin: 0; }
+  .main { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5rem; align-items: center; margin-bottom: 1rem; padding: 2rem; border-radius: var(--radius); background: var(--accent-soft); }
+  .main h3 { font-size: 1.5rem; }
+  .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
+  .flow li { position: relative; }
+  .flow li:not(:last-child)::after { content: "→" / ""; position: absolute; left: calc(100% + .75rem); top: 50%; translate: 0 -50%; font-size: 1.25rem; }
+  .bento { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(9rem, auto); gap: 1rem; }
+  .bento .large { grid-area: span 2 / span 2; display: flex; flex-direction: column; gap: 1rem; background: var(--accent-soft); }
+  .bento .large .photo { flex: 1; min-height: 8rem; aspect-ratio: auto; }
+  .bento .broad { grid-column: span 2; }
+  .number { margin: 0; font-size: 2.25rem; font-weight: 700; color: var(--accent); }
+  @media (max-width: 48rem) { .lines > li { grid-template-columns: 3rem 1fr; } .lines > li p { grid-column: 2; } .main { grid-template-columns: 1fr; } .flow { grid-template-columns: 1fr; } .flow li:not(:last-child)::after { content: "↓" / ""; left: 50%; top: calc(100% + 1.25rem); translate: -50% -50%; } .bento { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>強み・選ばれる理由</h1>
+  <p class="muted">架空の靴修理店の強みを、6つの型で見せています。</p>
+  <section class="demo" aria-labelledby="s1"><header class="label"><h2 id="s1">番号つきカード</h2></header><ol class="plain grid count"><li class="panel"><img class="photo" src="img/shoes.svg" alt=""><h3>修理の前に、必ず試し履き</h3><p>歩き方を拝見し、かかとが減る原因から確かめます。</p></li><li class="panel"><img class="photo" src="img/workshop.svg" alt=""><h3>交換した部品をお返し</h3><p>どこが傷んでいたかを、実物をお見せしながらご説明します。</p></li><li class="panel"><img class="photo" src="img/shop.svg" alt=""><h3>2か月後に無料点検</h3><p>接着のはがれがあれば、その場で直します。</p></li></ol></section>
+  <section class="demo" aria-labelledby="s2"><header class="label"><h2 id="s2">アイコングリッド</h2></header><ul class="plain grid icons" style="--min:16rem"><li><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg><h3>最短40分</h3><p>かかと修理は、お待ちいただく間に完了</p></li><li><svg class="tone" style="--h:265" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 7h18v12H3zM3 7l9 7 9-7"/></svg><h3>写真でお見積もり</h3><p>当日中に金額をご返信</p></li><li><svg class="tone" style="--h:25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3 8-8 9-5-1-8-4-8-9V7z"/></svg><h3>お預かり中の補償</h3><p>1足につき5万円まで</p></li><li><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/></svg><h3>宅配での受付</h3><p>専用の箱を店舗からお届け</p></li><li><svg class="tone" style="--h:340" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M5 5h14v14H5zM5 12h14M12 5v14"/></svg><h3>靴底は24種類</h3><p>滑りにくさでお選びいただけます</p></li><li><svg class="tone" style="--h:45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg><h3>譲り受けた靴にも対応</h3><p>サイズ調整からご相談ください</p></li></ul></section>
+  <section class="demo" aria-labelledby="s3"><header class="label"><h2 id="s3">番号つきリスト</h2></header><ol class="plain count lines"><li><h3>革に合わせて糸を選ぶ</h3><p>薄い革に太い糸を使うと、縫い穴から裂けることがあります。6種類の糸を試し布で比べて決めます。</p></li><li><h3>修理しない選択もご提案</h3><p>修理代が買い替えより高くなる場合は、事前に理由をご説明します。</p></li></ol></section>
+  <section class="demo" aria-labelledby="s4"><header class="label"><h2 id="s4">1つを大きく見せる</h2></header><div class="main"><div><h3>受付からお渡しまで、同じ職人が担当します</h3><p style="margin:.5rem 0 0">担当者間の伝え漏れがなく、「少しだけ緩めに」といった細かなご希望も仕上がりに反映できます。</p></div><img class="photo" src="img/shoes.svg" alt=""></div><div class="grid"><div class="panel"><h3>作業の写真をお送りします</h3>途中の状態をご確認いただけます。</div><div class="panel"><h3>お受け取りは20時まで</h3>お仕事帰りにお立ち寄りいただけます。</div></div></section>
+  <section class="demo" aria-labelledby="s5"><header class="label"><h2 id="s5">循環図</h2></header><p>店頭で伺った内容を、次の修理にも生かします。</p><ol class="plain flow"><li class="panel"><h3>歩き方を見る</h3>減り方と痛む箇所を記録</li><li class="panel"><h3>靴底の形を決める</h3>記録をもとに高さを調整</li><li class="panel"><h3>2か月後に点検</h3>結果を次の調整に反映</li></ol></section>
+  <section class="demo" aria-labelledby="s6"><header class="label"><h2 id="s6">大小のタイル</h2></header><ul class="plain bento"><li class="panel large"><h3>店内の工房で、その日のうちに修理</h3><img class="photo" src="img/workshop.svg" alt=""><span>機械も材料も店内にそろえ、外注はしません。</span></li><li class="panel"><p class="number">40分</p>かかとの交換</li><li class="panel"><p class="number">24種</p>靴底の材料</li><li class="panel broad"><h3>お見積もり後のお断りも歓迎</h3>確認のみの場合、費用はかかりません。</li></ul></section>
+</main>
+</body>
+</html>

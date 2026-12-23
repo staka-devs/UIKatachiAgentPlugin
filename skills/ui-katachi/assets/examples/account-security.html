@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アカウントのセキュリティのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .health { display: grid; grid-template-columns: 11rem 1fr; gap: 2rem; align-items: center; }
+  .ring { position: relative; display: grid; place-content: center; width: 10rem; aspect-ratio: 1; margin: auto; border-radius: 50%; background: radial-gradient(var(--surface) 62%, transparent 63%), conic-gradient(var(--accent) var(--done), var(--line) 0); text-align: center; }
+  .ring b { font-size: 2rem; line-height: 1.2; }
+  .items li { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  .items p { margin: 0; }
+  .setup { display: grid; grid-template-columns: 12rem 1fr; gap: 2rem; align-items: start; }
+  .qr { width: 11rem; padding: .75rem; border-radius: var(--radius-s); background: #fff; }
+  .mono { font: 700 1.125rem ui-monospace, monospace; letter-spacing: .08em; }
+  .codes { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .5rem; padding: 1rem; border: 2px dashed var(--control); border-radius: var(--radius); }
+  .codes .off { text-decoration: line-through; color: var(--muted); }
+  .alert { display: grid; grid-template-columns: 1.1fr 1fr; padding: 0; overflow: hidden; }
+  .alert > div { padding: 1.5rem; }
+  .alert svg.map { display: block; width: 100%; height: 100%; min-height: 12rem; }
+  .alert dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; }
+  .alert dd { margin: 0; }
+  .narrow { max-width: 34rem; }
+  .narrow label:not(.row) { display: block; }
+  .strength { display: grid; grid-template-columns: repeat(4, 1fr); gap: .25rem; margin: .5rem 0; }
+  .strength i { height: .5rem; border-radius: var(--radius-l); background: var(--line); }
+  .strength .on { background: var(--c); }
+  .todo { counter-reset: n; }
+  .todo li { counter-increment: n; display: grid; grid-template-columns: 2.5rem 1fr auto; gap: 1rem; align-items: center; padding: .875rem 0; border-bottom: 1px solid var(--line); }
+  .todo li::before { content: counter(n); display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--danger); color: var(--on-danger); font-weight: 700; }
+  .todo .done::before { content: "✓" / ""; background: var(--accent); color: var(--on-accent); }
+  .todo p { margin: 0; }
+  @media (max-width: 40rem) { .health, .setup, .alert { grid-template-columns: 1fr; gap: 1rem; } .alert { gap: 0; } .items li, .todo li { grid-template-columns: auto 1fr; } .items li > :nth-child(3), .todo li > :last-child { grid-column: 2; justify-self: start; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>アカウントのセキュリティ</h1>
+<p class="muted">架空の会員ページです。コード、場所、端末はサンプルで、QRコード風の模様は読み取れません。</p>
+<section class="demo" aria-labelledby="c1"><header class="label"><h2 id="c1">セキュリティ状況の一覧</h2></header><div class="panel health"><div class="ring" id="ring"><b id="done"></b><span class="small">安全です</span></div><ul class="plain items"><li><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 018 0v4"/></svg><p><strong>パスワード</strong><br><span class="small">2月に変更</span></p><span class="tag tone" style="--h:150">設定済み</span></li><li><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg><p><strong>再設定用の連絡先</strong><br><span class="small">m*****@example.com</span></p><span class="tag tone" style="--h:150">設定済み</span></li><li><svg class="tone" style="--h:45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6"/></svg><p><strong>二段階認証</strong><br><span class="small">パスワードが漏れても、不正ログインを防ぎやすくなります</span></p><a class="button" href="#c2" id="go-two">設定する</a></li></ul></div></section>
+<section class="demo" aria-labelledby="c2"><header class="label"><h2 id="c2">二段階認証の設定</h2></header><div class="panel setup" id="setup"><svg class="qr" id="qr" viewBox="0 0 21 21" role="img" aria-label="認証アプリで読み取る模様のサンプル" shape-rendering="crispEdges"></svg><form id="two" novalidate><h3>認証アプリでコードを読み取ってください</h3><details><summary>読み取れない場合は、キーを入力</summary><p class="mono">MIHO-NNO-KAGI-2468</p></details><label for="code" style="margin-top:1rem">アプリに表示された6桁の数字（サンプルは 135790）</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="mono" style="max-width:10rem"><p id="two-status" role="alert"></p><button class="button primary">二段階認証を有効にする</button></form></div></section>
+<section class="demo" aria-labelledby="c3"><header class="label"><h2 id="c3">バックアップコード</h2></header><div class="panel narrow"><p>スマートフォンを紛失したときに使います。各コードは1回だけ有効です。</p><div class="codes mono"><span>7K2P-91MA</span><span>4HQT-60XD</span><span class="off">M83R-5VEC<span class="visually-hidden"> 使用済み</span></span><span>W19J-2NFB</span></div><div class="row" style="margin-top:1rem"><button type="button" class="button" id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>テキストファイルで保存</button><button type="button" class="button" id="print">印刷する</button></div><label class="row" style="margin-top:1rem"><input type="checkbox" id="kept"> スマートフォンとは別の場所に保存しました</label><p id="kept-status" role="status"></p></div></section>
+<section class="demo" aria-labelledby="c4"><header class="label"><h2 id="c4">パスキーの管理</h2></header><div class="panel"><ul class="plain items" id="keys"><li><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10v20H7zM11 19h2"/></svg><p><strong>あおいのスマートフォン</strong><br><span class="small">最終使用日 今日</span></p><button type="button" class="button" data-remove aria-label="あおいのスマートフォンのパスキーを削除">削除</button></li><li><svg class="tone" style="--h:45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15a4 4 0 100-8 4 4 0 000 8zM12 11h9v4M17 11v3"/></svg><p><strong>リビングのノートパソコン</strong><br><span class="small">最終使用日 1月8日</span></p><button type="button" class="button" data-remove aria-label="リビングのノートパソコンのパスキーを削除">削除</button></li></ul><p id="keys-status" role="status"></p></div></section>
+<section class="demo" aria-labelledby="c5"><header class="label"><h2 id="c5">新しいログインの確認</h2></header><div class="panel alert"><svg class="map" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h400v260H0z" fill="#a9d5e8"/><path d="M20 260Q60 170 150 160T280 70 400 20v240z" fill="#d9e4c2"/><path d="M100 260Q170 170 400 140M260 260 300 60" fill="none" stroke="#fff" stroke-width="10"/><circle cx="270" cy="140" r="62" fill="#c43d2b33" stroke="#c43d2b" stroke-width="2"/><path d="M270 158c-15-18-22-28-22-39a22 22 0 0144 0c0 11-7 21-22 39z" fill="#c43d2b"/><circle cx="270" cy="119" r="8" fill="#fff"/></svg><div><h3>このログインに心当たりはありますか</h3><dl><dt>日時</dt><dd>今日 9:42</dd><dt>端末</dt><dd>初めて使用するパソコン</dd><dt>地域</dt><dd>港市付近（通信情報からの推定）</dd></dl><div class="row" id="answer"><button type="button" class="button" id="me">自分のログインです</button><button type="button" class="button danger" id="not-me">心当たりがない</button></div><p id="answer-status" role="status"></p></div></div></section>
+<section class="demo" aria-labelledby="c6"><header class="label"><h2 id="c6">不正ログイン時の対応</h2></header><div class="panel"><p id="todo-status" role="status" style="font-weight:700"></p><ol class="plain todo" id="todo"><li><p><strong>心当たりのない端末をログアウトさせる</strong><br><span class="small">初めて使用するパソコン・今日 9:42</span></p><button type="button" class="button" aria-label="端末をログアウト">ログアウト</button></li><li><p><strong>パスワードを変更する</strong><br><span class="small">ほかのサービスで使っていないものを設定してください</span></p><button type="button" class="button" aria-label="パスワードを変更する">変更</button></li><li><p><strong>最近の注文を確認する</strong><br><span class="small">直近3日間の注文は1件です</span></p><button type="button" class="button" aria-label="最近の注文を確認する">確認</button></li></ol></div></section>
+<section class="demo" aria-labelledby="c7"><header class="label"><h2 id="c7">パスワードを変更する</h2></header><form class="panel narrow" id="change" novalidate><label for="old">現在のパスワード</label><input id="old" type="password" autocomplete="current-password"><label for="new" style="margin-top:1rem">新しいパスワード</label><p class="small muted" id="new-hint">15文字以上。長い文章も使えます。普段お使いのパスワードは入力しないでください。</p><input id="new" type="password" autocomplete="new-password" aria-describedby="new-hint new-text"><div class="strength" id="strength" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p id="new-text" class="small"></p><label class="row"><input type="checkbox" checked> ほかの端末からログアウトする</label><button class="button primary" style="margin-top:1rem">変更</button><p id="change-status" role="alert"></p></form></section>
+<section class="demo" aria-labelledby="c8"><header class="label"><h2 id="c8">再設定用の連絡先</h2></header><div class="panel narrow"><ul class="plain items"><li><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg><p><strong>m*****@example.com</strong><br><span class="small">3月に確認済み</span></p><button type="button" class="button" aria-label="再設定用メールアドレスを変更" data-recover>変更</button></li><li><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h4l2 5-3 2a12 12 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 014 5a2 2 0 012-2z"/></svg><p><strong>電話番号</strong><br><span class="small">未登録</span></p><button type="button" class="button" aria-label="再設定用の電話番号を追加" data-recover>追加</button></li></ul><p id="recover" role="status"></p></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (id, text, error) => { by(id).className = error ? 'error' : ''; by(id).textContent = text; };
+  const health = (count) => { by('done').textContent = `${count} / 3`; by('ring').style.setProperty('--done', `${count / 3 * 100}%`); };
+  health(2);
+
+  let seed = 23;
+  const random = () => { seed = seed * 16807 % 2147483647; return seed / 2147483647; };
+  const eye = (x, y) => `<path d="M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5zM${x + 2} ${y + 2}h3v3h-3z" fill-rule="evenodd"/>`;
+  let dots = eye(0, 0) + eye(14, 0) + eye(0, 14);
+  for (let y = 0; y < 21; y += 1) for (let x = 0; x < 21; x += 1) if (!((x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12)) && random() > .5) dots += `<path d="M${x} ${y}h1v1h-1z"/>`;
+  by('qr').innerHTML = dots;
+  by('two').addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (by('code').value.normalize('NFKC').replace(/\D/g, '') !== '135790') { say('two-status', '数字が正しくありません。アプリに表示されている最新の数字を入力してください。', true); by('code').select(); return; }
+    by('setup').innerHTML = '<div style="grid-column:1/-1"><h3 tabindex="-1">二段階認証を有効にしました</h3><p>続けて、下のバックアップコードを保存してください。</p></div>';
+    by('setup').querySelector('h3').focus();
+    by('go-two').outerHTML = '<span class="tag tone" style="--h:150">設定済み</span>';
+    health(3);
+  });
+
+  by('save').addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob(['バックアップコード（サンプル）\n7K2P-91MA\n4HQT-60XD\nW19J-2NFB\n'], { type: 'text/plain' }));
+    link.download = 'yobi-code-mihon.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  });
+  by('print').addEventListener('click', () => print());
+  by('kept').addEventListener('change', () => { by('kept-status').textContent = by('kept').checked ? '設定が完了しました。このページを離れると、コードは再表示できません。' : ''; });
+
+  by('keys').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-remove]');
+    if (!button) return;
+    if (by('keys').children.length === 1) { by('keys-status').textContent = '最後のパスキーは削除できません。先に別の端末で登録してください。'; return; }
+    const name = button.parentElement.querySelector('strong').textContent;
+    if (!button.dataset.sure) { button.dataset.sure = 'yes'; button.textContent = '削除を確定'; button.setAttribute('aria-label', `${name}のパスキーの削除を確定`); by('keys-status').textContent = `${name}では、パスキーでログインできなくなります。`; return; }
+    button.closest('li').remove();
+    by('keys-status').textContent = `${name}のパスキーを削除しました`;
+    by('keys').querySelector('button').focus();
+  });
+
+  by('me').addEventListener('click', () => { by('answer').hidden = true; by('answer-status').textContent = 'ご確認ありがとうございます。この端末を記憶しました。'; });
+  by('not-me').addEventListener('click', () => { by('answer').hidden = true; by('answer-status').innerHTML = '<a href="#c6">すぐに、下の3つの対応をお願いします</a>'; by('answer-status').firstElementChild.focus(); });
+  const todo = () => { const left = by('todo').querySelectorAll('button').length; by('todo-status').textContent = left ? `残り${left}件で完了します` : 'すべての対応が完了しました。変更内容をメールでお知らせしました（サンプル）'; };
+  by('todo').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; button.closest('li').classList.add('done'); button.outerHTML = '<span class="tag tone" style="--h:150">完了</span>'; todo(); by('todo').querySelector('button')?.focus(); });
+  todo();
+
+  const common = ['password', '123456', 'qwerty', 'aaaa'];
+  const judge = (value) => (!value ? 0 : common.some((word) => value.toLowerCase().includes(word)) || value.length < 8 ? 1 : value.length < 15 ? 2 : value.length < 20 ? 3 : 4);
+  by('new').addEventListener('input', () => {
+    const level = judge(by('new').value);
+    by('strength').style.setProperty('--c', ['', '#d9654d', '#dc9a2d', '#6bab63', '#2f8f63'][level]);
+    [...by('strength').children].forEach((bar, index) => bar.classList.toggle('on', index < level));
+    by('new-text').textContent = ['', '短すぎるか、推測されやすい言葉が含まれています', `残り${15 - by('new').value.length}文字以上追加してください`, '使用できます', '十分な長さです'][level];
+  });
+  by('change').addEventListener('submit', (event) => { event.preventDefault(); if (!by('old').value) { say('change-status', '現在のパスワードを入力してください。', true); by('old').focus(); return; } if (judge(by('new').value) < 3) { say('change-status', '新しいパスワードは15文字以上で入力してください。', true); by('new').focus(); return; } say('change-status', '変更しました。登録済みのメールアドレスにもお知らせしました（サンプル）'); });
+  document.querySelectorAll('[data-recover]').forEach((button) => button.addEventListener('click', () => { by('recover').textContent = '続けて本人確認の画面へ進みます（サンプル）'; }));
+</script>
+</body>
+</html>

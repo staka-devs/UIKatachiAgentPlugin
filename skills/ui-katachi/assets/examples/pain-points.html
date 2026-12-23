@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja" data-look="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>悩み・課題のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .worries { display: grid; gap: .75rem; }
+  .worries li { display: grid; grid-template-columns: 2.5rem 1fr; gap: .75rem; align-items: center; }
+  .worries svg.tone { width: 2.5rem; height: 2.5rem; padding: .5rem; border-radius: 50%; }
+  .side { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; align-items: center; }
+  .cardlet svg { margin-bottom: .75rem; }
+  .cardlet p { margin: .25rem 0 0; }
+  .who { display: grid; grid-template-columns: 5rem 1fr; gap: 1.25rem; align-items: center; }
+  .bubble { position: relative; margin: 0; padding: 1rem; border-radius: var(--radius); background: var(--accent-soft); }
+  .bubble::before { content: ""; position: absolute; right: 100%; top: 50%; translate: 0 -50%; border: .625rem solid transparent; border-right-color: var(--accent-soft); }
+  .inner { --min: 16rem; }
+  .inner li { display: grid; justify-items: start; gap: 1.5rem; }
+  .inner span { position: relative; padding: 1.25rem 1.5rem; border-radius: 2rem; background: var(--surface); font-weight: 600; }
+  .inner span::before, .inner span::after { content: ""; position: absolute; left: 2.5rem; top: calc(100% + .125rem); width: 1rem; height: 1rem; border-radius: 50%; background: var(--surface); }
+  .inner span::after { left: 2rem; top: calc(100% + 1.125rem); width: .5rem; height: .5rem; }
+  .faces { display: flex; margin-bottom: .75rem; }
+  .faces img + img { margin-left: -.5rem; }
+  .links li { border-bottom: 1px solid var(--line); }
+  .links a { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1rem 0; }
+  .links span:first-child { color: var(--text); }
+  .change { display: grid; gap: .75rem; }
+  .change li { display: grid; grid-template-columns: 1fr 2rem 1.2fr; gap: .75rem; align-items: center; }
+  .change li > :last-child { padding: .875rem; border: 1px solid var(--accent); border-radius: var(--radius); font-weight: 600; }
+  .checks label { display: flex; gap: .75rem; align-items: center; min-height: 2.75rem; font-weight: 400; }
+  .figure { font-size: 2.5rem; font-weight: 700; line-height: 1.2; color: var(--accent); }
+  @media (max-width: 40rem) { .side, .links a { grid-template-columns: 1fr; gap: .25rem; } .change li { grid-template-columns: 1fr; } .change li > :nth-child(2) { rotate: 90deg; justify-self: start; } }
+  .men { display: flex; gap: .5rem; margin-bottom: .75rem; color: var(--accent); }
+  .men .off { color: var(--line); }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>悩み・課題</h1>
+  <p class="muted">架空の「離れて暮らす親の相談窓口」を題材にしています。</p>
+  <section class="demo" aria-labelledby="p1"><header class="label"><h2 id="p1">アイコンつき箇条書き</h2></header><ul class="plain worries"><li><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg>電話では元気そうでも、きちんと食事をしているか心配</li><li><svg class="tone" style="--h:265" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg>役所と病院、どちらに相談すべきか分からない</li><li><svg class="tone" style="--h:25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg>仕事を休まずに手続きを進めたい</li></ul></section>
+  <section class="demo" aria-labelledby="p2"><header class="label"><h2 id="p2">画像つき</h2></header><div class="side"><img class="photo" src="img/entrance.svg" alt="郵便物のたまった玄関"><ul><li>帰省するたびに、郵便物がたまっている</li><li>冷蔵庫に、同じ食品がいくつも入っている</li><li>通院日を忘れることが増えた</li></ul></div></section>
+  <section class="demo" aria-labelledby="p3"><header class="label"><h2 id="p3">アイコンカード・補足つきカード</h2></header><div class="grid cardlet"><div class="panel"><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg><h3>相談に行く時間がない</h3></div><div class="panel"><svg class="tone" style="--h:265" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg><h3>書類が多く、手続きが進まない</h3></div><div class="panel"><div class="faces"><img class="avatar" src="img/person-2.svg" alt="" style="--size:3rem"><img class="avatar" src="img/person-6.svg" alt="" style="--size:3rem"><img class="avatar" src="img/person-1.svg" alt="" style="--size:3rem"></div><h3>きょうだいで話がまとまらない</h3><p>近くに住む一人に、通院の付き添いや買い物の負担が集中しています。</p><ul style="margin-bottom:0"><li>費用の分担が決まっていない</li><li>本人の希望を聞けていない</li></ul></div></div></section>
+  <section class="demo" aria-labelledby="p4"><header class="label"><h2 id="p4">人物と吹き出し</h2></header><div class="who"><img class="avatar" src="img/person-5.svg" alt="" style="--size:5rem"><p class="bubble">母は「大丈夫」と言うのですが、先月は薬が半分以上残っていました。</p></div><p class="small muted">相談内容の例です。</p></section>
+  <section class="demo" aria-labelledby="p5"><header class="label"><h2 id="p5">心の声</h2></header><ul class="plain grid inner"><li><span>「相談するのは、まだ早い気がする」</span><img class="avatar" src="img/person-3.svg" alt="" style="--size:4rem"></li><li><span>「知らない人を家に入れたくない」</span><img class="avatar" src="img/person-4.svg" alt="" style="--size:4rem"></li><li><span>「いくらかかるのか、聞くのが怖い」</span><img class="avatar" src="img/person-6.svg" alt="" style="--size:4rem"></li></ul></section>
+  <section class="demo" aria-labelledby="p6"><header class="label"><h2 id="p6">立場別</h2></header><div class="grid"><div class="panel"><img class="avatar" src="img/person-2.svg" alt="" style="--size:4rem"><h3>ご家族の方</h3><ul><li>帰省のたびに疲れ切ってしまう</li><li>施設の違いが分からない</li></ul></div><div class="panel"><img class="avatar" src="img/person-4.svg" alt="" style="--size:4rem"><h3>ご本人</h3><ul><li>住み慣れた家で暮らし続けたい</li><li>買い物だけ手伝ってほしい</li></ul></div><div class="panel"><img class="avatar" src="img/person-1.svg" alt="" style="--size:4rem"><h3>医療・支援機関の方</h3><ul><li>退院後の受け入れ先を探している</li></ul></div></div></section>
+  <section class="demo" aria-labelledby="p7"><header class="label"><h2 id="p7">解決策へのリンク</h2></header><ul class="plain links"><li><a href="#main"><span>食事が心配</span><span>配食と見守りを組み合わせる方法 →</span></a></li><li><a href="#main"><span>お金の管理が心配</span><span>支払いを支援する制度を調べる →</span></a></li><li><a href="#main"><span>まだ何も決まっていない</span><span>30分の無料相談で整理する →</span></a></li></ul></section>
+  <section class="demo" aria-labelledby="p8"><header class="label"><h2 id="p8">利用前と利用後</h2></header><ul class="plain change"><li><span>毎日電話で安否を確認</span><span aria-label="から" role="img">→</span><span>週3回、訪問スタッフから記録が届く</span></li><li><span>書類のたびに帰省</span><span aria-label="から" role="img">→</span><span>必要書類を事前に一覧で確認</span></li></ul><p class="small muted" style="margin-top:.75rem">ご利用いただけるサービスは、お住まいの地域によって異なります。</p></section>
+  <section class="demo" aria-labelledby="p9"><header class="label"><h2 id="p9">セルフチェック</h2></header><form class="panel" id="check"><fieldset><legend>最近気づいたことを選択してください</legend><div class="checks"><label><input type="checkbox"> 同じ話を何度も繰り返す</label><label><input type="checkbox"> 部屋が急に散らかった</label><label><input type="checkbox"> 体重が減ったように見える</label><label><input type="checkbox" data-urgent> 火の消し忘れがあった</label></div></fieldset><button class="button primary" style="margin-top:.75rem">相談先を確認する</button></form><div id="advice" class="panel" style="margin-top:1rem" hidden><h3 tabindex="-1"></h3><p style="margin:.25rem 0 0"></p></div></section>
+  <section class="demo" aria-labelledby="p10"><header class="label"><h2 id="p10">原因の説明</h2></header><div class="panel"><h3>薬が残る理由は、飲み忘れとは限りません</h3><ol><li><strong>袋を開けにくい</strong>: 薬局で、1回分ずつ1袋にまとめてもらえる場合があります。</li><li><strong>服用時間が生活に合わない</strong>: 自己判断で変えず、医師または薬剤師にご相談ください。</li></ol></div></section>
+  <section class="demo" aria-labelledby="p11"><header class="label"><h2 id="p11">調査データ</h2></header><div class="panel"><div class="men" aria-hidden="true"><svg viewBox="0 0 40 56" width="40" height="56"><circle cx="20" cy="13" r="11" fill="currentColor"/><path d="M2 56q0-28 18-28t18 28z" fill="currentColor"/></svg><svg viewBox="0 0 40 56" width="40" height="56"><circle cx="20" cy="13" r="11" fill="currentColor"/><path d="M2 56q0-28 18-28t18 28z" fill="currentColor"/></svg><svg viewBox="0 0 40 56" width="40" height="56" class="off"><circle cx="20" cy="13" r="11" fill="currentColor"/><path d="M2 56q0-28 18-28t18 28z" fill="currentColor"/></svg><svg viewBox="0 0 40 56" width="40" height="56" class="off"><circle cx="20" cy="13" r="11" fill="currentColor"/><path d="M2 56q0-28 18-28t18 28z" fill="currentColor"/></svg><svg viewBox="0 0 40 56" width="40" height="56" class="off"><circle cx="20" cy="13" r="11" fill="currentColor"/><path d="M2 56q0-28 18-28t18 28z" fill="currentColor"/></svg></div><p class="figure" style="margin:0">5人に2人</p><p style="margin:0">が「最初の相談先に迷った」と回答。</p><p class="small muted" style="margin:.5rem 0 0">架空の数値です。実際に使う際は、調査名、調査年、対象、回答数を明記してください。</p></div></section>
+</main>
+<script>
+  document.getElementById('check').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const checked = [...event.target.querySelectorAll(':checked')];
+    const [title, text] = checked.some((input) => 'urgent' in input.dataset)
+      ? ['早めに相談しましょう', '火の安全に関わるため、今週中に地域の窓口へご連絡ください。']
+      : checked.length > 1
+        ? ['一度、状況を整理しましょう', '30分の相談で、必要な支援を一緒に整理します。']
+        : ['今のうちから備えておきましょう', '地域の相談窓口の電話番号を控えておくと安心です。'];
+    const advice = document.getElementById('advice');
+    advice.hidden = false;
+    advice.children[0].textContent = title;
+    advice.children[1].textContent = `${text}このチェックは、病気の診断ではありません。`;
+    advice.children[0].focus();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja" data-look="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>料金表のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .billing { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: 1.5rem 0; }
+  .billing legend { margin-bottom: .25rem; }
+  .billing label { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; font-weight: 400; }
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; padding: 0; margin: 0; list-style: none; }
+  .plan { display: flex; flex-direction: column; }
+  .plan.recommended { border: 2px solid var(--accent); }
+  .tag { margin: 0 0 .5rem; color: var(--accent); font-weight: 600; font-size: .875rem; }
+  .price { margin: .75rem 0 0; font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .price small { font-size: .875rem; font-weight: 400; }
+  .plan ul { flex: 1; margin: 1rem 0 1.5rem; padding-left: 1.25rem; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; min-width: 34rem; border-collapse: collapse; background: var(--surface); }
+  caption { padding-bottom: .5rem; text-align: left; color: var(--muted); }
+  th, td { padding: .75rem 1rem; border: 1px solid var(--line); text-align: left; }
+  .estimate { display: grid; gap: 1rem; max-width: 30rem; }
+  output { display: block; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .x-table { width: 100%; border-collapse: collapse; background: var(--surface); }
+  .x-table th, .x-table td { padding: .75rem; border: 1px solid var(--line); text-align: left; }
+  .x-price { margin: .25rem 0; font-size: 2rem; font-weight: 700; }
+  .x-price small { font-size: 1rem; font-weight: 400; }
+  .x-form { display: grid; gap: 1rem; }
+  .x-checks label { display: flex; align-items: center; gap: .625rem; min-height: 2.75rem; font-weight: 400; }
+  .x-checks span { margin-left: auto; }
+  .x-scroll { overflow-x: auto; }
+  .crowd { display: flex; gap: .125rem; color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>利用人数に合わせて選べる料金</h1>
+  <p>表示価格はすべて税込です。契約は支払い周期ごとに自動更新され、更新日の前日まで解約できます。</p>
+  <p class="muted small">サービスと料金は架空です。</p>
+
+  <fieldset class="billing">
+    <legend>支払い方法</legend>
+    <label><input type="radio" name="billing" value="month" checked> 月払い</label>
+    <label><input type="radio" name="billing" value="year"> 年払い（10か月分の料金）</label>
+  </fieldset>
+  <p class="visually-hidden" role="status" id="billing-status"></p>
+
+  <ul class="plans">
+    <li class="panel plan">
+      <div class="crowd" aria-hidden="true"><svg viewBox="0 0 40 44" width="28" height="31"><circle cx="20" cy="11" r="9" fill="currentColor"/><path d="M4 44q0-22 16-22t16 22z" fill="currentColor"/></svg></div><h2>個人</h2>
+      <p class="muted">一人で予定を管理したい方に</p>
+      <p class="price" data-plan="personal"></p>
+      <p class="small muted" data-note="personal"></p>
+      <ul><li>1人まで</li><li>カレンダー3件</li><li>メールサポート</li></ul>
+      <a class="button" href="#compare">個人プランの詳細を見る</a>
+    </li>
+    <li class="panel plan recommended">
+      <p class="tag">2〜10人のチームにおすすめ</p>
+      <div class="crowd" aria-hidden="true"><svg viewBox="0 0 40 44" width="28" height="31"><circle cx="20" cy="11" r="9" fill="currentColor"/><path d="M4 44q0-22 16-22t16 22z" fill="currentColor"/></svg><svg viewBox="0 0 40 44" width="28" height="31"><circle cx="20" cy="11" r="9" fill="currentColor"/><path d="M4 44q0-22 16-22t16 22z" fill="currentColor"/></svg><svg viewBox="0 0 40 44" width="28" height="31"><circle cx="20" cy="11" r="9" fill="currentColor"/><path d="M4 44q0-22 16-22t16 22z" fill="currentColor"/></svg></div><h2>チーム</h2>
+      <p class="muted">予定と会議室を共有したい方に</p>
+      <p class="price" data-plan="team"></p>
+      <p class="small muted" data-note="team"></p>
+      <ul><li>10人まで</li><li>カレンダー無制限</li><li>会議室の予約</li></ul>
+      <a class="button primary" href="#compare">チームプランの詳細を見る</a>
+    </li>
+    <li class="panel plan">
+      <div class="crowd" aria-hidden="true"><svg viewBox="0 0 40 44" width="28" height="31"><circle cx="20" cy="11" r="9" fill="currentColor"/><path d="M4 44q0-22 16-22t16 22z" fill="currentColor"/></svg><svg viewBox="0 0 40 44" width="28" height="31"><circle cx="20" cy="11" r="9" fill="currentColor"/><path d="M4 44q0-22 16-22t16 22z" fill="currentColor"/></svg><svg viewBox="0 0 40 44" width="28" height="31"><circle cx="20" cy="11" r="9" fill="currentColor"/><path d="M4 44q0-22 16-22t16 22z" fill="currentColor"/></svg><svg viewBox="0 0 40 44" width="28" height="31"><circle cx="20" cy="11" r="9" fill="currentColor"/><path d="M4 44q0-22 16-22t16 22z" fill="currentColor"/></svg><svg viewBox="0 0 40 44" width="28" height="31"><circle cx="20" cy="11" r="9" fill="currentColor"/><path d="M4 44q0-22 16-22t16 22z" fill="currentColor"/></svg><svg viewBox="0 0 40 44" width="28" height="31"><circle cx="20" cy="11" r="9" fill="currentColor"/><path d="M4 44q0-22 16-22t16 22z" fill="currentColor"/></svg></div><h2>ビジネス</h2>
+      <p class="muted">部署ごとに権限を分けたい方に</p>
+      <p class="price" data-plan="company"></p>
+      <p class="small muted" data-note="company"></p>
+      <ul><li>50人まで</li><li>部署別の権限設定</li><li>操作履歴</li></ul>
+      <a class="button" href="#compare">ビジネスプランの詳細を見る</a>
+    </li>
+  </ul>
+
+  <section class="demo" id="compare" aria-labelledby="compare-title"><header class="label"><h2 id="compare-title">機能の比較</h2></header>
+    <div class="scroll" role="region" aria-label="機能の比較表" tabindex="0">
+      <table>
+        <caption>プランごとの対応機能</caption>
+        <thead><tr><th scope="col">機能</th><th scope="col">個人</th><th scope="col">チーム</th><th scope="col">ビジネス</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">利用人数</th><td>1人</td><td>10人まで</td><td>50人まで</td></tr>
+          <tr><th scope="row">会議室の予約</th><td>× 非対応</td><td>○ 対応</td><td>○ 対応</td></tr>
+          <tr><th scope="row">部署別の権限設定</th><td>× 非対応</td><td>× 非対応</td><td>○ 対応</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="demo" aria-labelledby="estimate-title"><header class="label"><h2 id="estimate-title">通知の追加料金シミュレーション</h2></header>
+    <p>SMS通知は月100通まで無料です。101通目以降は1通につき12円かかります。</p>
+    <div class="panel estimate">
+      <div>
+        <label for="messages">1か月の通知数</label>
+        <input id="messages" type="number" inputmode="numeric" min="0" max="10000" step="1" value="250" aria-describedby="messages-help">
+        <p id="messages-help" class="small muted">0〜10,000通の整数</p>
+      </div>
+      <div>追加料金の目安 <output for="messages" id="estimate"></output></div>
+    </div>
+  </section>
+  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">単一料金・最低価格・無料プラン</h2></header><div class="grid"><div class="panel"><h3>単一料金</h3><p class="x-price">1,200円 <small>/ 月</small></p><p style="margin:0">人数や機能による違いはありません（税込）。</p></div><div class="panel"><h3>最低価格</h3><p class="x-price">8,000円 <small>から</small></p><p style="margin:0">屋根の面積によって変わります。30㎡の場合は19,000円です。</p></div><div class="panel"><h3>無期限の無料プラン</h3><p class="x-price">0円</p><p style="margin:0">記録は100件まで。支払い方法の登録は不要です。</p></div></div></section>
+  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">2つの条件の早見表</h2></header><div class="x-scroll" tabindex="0" role="region" aria-label="配送料の早見表"><table class="x-table"><caption>箱のサイズとお届け先別の配送料（税込）</caption><thead><tr><th scope="col">サイズ</th><th scope="col">同一県内</th><th scope="col">隣接県</th><th scope="col">その他</th></tr></thead><tbody><tr><th scope="row">小（60サイズまで）</th><td>700円</td><td>850円</td><td>1,100円</td></tr><tr><th scope="row">中（100サイズまで）</th><td>1,100円</td><td>1,300円</td><td>1,700円</td></tr></tbody></table></div></section>
+  <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">基本料金・追加オプション・初期費用</h2></header><form class="panel" id="x-options"><p>基本料金 月3,000円（税込）</p><fieldset class="x-checks"><legend>追加オプション</legend><label><input type="checkbox" value="800"> 自動バックアップ <span>月800円</span></label><label><input type="checkbox" value="1500"> 電話サポート <span>月1,500円</span></label></fieldset><p id="x-sum" role="status" style="margin:1rem 0 0"></p></form></section>
+  <section class="demo" aria-labelledby="x4"><header class="label"><h2 id="x4">区分別料金・期間限定価格</h2></header><div class="grid"><div class="panel"><h3>植物園の入園料</h3><ul style="margin-bottom:0"><li>一般 600円</li><li>高校生以下 200円</li><li>65歳以上 300円（年齢を確認できるものをご提示ください）</li></ul></div><div class="panel"><h3>秋の年間パスポート</h3><p class="x-price">1,800円</p><p style="margin:0">通常2,200円。2026年10月1日から31日までの販売です。2年目以降は通常価格となります。</p></div></div></section>
+  <section class="demo" aria-labelledby="x5"><header class="label"><h2 id="x5">プラン診断</h2></header><form class="panel x-form" id="x-find"><div><label for="x-count">利用人数</label><input id="x-count" type="number" min="1" max="999" value="3" required></div><div><label for="x-audit">操作履歴の記録は必要ですか</label><select id="x-audit"><option value="">いいえ</option><option value="yes">はい</option></select></div><div><button class="button primary">おすすめのプランを見る</button></div><p id="x-plan" role="status" style="margin:0"></p></form></section>
+</main>
+<script>
+  // 金額はここだけで管理する
+  const plans = { personal: 500, team: 3000, company: 12000 };
+  const yearlyMonths = 10;
+  const sms = { free: 100, unit: 12 };
+  const yen = (value) => `${value.toLocaleString('ja-JP')}円`;
+
+  function showPrices(announce) {
+    const yearly = document.querySelector('[name="billing"]:checked').value === 'year';
+    for (const [plan, monthly] of Object.entries(plans)) {
+      const amount = yearly ? monthly * yearlyMonths : monthly;
+      document.querySelector(`[data-plan="${plan}"]`).innerHTML = `${yen(amount)}<small> / ${yearly ? '年' : '月'}（税込）</small>`;
+      document.querySelector(`[data-note="${plan}"]`).textContent = yearly
+        ? `年1回のお支払いです。月払い12か月分より${yen(monthly * 12 - amount)}お得です`
+        : '毎月のお支払いです';
+    }
+    if (announce) document.getElementById('billing-status').textContent = `${yearly ? '年払い' : '月払い'}の料金を表示しています`;
+  }
+  for (const radio of document.querySelectorAll('[name="billing"]')) radio.addEventListener('change', () => showPrices(true));
+
+  const messages = document.getElementById('messages');
+  function showEstimate() {
+    const valid = messages.value !== '' && messages.validity.valid;
+    messages.setAttribute('aria-invalid', String(!valid));
+    document.getElementById('estimate').textContent = valid
+      ? `${yen(Math.max(0, messages.valueAsNumber - sms.free) * sms.unit)} / 月（税込）`
+      : '通知数を確認してください';
+  }
+  messages.addEventListener('input', showEstimate);
+
+  showPrices(false);
+  showEstimate();
+  {
+    const by = (id) => document.getElementById(id);
+    const sum = () => { const month = [...by('x-options').querySelectorAll(':checked')].reduce((total, input) => total + Number(input.value), 3000); by('x-sum').textContent = `初回${(month + 5000).toLocaleString()}円（初期費用5,000円を含む）、2か月目以降は月${month.toLocaleString()}円`; };
+    by('x-options').addEventListener('change', sum);
+    sum();
+    by('x-find').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const people = Number(by('x-count').value);
+      const [plan, reason] = by('x-audit').value ? ['ビジネス', '操作履歴を記録できるため'] : people > 1 ? ['チーム', `${people}人で共有できるため`] : ['個人', 'お一人でのご利用に十分なため'];
+      by('x-plan').textContent = `「${plan}」がおすすめです。${reason}。`;
+    });
+  }
+</script>
+</body>
+</html>

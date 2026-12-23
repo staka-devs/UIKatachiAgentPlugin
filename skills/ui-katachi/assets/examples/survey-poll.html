@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja" data-look="public">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アンケート・投票のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .poll { max-width: 34rem; }
+  .poll label { position: relative; display: flex; align-items: center; gap: .75rem; min-height: 3rem; margin: .5rem 0; padding: 0 1rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); overflow: hidden; cursor: pointer; }
+  .poll label > * { position: relative; }
+  .poll label::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--rate, 0); background: var(--accent-soft); transition: width .5s; }
+  .poll b { margin-left: auto; }
+  .versus { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; max-width: 44rem; }
+  .versus button { position: relative; padding: 0; border: 4px solid transparent; border-radius: var(--radius-l); background: none; color: inherit; font: 700 1.125rem system-ui, sans-serif; cursor: pointer; }
+  .versus button[aria-pressed="true"] { border-color: var(--accent); }
+  .versus .photo { display: block; }
+  .versus span { display: block; padding: .625rem; }
+  .versus::after { content: "VS" / ""; position: absolute; left: 50%; top: 40%; translate: -50% -50%; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--text); color: var(--bg); font-weight: 800; }
+  .deadline { display: grid; grid-template-columns: 15rem 1fr; gap: 1.5rem; align-items: center; }
+  .clock { display: flex; gap: .5rem; }
+  .clock span { min-width: 4rem; padding: .5rem; border-radius: var(--radius-s); background: var(--text); color: var(--bg); text-align: center; font-size: .75rem; }
+  .clock b { display: block; font-size: 1.75rem; line-height: 1.2; }
+  .scale { display: grid; grid-template-columns: repeat(11, 1fr); gap: .25rem; max-width: 44rem; }
+  .scale label { position: relative; display: grid; place-items: center; min-height: 3rem; margin: 0; border-radius: var(--radius-s); background: hsl(calc(var(--n) * 13 + 5) 62% 80%); color: #17201f; cursor: pointer; }
+  .scale label:has(:checked) { outline: 4px solid var(--text); font-weight: 800; }
+  .scale label:has(:focus-visible) { box-shadow: 0 0 0 4px var(--accent); }
+  .scale input, .faces input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .ends { display: flex; justify-content: space-between; max-width: 44rem; margin-top: .375rem; }
+  .faces { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; max-width: 36rem; }
+  .faces label { position: relative; display: grid; justify-items: center; align-content: start; gap: .375rem; margin: 0; padding: .5rem 0; border-radius: var(--radius); text-align: center; font-size: .8125rem; cursor: pointer; }
+  .faces svg { width: min(4rem, 100%); transition: scale .15s; }
+  .faces label:not(:has(:checked)) svg { filter: saturate(.55); }
+  .faces label:has(:checked) { background: var(--accent-soft); outline: 3px solid var(--accent); }
+  .faces label:has(:checked) svg { scale: 1.12; }
+  .faces label:has(:focus-visible) { outline: 3px dashed var(--accent); }
+  .start { display: grid; grid-template-columns: 14rem 1fr; gap: 1.5rem; align-items: center; min-height: 15rem; }
+  .start progress { width: 100%; height: .625rem; accent-color: var(--accent); }
+  .result { display: grid; grid-template-columns: 13rem 1fr; gap: 2rem; align-items: center; }
+  .donut { display: grid; place-content: center; width: 12rem; aspect-ratio: 1; margin: auto; border-radius: 50%; text-align: center; background: radial-gradient(var(--surface) 55%, transparent 56%), conic-gradient(#2f8f83 0 54%, #edb84d 0 85%, #d9654d 0); }
+  .donut b { font-size: 2rem; }
+  .key li { display: flex; gap: .625rem; align-items: center; padding: .375rem 0; }
+  .key i { width: 1.125rem; height: 1.125rem; border-radius: 4px; }
+  .key b { margin-left: auto; }
+  .gift { display: grid; grid-template-columns: 1fr auto; max-width: 34rem; padding: 0; overflow: hidden; }
+  .gift > div { padding: 1.5rem; }
+  .gift > div:last-child { display: grid; place-content: center; justify-items: center; border-left: 3px dashed var(--bg); background: var(--gold); color: #17201f; }
+  .gift svg { width: 3.5rem; height: 3.5rem; }
+  .invite { position: relative; min-height: 17rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: url("img/shop.svg") center / cover; }
+  .invite > .panel { position: absolute; right: 1rem; bottom: 1rem; width: min(20rem, calc(100% - 2rem)); }
+  @media (max-width: 40rem) { .deadline, .start, .result { grid-template-columns: 1fr; } .deadline .photo, .start .photo { max-width: 12rem; } .scale { grid-template-columns: repeat(6, 1fr); } .faces { gap: .125rem; } .faces label { font-size: .75rem; } .gift { grid-template-columns: 1fr; } .gift > div:last-child { border-left: 0; border-top: 3px dashed var(--bg); } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>アンケート・投票</h1>
+<p class="muted">架空の植物園のアンケートです。集計結果はサンプルで、回答は送信されません。</p>
+<section class="demo" aria-labelledby="v1"><header class="label"><h2 id="v1">1問の投票</h2></header><form class="panel poll" id="poll"><fieldset><legend>次に植えてほしい花を選んでください</legend><label><input type="radio" name="flower" value="0"><span>藤</span><b></b></label><label><input type="radio" name="flower" value="1"><span>朝顔</span><b></b></label><label><input type="radio" name="flower" value="2"><span>ひまわり</span><b></b></label></fieldset><button class="button primary">投票する</button><p id="poll-status" role="status"></p></form></section>
+<section class="demo" aria-labelledby="v2"><header class="label"><h2 id="v2">写真で選ぶ二者択一</h2></header><h3>園の新しい案内役にふさわしいのは？</h3><div class="versus" id="versus"><button type="button" aria-pressed="false"><img class="photo" src="img/cat.svg" alt=""><span>猫のきなこ</span></button><button type="button" aria-pressed="false"><img class="photo" src="img/dog.svg" alt=""><span>犬のくるみ</span></button></div><p id="versus-status" role="status"></p></section>
+<section class="demo" aria-labelledby="v3"><header class="label"><h2 id="v3">締め切り・結果発表</h2></header><div class="panel deadline"><img class="photo" src="img/wisteria.svg" alt=""><div><h3>藤の写真コンテスト</h3><p>5月20日（水）18時締め切り。1人3枚まで選べます。</p><div class="clock" role="img" aria-label="締め切りまで8日5時間"><span><b>8</b>日</span><span><b>5</b>時間</span></div><p style="margin:1rem 0 0">結果は5月25日（月）に、このページで発表します。</p></div></div></section>
+<section class="demo" aria-labelledby="v4"><header class="label"><h2 id="v4">推奨度（0〜10）</h2></header><fieldset><legend>この植物園を、親しい方にどの程度すすめたいですか</legend><div class="scale" id="scale"></div><div class="ends small" aria-hidden="true"><span>0 まったくすすめない</span><span>10 ぜひすすめたい</span></div></fieldset><p id="scale-status" role="status"></p></section>
+<section class="demo" aria-labelledby="v5"><header class="label"><h2 id="v5">5段階評価・自由記述</h2></header><form class="panel" id="rate"><fieldset><legend>本日のご案内はいかがでしたか</legend><div class="faces" id="faces"></div></fieldset><div id="why" hidden><label for="reason" id="why-label"></label><textarea id="reason" rows="3" style="max-width:36rem"></textarea></div><button class="button primary" style="margin-top:1rem">送る</button><p id="rate-status" role="status"></p></form></section>
+<section class="demo" aria-labelledby="v6"><header class="label"><h2 id="v6">開始画面・進捗表示</h2></header><div class="panel start"><img class="photo" src="img/leaflet.svg" alt=""><div id="quiz"><h3 tabindex="-1">庭園のご利用についてお聞かせください</h3><p>全3問・約1分。お名前は伺いません。回答は、ベンチと水飲み場の設置場所を検討するために使用します。</p><button type="button" class="button primary" id="begin">回答を始める</button></div></div></section>
+<section class="demo" aria-labelledby="v7"><header class="label"><h2 id="v7">集計結果の公開</h2></header><div class="panel result"><div class="donut"><b>54%</b><span>が午前に来園</span></div><div><h3>来園する時間帯</h3><ul class="plain key"><li><i style="background:#2f8f83"></i>午前<b>54%・227人</b></li><li><i style="background:#edb84d"></i>午後<b>31%・130人</b></li><li><i style="background:#d9654d"></i>決まっていない<b>15%・63人</b></li></ul><p class="small muted">4月1日から30日に、園の出口で420人が回答。</p></div></div></section>
+<section class="demo" aria-labelledby="v8"><header class="label"><h2 id="v8">回答のお礼・特典</h2></header><div class="panel gift"><div><h3>ご協力ありがとうございました</h3><p>回答の内容にかかわらず、園内のカフェで使えるクーポンを差し上げます。</p><p class="small" style="margin:0">有効期限 6月30日・お一人様1回限り</p></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16v4H4zM6 13v8h12v-8M12 9v12M12 9c-6 0-5-6-2-5 2 .5 2 5 2 5zM12 9c6 0 5-6 2-5-2 .5-2 5-2 5z"/></svg><strong>100円引き</strong></div></div></section>
+<section class="demo" aria-labelledby="v9"><header class="label"><h2 id="v9">アンケートのポップアップ</h2></header><div class="invite"><div class="panel" id="invite" role="region" aria-label="アンケートのお願い"><div class="row" style="flex-wrap:nowrap"><img class="avatar" src="img/person-5.svg" alt="" style="--size:3rem"><strong>お買い物はしやすかったですか</strong></div><p class="small">1問だけ、10秒ほどで終わります。</p><div class="row"><button type="button" class="button primary" id="accept">回答する</button><button type="button" class="button text" id="decline">今回は回答しない</button></div></div></div><p id="invite-status" role="status"></p></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const votes = [142, 96, 118];
+  by('poll').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const picked = by('poll').querySelector(':checked');
+    if (!picked) { by('poll-status').textContent = '1つ選択してください。'; return; }
+    if (by('poll').dataset.done) return;
+    by('poll').dataset.done = 'yes';
+    votes[picked.value] += 1;
+    const sum = votes.reduce((a, b) => a + b);
+    by('poll').querySelectorAll('label').forEach((label, index) => { const rate = Math.round(votes[index] / sum * 100); label.style.setProperty('--rate', `${rate}%`); label.querySelector('b').textContent = `${rate}%`; label.querySelector('input').disabled = true; });
+    event.submitter.hidden = true;
+    by('poll-status').textContent = `投票しました。${sum}人が回答しています。`;
+  });
+
+  const pair = [...by('versus').children];
+  pair.forEach((button, index) => button.addEventListener('click', () => { pair.forEach((other) => other.setAttribute('aria-pressed', String(other === button))); by('versus-status').textContent = `${button.textContent.trim()}に投票しました。現在${index ? '48%' : '52%'}です（サンプル）。`; }));
+
+  by('scale').innerHTML = Array.from({ length: 11 }, (_, n) => `<label style="--n:${n}"><input type="radio" name="scale" value="${n}">${n}</label>`).join('');
+  by('scale').addEventListener('change', (event) => { by('scale-status').textContent = `${event.target.value}点を選択しました。よろしければ、理由をお聞かせください。`; });
+
+  const faces = [['とても不満', '#e58a78', 'M20 47q12-13 24 0'], ['不満', '#eeb07a', 'M22 45q10-7 20 0'], ['ふつう', '#efd17c', 'M22 43h20'], ['満足', '#b5d88f', 'M21 40q11 10 22 0'], ['とても満足', '#7fc9a4', 'M18 38q14 20 28 0z']];
+  by('faces').innerHTML = faces.map(([name, color, mouth], index) => `<label><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="${color}"/><g fill="#2a2320"><circle cx="22" cy="26" r="3.5"/><circle cx="42" cy="26" r="3.5"/></g><path d="${mouth}" fill="${index === 4 ? '#8d2f35' : 'none'}" stroke="#2a2320" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="radio" name="face" value="${index}">${name}</label>`).join('');
+  by('faces').addEventListener('change', (event) => { by('why').hidden = false; by('why-label').textContent = Number(event.target.value) < 3 ? '改善してほしい点（任意）' : '良かった点（任意）'; });
+  by('rate').addEventListener('submit', (event) => { event.preventDefault(); by('rate-status').textContent = by('faces').querySelector(':checked') ? 'ご回答ありがとうございました（サンプル）' : '評価を1つ選択してください。'; });
+
+  const asks = [['何名で来園されましたか', ['1人', '2人', '3人以上']], ['休憩場所は十分でしたか', ['十分だった', '不足していた']], ['次に来園したい季節はいつですか', ['春', '夏', '秋', '冬']]];
+  let answers = [];
+  function ask() {
+    const at = answers.length;
+    if (at === asks.length) by('quiz').innerHTML = '<h3 tabindex="-1">アンケートは以上です。ありがとうございました</h3><p>結果は6月に、このページで公開します。</p>';
+    else {
+      by('quiz').innerHTML = `<progress max="3" value="${at + 1}" aria-label="回答の進捗"></progress><p class="small muted">質問 ${at + 1} / 3</p><h3 tabindex="-1">${asks[at][0]}</h3><div class="pills">${asks[at][1].map((text) => `<button type="button" class="button">${text}</button>`).join('')}</div>${at ? '<button type="button" class="button text" data-back>前の質問に戻る</button>' : ''}`;
+    }
+    by('quiz').querySelector('h3').focus();
+  }
+  by('quiz').addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; if ('back' in button.dataset) answers.pop(); else if (button.id !== 'begin') answers.push(button.textContent); ask(); });
+
+  const closeInvite = (text) => { by('invite').hidden = true; by('invite-status').textContent = text; };
+  by('accept').addEventListener('click', () => closeInvite('回答画面へ進みます（サンプル）'));
+  by('decline').addEventListener('click', () => closeInvite('閉じました。今後30日間は表示しません。'));
+</script>
+</body>
+</html>

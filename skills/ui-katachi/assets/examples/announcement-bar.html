@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja" data-look="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>告知バーのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: .75rem; padding: .625rem 1rem; background: var(--accent-soft); }
+  .bar p { flex: 1 1 8rem; margin: 0; }
+  .bar a { display: inline-block; min-height: 1.75rem; }
+  .bar.important { background: var(--danger-soft); border-color: var(--danger); }
+  .label { margin-right: .5rem; font-weight: 700; }
+  .x-steps { width: 100%; height: .5rem; accent-color: var(--accent); }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>告知バー</h1>
+  <p class="muted">比較のために並べています。実際のページに出すのは、原則として1本です。</p>
+  <section class="demo" aria-labelledby="level-title"><header class="label"><h2 id="level-title">重要度別</h2></header>
+    <div class="bar important"><p><span class="label">重要</span>大雨のため、本日は15時に閉館します。<a href="#main">返却期限の取り扱いを見る</a></p></div>
+    <div class="bar"><p><span class="label">お知らせ</span>4月から学習室の予約方法が変わります。<a href="#main">新しい予約方法を見る</a></p></div>
+  </section>
+  <section class="demo" aria-labelledby="close-title"><header class="label"><h2 id="close-title" tabindex="-1">閉じるボタンつき</h2><p class="muted">閉じた状態は保存され、お知らせの番号が変わると再び表示します。</p></header>
+    <div class="bar" id="notice" data-id="2026-04-app"><p>スマートフォンで会員証を表示できるようになりました。</p><button type="button" class="button" id="close">閉じる</button></div>
+    <button type="button" class="button" id="reset">もう一度表示する</button>
+  </section>
+  <section class="demo" aria-labelledby="limit-title"><header class="label"><h2 id="limit-title">締め切りの表示</h2></header>
+    <div class="bar" id="deadline"><p>写生会のお申し込みは<time id="date"></time>まで<span id="rest"></span>。<a href="#main">申し込み方法を見る</a></p></div>
+  </section>
+  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">利用状況に応じた表示</h2></header><div class="bar"><div style="flex:1"><p id="x-left" role="status"></p><progress class="x-steps" id="x-progress" max="5000" value="3200" aria-label="送料無料までの購入額"></progress></div></div><button type="button" class="button" id="x-add">900円の商品を追加</button></section>
+  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">複数のお知らせの切り替え</h2></header><div class="bar"><p id="x-news" aria-live="polite"></p><button type="button" class="button icon" data-x-step="-1" aria-label="前のお知らせ">←</button><button type="button" class="button icon" data-x-step="1" aria-label="次のお知らせ">→</button></div></section>
+  <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">ベータ版の表示</h2></header><div class="bar"><p><span class="tag">ベータ版</span> 予約の手順は変更される場合があります。<a href="#x3">ご意見を送る</a></p></div></section>
+  <section class="demo" aria-labelledby="x4"><header class="label"><h2 id="x4">アプリの案内</h2></header><div class="bar"><p><strong>会員証をすばやく表示したい方へ</strong><br>アプリなら、オフラインでも表示できます。<a href="#x4">アプリを見る</a></p><button type="button" class="button text" id="x-web">このままWebで使う</button></div></section>
+</main>
+<script>
+  const notice = document.getElementById('notice');
+  const key = 'closed-notice';
+  // 保存を禁じている環境でも、その場では閉じられるようにする
+  const load = () => { try { return localStorage.getItem(key); } catch { return null; } };
+  const save = (value) => { try { value ? localStorage.setItem(key, value) : localStorage.removeItem(key); } catch { /* 保存できなくても続ける */ } };
+  notice.hidden = load() === notice.dataset.id;
+  document.getElementById('close').addEventListener('click', () => {
+    save(notice.dataset.id);
+    notice.hidden = true;
+    document.getElementById('close-title').focus();
+  });
+  document.getElementById('reset').addEventListener('click', () => { save(null); notice.hidden = false; });
+
+  // サンプルでは常に3日後を締切にする。実際は日時を固定で持つ
+  const deadline = new Date();
+  deadline.setDate(deadline.getDate() + 3);
+  deadline.setHours(17, 0, 0, 0);
+  const days = Math.round((new Date(deadline).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000);
+  document.getElementById('date').dateTime = deadline.toISOString();
+  document.getElementById('date').textContent = deadline.toLocaleString('ja-JP', { month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric' });
+  document.getElementById('rest').textContent = days === 0 ? '（本日締め切り）' : `（残り${days}日）`;
+  document.getElementById('deadline').hidden = deadline < new Date();
+  {
+    let sum = 3200;
+    const show = () => {
+      document.getElementById('x-left').textContent = sum >= 5000 ? `ご購入額 ${sum.toLocaleString()}円。送料無料の対象です` : `あと${(5000 - sum).toLocaleString()}円で送料が無料になります`;
+      document.getElementById('x-progress').value = sum;
+    };
+    document.getElementById('x-add').addEventListener('click', () => { sum += 900; show(); });
+    show();
+    const news = ['連休中も通常どおり発送します。', '新色が4月20日に入荷します。', '返品の受付期間を30日に延長しました。'];
+    let current = 0;
+    const turn = (step) => { current = (current + step + news.length) % news.length; document.getElementById('x-news').textContent = `${current + 1} / ${news.length}　${news[current]}`; };
+    document.querySelectorAll('[data-x-step]').forEach((button) => button.addEventListener('click', () => turn(Number(button.dataset.xStep))));
+    turn(0);
+    document.getElementById('x-web').addEventListener('click', (event) => { const title = document.getElementById('x4'); event.target.closest('.bar').hidden = true; title.tabIndex = -1; title.focus(); });
+  }
+</script>
+</body>
+</html>

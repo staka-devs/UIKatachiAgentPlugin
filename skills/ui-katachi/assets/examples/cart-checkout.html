@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja" data-look="shop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>カート・購入手続きのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .cart { display: grid; grid-template-columns: 1.7fr 1fr; gap: 1.5rem; align-items: start; }
+  .rows li { display: grid; grid-template-columns: 6rem 1fr auto; gap: 1rem; align-items: center; padding-block: .875rem; border-bottom: 1px solid var(--line); }
+  .num { display: inline-flex; align-items: center; border: 1px solid var(--control); border-radius: var(--radius); overflow: hidden; }
+  .num button { width: 2.75rem; height: 2.75rem; border: 0; background: var(--surface); color: inherit; font-size: 1.25rem; cursor: pointer; }
+  .num button:disabled { color: var(--muted); }
+  .num output { min-width: 2rem; text-align: center; font-weight: 700; }
+  .sum { display: grid; grid-template-columns: 1fr auto; gap: .375rem 1rem; margin: 1rem 0; }
+  .sum dt, .sum dd { margin: 0; }
+  .sum dd { text-align: end; }
+  .sum .all { padding-top: .625rem; border-top: 1px solid var(--line); font-size: 1.25rem; font-weight: 700; }
+  .free { margin-block: .75rem; }
+  .free progress { width: 100%; height: .625rem; accent-color: var(--accent); }
+  .undo { display: flex; justify-content: space-between; align-items: center; padding: .5rem 1rem; border-radius: var(--radius); background: var(--accent-soft); }
+  .shop { min-height: 30rem; background: url("img/shop.svg") center / cover; }
+  .drawer { position: absolute; z-index: 3; inset: 0 0 0 auto; display: grid; grid-template-rows: auto 1fr auto; width: min(20rem, 92%); background: var(--surface); }
+  .drawer > * { padding: 1rem; }
+  .drawer .rows { overflow: auto; padding-block: 0; }
+  .drawer .rows li { grid-template-columns: 4.5rem 1fr; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .added { position: absolute; z-index: 2; top: 2.75rem; right: .75rem; width: min(21rem, calc(100% - 1.5rem)); padding: 1rem; border-radius: var(--radius); background: var(--surface); box-shadow: 0 12px 32px rgb(0 0 0 / .4); }
+  .added .one { display: grid; grid-template-columns: 5rem 1fr; gap: .875rem; margin-block: .75rem; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 1.25rem; counter-reset: s; text-align: center; font-size: .875rem; }
+  .steps li { position: relative; counter-increment: s; }
+  .steps li::before { content: counter(s); position: relative; z-index: 1; display: grid; place-items: center; width: 2rem; height: 2rem; margin: 0 auto .25rem; border: 2px solid var(--control); border-radius: 50%; background: var(--surface); font-weight: 700; }
+  .steps li + li::after { content: ""; position: absolute; top: 1rem; right: 50%; width: 100%; height: 2px; background: var(--control); }
+  .steps .ok::before { content: "✓"; border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .steps [aria-current] { font-weight: 700; }
+  .steps [aria-current]::before { border-color: var(--accent); color: var(--accent); }
+  .fields { display: grid; gap: .875rem; }
+  .fields label { display: block; margin-bottom: .25rem; }
+  .fields .two { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+  .pay { display: grid; gap: .5rem; }
+  .pay > div { border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); }
+  .pay > div:has(> label :checked) { border: 2px solid var(--accent); }
+  .pay > div > label { display: flex; align-items: center; gap: .75rem; min-height: 3.25rem; padding: .25rem 1rem; cursor: pointer; }
+  .pay > div > label svg { width: 1.5rem; margin-left: auto; }
+  .pay .in { padding: 0 1rem 1rem; }
+  .finish { display: grid; grid-template-columns: 14rem 1fr; gap: 1.5rem; align-items: center; }
+  .no { font: 700 1.25rem/1.5 ui-monospace, monospace; }
+  @media (max-width: 40rem) { .cart, .finish { grid-template-columns: 1fr; } .rows li { grid-template-columns: 5rem 1fr; } .rows li > .end { grid-column: 2; } .steps { font-size: .75rem; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>カート・購入手続き</h1>
+<p class="muted">架空の生活道具店です。入力した情報はどこにも送信されませんが、実際のカード番号は入力しないでください。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="k1"><header class="label"><h2 id="k1">カート・送料の見積もり・クーポン</h2></header><div class="cart"><div><ul class="plain rows" id="rows"></ul><div class="undo" id="undo" hidden><span id="undo-text" role="status"></span><button type="button" class="button text" id="undo-go">元に戻す</button></div></div><div class="panel"><strong>ご注文の合計</strong><div class="free"><span class="small" id="free-text"></span><progress id="free" max="8000" value="0" aria-label="送料無料まで"></progress></div><label for="area">お届け先</label><select id="area" style="margin-top:.375rem"><option value="660,5月14日">湖口県と近隣の県</option><option value="880,5月15日">遠方の地域</option><option value="1320,5月17日">離島</option></select><details style="margin-top:.875rem"><summary>クーポンを使う</summary><div class="row" style="flex-wrap:nowrap;margin-top:.5rem"><input id="code" aria-label="クーポンコード" placeholder="例: MIDORI" autocomplete="off"><button type="button" class="button" id="use" style="flex:none">適用</button></div><p class="small" id="code-text" role="status" style="margin:.375rem 0 0"></p></details><dl class="sum" id="sum" aria-live="polite"></dl><button type="button" class="button primary" style="width:100%" id="go">ご購入手続きへ</button><p class="small" style="margin:.75rem 0 0">会員登録なしでもご購入いただけます。</p></div></div></section>
+<div class="pair">
+<section class="demo" aria-labelledby="k2"><header class="label"><h2 id="k2">カートドロワー</h2></header><div class="browser shop"><button type="button" class="button" id="open" style="margin:.75rem" aria-expanded="true" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/></svg>カート 2</button><div class="scrim" id="shade"></div><div class="drawer" id="drawer" role="dialog" aria-labelledby="drawer-title"><div class="row" style="justify-content:space-between"><strong id="drawer-title">カート（2点）</strong><button type="button" class="button icon" id="shut" aria-label="カートを閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><ul class="plain rows"><li><img class="photo" src="img/teapot.svg" alt=""><span><strong>急須</strong><br><span class="small">1点・5,400円</span></span></li><li><img class="photo" src="img/mug.svg" alt=""><span><strong>赤土の湯のみ</strong><br><span class="small">1点・1,800円</span></span></li></ul><div><div class="row" style="justify-content:space-between;margin-bottom:.75rem"><span>小計</span><strong>7,200円</strong></div><a class="button primary" href="#k1" style="width:100%">カートを見る</a></div></div></div></section>
+<section class="demo" aria-labelledby="k3"><header class="label"><h2 id="k3">カート追加後の確認</h2></header><div class="browser shop" style="background-image:url(img/market.svg)"><div class="added" role="status"><strong>カートに追加しました</strong><div class="one"><img class="photo" src="img/apron.svg" alt=""><span>帆布のエプロン<br><span class="small">青緑・M・1点</span><br><strong>6,800円</strong></span></div><p class="small">あと1,200円のお買い上げで、送料無料になります。</p><div class="row"><a class="button primary" href="#k1">カートを見る</a><button type="button" class="button">買い物を続ける</button></div></div></div></section>
+</div>
+<section class="demo" aria-labelledby="k4"><header class="label"><h2 id="k4">段階式の購入手続き・支払い方法の選択</h2></header><div class="cart"><form class="panel" id="flow" novalidate><ol class="plain steps" id="steps"><li>お届け先</li><li>お届け方法</li><li>お支払い方法</li><li>ご注文内容の確認</li></ol><div id="page"></div><p class="error" id="flow-error" role="alert"></p><div class="row" style="justify-content:space-between;margin-top:1.25rem"><button type="button" class="button" id="back">戻る</button><button class="button primary" id="next">次へ</button></div></form><div class="panel"><strong>ご注文商品</strong><ul class="plain rows"><li style="grid-template-columns:4rem 1fr"><img class="photo" src="img/teapot.svg" alt=""><span>急須<br><span class="small">1点・5,400円</span></span></li></ul><dl class="sum"><dt>送料</dt><dd id="ship">660円</dd><dt class="all">合計</dt><dd class="all" id="flow-sum">6,060円</dd></dl></div></div></section>
+<section class="demo" aria-labelledby="k5"><header class="label"><h2 id="k5">注文完了</h2></header><div class="panel finish"><img class="photo" src="img/parcel.svg" alt="送り状を貼った段ボール箱"><div><h3 style="font-size:1.375rem">ご注文ありがとうございます</h3><p style="margin:.375rem 0">注文番号 <span class="no">M-20418</span></p><p><strong>5月14日（木）</strong>にお届け予定です。確認メールを name@example.com 宛てに送信しました。10分以上たっても届かない場合は、迷惑メールフォルダーをご確認ください。</p><div class="row"><a class="button primary" href="#k5">配送状況を見る</a><button type="button" class="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg>領収書を発行する</button></div><p class="small" style="margin:.75rem 0 0">本日18時までは、注文履歴からキャンセルできます。</p></div></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const yen = (value) => `${value.toLocaleString()}円`;
+  let rows = [{ image: 'teapot', name: '急須', note: '360ml', price: 5400, count: 1, max: 5 }, { image: 'mug', name: '赤土の湯のみ', note: '残り2点', price: 1800, count: 1, max: 2 }];
+  let off = 0;
+  let removed;
+  function draw() {
+    by('rows').innerHTML = rows.map((row, index) => `<li><img class="photo" src="img/${row.image}.svg" alt=""><span><strong>${row.name}</strong><br><span class="small">${row.note}・${yen(row.price)}</span><br><button type="button" class="button text" style="padding-inline:0" data-remove="${index}" aria-label="${row.name}を削除">削除</button></span><span class="end"><span class="num" role="group" aria-label="${row.name}の数量"><button type="button" data-step="-1" data-index="${index}" aria-label="1つ減らす" ${row.count === 1 ? 'disabled' : ''}>−</button><output>${row.count}</output><button type="button" data-step="1" data-index="${index}" aria-label="1つ増やす" ${row.count === row.max ? 'disabled' : ''}>＋</button></span> <strong>${yen(row.price * row.count)}</strong></span></li>`).join('') || '<li style="display:block;text-align:center"><img class="photo" src="img/empty-cart.svg" alt="" style="width:12rem;margin:auto"><strong>カートは空です</strong></li>';
+    const goods = rows.reduce((sum, row) => sum + row.price * row.count, 0);
+    const [fee, day] = by('area').value.split(',');
+    const cut = Math.floor(goods * off);
+    const ship = !goods || goods >= 8000 ? 0 : +fee;
+    by('free').value = goods;
+    by('free-text').textContent = goods >= 8000 ? '送料無料になりました' : `あと${yen(8000 - goods)}で送料無料`;
+    by('sum').innerHTML = `<dt>商品</dt><dd>${yen(goods)}</dd>${cut ? `<dt>割引</dt><dd>−${yen(cut)}</dd>` : ''}<dt>送料（目安）</dt><dd>${ship ? yen(ship) : '無料'}</dd><dt>お届け予定日</dt><dd>${day}</dd><dt class="all">合計（税込）</dt><dd class="all">${yen(goods - cut + ship)}</dd>`;
+    by('go').disabled = !goods;
+  }
+  by('rows').addEventListener('click', (event) => {
+    const { step, index, remove } = event.target.closest('button')?.dataset ?? {};
+    if (step) { rows[index].count += +step; draw(); const same = by('rows').querySelector(`[data-index="${index}"][data-step="${step}"]`); (same.disabled ? by('rows').querySelector(`[data-index="${index}"]:not(:disabled)`) : same)?.focus(); }
+    if (remove) { removed = [+remove, rows[remove]]; rows.splice(remove, 1); draw(); by('undo').hidden = false; by('undo-text').textContent = `${removed[1].name}を削除しました`; by('undo-go').focus(); }
+  });
+  by('undo-go').addEventListener('click', () => { rows.splice(removed[0], 0, removed[1]); by('undo').hidden = true; draw(); by('rows').querySelector('button').focus(); });
+  by('area').addEventListener('change', draw);
+  by('use').addEventListener('click', () => { const code = by('code').value.trim().toUpperCase(); off = code === 'MIDORI' ? .1 : 0; by('code-text').textContent = off ? '商品合計から10%割引しました' : code === 'HARU' ? 'このクーポンは4月30日で有効期限が切れています' : 'クーポンコードが見つかりません。入力内容をご確認ください'; draw(); });
+  draw();
+  by('go').addEventListener('click', () => { by('k4').scrollIntoView(); by('page').querySelector('input').focus(); });
+
+  const drawer = (show) => { by('drawer').hidden = by('shade').hidden = !show; by('open').setAttribute('aria-expanded', String(show)); by('open').inert = show; by(show ? 'shut' : 'open').focus(); };
+  by('open').inert = true;
+  by('open').addEventListener('click', () => drawer(true));
+  by('shut').addEventListener('click', () => drawer(false));
+  by('shade').addEventListener('click', () => drawer(false));
+  by('drawer').addEventListener('keydown', (event) => { if (event.key === 'Escape') drawer(false); });
+
+  const data = { name: '', zip: '', address: '', ship: '660', pay: 'card' };
+  let step = 0;
+  const pays = { card: ['クレジットカード', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18"/></svg>', '<div class="fields"><div><label for="card">カード番号</label><input id="card" inputmode="numeric" autocomplete="off" placeholder="サンプルのため、入力は不要です"></div><div class="two"><div><label for="until">有効期限</label><input id="until" placeholder="月/年" autocomplete="off"></div><div><label for="cvc">セキュリティコード</label><input id="cvc" inputmode="numeric" autocomplete="off"></div></div></div>'], shop: ['コンビニ払い（手数料220円）', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/></svg>', '<p class="small" style="margin:0">ご注文後に払込番号をお送りします。3日以内にお支払いください。</p>'], bank: ['銀行振込', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l6 8 6-8M12 12v8M7 13h10M7 17h10"/></svg>', '<p class="small" style="margin:0">振込手数料はお客様のご負担となります。ご入金の確認後に発送します。</p>'] };
+  const cost = () => +data.ship + (data.pay === 'shop' ? 220 : 0);
+  const esc = (text) => text.replace(/[&<>"]/g, (mark) => `&#${mark.charCodeAt(0)};`);
+  const pages = [
+    () => `<h3>お届け先</h3><div class="fields" style="margin-top:.75rem"><div><label for="name">お名前</label><input id="name" name="name" autocomplete="name" value="${esc(data.name)}"></div><div><label for="zip">郵便番号</label><input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" placeholder="000-0000" value="${esc(data.zip)}"></div><div><label for="address">住所</label><input id="address" name="address" autocomplete="street-address" value="${esc(data.address)}"></div></div>`,
+    () => `<h3 tabindex="-1">お届け方法</h3><div class="pay" style="margin-top:.75rem">${[['660', 'ご自宅で受け取る', '5月14日・660円'], ['0', '湖口店で受け取る', '5月13日・無料']].map(([value, title, note]) => `<div><label><input type="radio" name="ship" value="${value}" ${data.ship === value ? 'checked' : ''}><span>${title}<br><span class="small">${note}</span></span></label></div>`).join('')}</div>`,
+    () => `<h3 tabindex="-1">お支払い方法</h3><div class="pay" style="margin-top:.75rem">${Object.entries(pays).map(([key, [title, icon, body]]) => `<div><label><input type="radio" name="pay" value="${key}" ${data.pay === key ? 'checked' : ''}>${title}${icon}</label><div class="in" ${data.pay === key ? '' : 'hidden'}>${body}</div></div>`).join('')}</div>`,
+    () => `<h3 tabindex="-1">ご注文内容の確認</h3><dl class="sum"><dt>お届け先</dt><dd>${esc(data.name)}<br>${esc(data.address)}</dd><dt>お届け予定日</dt><dd>${data.ship === '0' ? '5月13日・湖口店受け取り' : '5月14日・ご自宅'}</dd><dt>お支払い方法</dt><dd>${pays[data.pay][0]}</dd><dt class="all">合計</dt><dd class="all">${yen(5400 + cost())}</dd></dl><p class="small" style="margin:0">本日18時までキャンセルできます。返品は商品到着後8日以内に承ります。</p>`,
+  ];
+  function flow(focus) {
+    by('page').innerHTML = pages[step]();
+    [...by('steps').children].forEach((item, index) => { item.className = index < step ? 'ok' : ''; if (index === step) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current'); });
+    by('back').hidden = !step;
+    by('next').textContent = step === 3 ? '注文を確定する' : '次へ';
+    by('ship').textContent = data.ship === '0' ? '無料' : '660円';
+    by('flow-sum').textContent = yen(5400 + cost());
+    if (focus) by('page').querySelector('h3, input').focus();
+  }
+  by('page').addEventListener('input', (event) => { if (event.target.name) data[event.target.name] = event.target.value; if (event.target.type === 'radio') { const { name, value } = event.target; flow(); by('page').querySelector(`[name="${name}"][value="${value}"]`).focus(); } });
+  by('flow').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const missing = !step && ['name', 'zip', 'address'].find((key) => !data[key].trim());
+    by('flow-error').textContent = missing ? `${{ name: 'お名前', zip: '郵便番号', address: '住所' }[missing]}を入力してください` : '';
+    if (missing) { by(missing).focus(); return; }
+    if (step === 3) { by('status').textContent = 'ご注文を受け付けました（サンプル）'; step = 0; flow(); by('k5').scrollIntoView(); return; }
+    step += 1;
+    flow(true);
+  });
+  by('back').addEventListener('click', () => { step -= 1; by('flow-error').textContent = ''; flow(true); });
+  flow();
+</script>
+</body>
+</html>

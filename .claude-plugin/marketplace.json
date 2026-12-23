@@ -1,0 +1,14 @@
+{
+  "name": "ui-katachi",
+  "owner": { "name": "UI Katachi contributors" },
+  "description": "UIパターンの選定と実装を助けるプラグイン",
+  "allowCrossMarketplaceDependenciesOn": ["claude-plugins-official"],
+  "plugins": [
+    {
+      "name": "ui-katachi",
+      "source": "./",
+      "description": "目的に合うUIの型を選び、使いやすく実装するためのスキル。Web・アプリの画面を国際基準と各プラットフォームの指針に沿って作る",
+      "category": "design"
+    }
+  ]
+}

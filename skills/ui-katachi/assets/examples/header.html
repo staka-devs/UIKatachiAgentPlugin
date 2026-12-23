@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja" data-look="public">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ヘッダーのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  html { scroll-padding-top: 6rem; }
+  .skip { position: absolute; left: 1rem; top: -5rem; z-index: 3; }
+  .skip:focus { top: .5rem; }
+  .site { position: sticky; top: 0; z-index: 2; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; gap: .5rem 1.5rem; max-width: 64rem; margin-inline: auto; padding: .625rem 1.25rem; }
+  .logo { margin-right: auto; color: inherit; font-weight: 700; font-size: 1.125rem; text-decoration: none; }
+  .site ul { margin: 0; padding: 0; list-style: none; }
+  #menu > ul { display: flex; align-items: center; gap: .25rem; }
+  #menu li { position: relative; }
+  #menu a:not(.button), .sub-toggle { display: flex; align-items: center; min-height: 2.75rem; padding: 0 .75rem; border: 0; border-radius: var(--radius); background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+  #menu a:not(.button):hover, .sub-toggle:hover { background: var(--accent-soft); }
+  #menu [aria-current] { font-weight: 700; box-shadow: inset 0 -2px var(--accent); }
+  .sub-toggle::after { content: "▾"; margin-left: .375rem; }
+  .sub-toggle[aria-expanded="true"]::after { rotate: 180deg; }
+  .sub { position: absolute; top: 100%; left: 0; width: 13rem; padding: .5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  #menu-button { display: none; }
+  @media (max-width: 48rem) {
+    #menu-button { display: inline-flex; }
+    .bar { flex-wrap: wrap; }
+    #menu { width: 100%; max-height: calc(100dvh - 5rem); overflow: auto; }
+    #menu:not(.open) { display: none; }
+    #menu > ul { display: block; }
+    .sub { position: static; width: auto; border: 0; padding: 0 0 0 1rem; }
+  }
+  .x-frame { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .x-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .75rem 1rem; }
+  .x-row a, .x-tabs a, .x-side a { color: inherit; }
+  .x-line { border-top: 1px solid var(--line); }
+  .x-mega { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; padding: 1.25rem; border-top: 1px solid var(--line); }
+  .x-mega ul { margin: .5rem 0 0; padding-left: 1.25rem; }
+  .x-app { display: grid; grid-template-columns: 12rem 1fr; min-height: 14rem; }
+  .x-side { display: grid; align-content: start; gap: .25rem; padding: 1rem; border-right: 1px solid var(--line); }
+  .x-side a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 .75rem; border-radius: var(--radius); }
+  .x-side [aria-current] { background: var(--accent-soft); font-weight: 700; }
+  .x-phone { display: flex; flex-direction: column; max-width: 22rem; height: 20rem; }
+  .x-phone > div { flex: 1; padding: 1rem; overflow: auto; }
+  .x-hide { transition: margin .2s; }
+  .x-hide.gone { margin-top: -3.75rem; visibility: hidden; }
+  .x-tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+  .x-tabs a { display: grid; place-items: center; min-height: 3.5rem; font-size: .8125rem; text-decoration: none; }
+  .x-tabs [aria-current] { color: var(--accent); font-weight: 700; box-shadow: inset 0 3px var(--accent); }
+  .x-photo { position: relative; display: grid; }
+  .x-photo .photo { min-height: 14rem; aspect-ratio: auto; border-radius: 0; }
+  .x-photo .x-row { position: absolute; inset: 0 0 auto; background: rgb(0 0 0 / .72); color: #fff; }
+  .x-photo .floating { inset: .75rem .75rem auto; border-radius: 2rem; background: var(--surface); color: var(--text); box-shadow: 0 4px 16px rgb(0 0 0 / .25); }
+  @media (max-width: 40rem) { .x-app { grid-template-columns: 1fr; } .x-side { border: 0; border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<a class="button skip" href="#main">本文へスキップ</a>
+<header class="site">
+  <div class="bar">
+    <a class="logo" href="#main">みどり図書館</a>
+    <button type="button" class="button" id="menu-button" aria-expanded="false" aria-controls="menu">メニュー</button>
+    <nav id="menu" aria-label="メインメニュー">
+      <ul>
+        <li><a href="#main" aria-current="page">ホーム</a></li>
+        <li>
+          <button type="button" class="sub-toggle" aria-expanded="false" aria-controls="guide">利用案内</button>
+          <ul class="sub" id="guide" hidden>
+            <li><a href="#hours">開館時間</a></li>
+            <li><a href="#card">利用者カード</a></li>
+          </ul>
+        </li>
+        <li><a href="#access">アクセス</a></li>
+        <li><a class="button primary" href="#card">本を予約する</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <h1>ヘッダー</h1>
+  <p class="muted">横一列のナビ、ドロップダウン、固定表示を組み合わせた、架空の図書館のヘッダーです。画面幅を狭めると、メニューがボタンに収まります。</p>
+  <section class="demo" id="hours"><header class="label"><h2>開館時間</h2></header><p>火曜から日曜の9時から19時まで開館しています。月曜は休館日です。</p></section>
+  <section class="demo" id="card"><header class="label"><h2>利用者カード</h2></header><p>氏名と住所を確認できるものをお持ちのうえ、窓口へお越しください。</p></section>
+  <section class="demo" id="access"><header class="label"><h2>アクセス</h2></header><p>駅の北口から徒歩5分です。</p></section>
+  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">メガメニュー</h2></header><div class="x-frame"><div class="x-row"><strong>くらしの道具店</strong><button type="button" class="button" id="x-mega-button" aria-expanded="false" aria-controls="x-mega">商品を探す ▾</button></div><div class="x-mega" id="x-mega" hidden><div><h3>キッチン</h3><ul><li><a href="#x1">鍋</a></li><li><a href="#x1">包丁</a></li></ul></div><div><h3>掃除用品</h3><ul><li><a href="#x1">ほうき</a></li><li><a href="#x1">ふきん・クロス</a></li></ul></div><div><h3>テーマから探す</h3><ul><li><a href="#x1">はじめての一人暮らし</a></li></ul></div></div></div></section>
+  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">2段構成・カテゴリーバー（検索・カートつき）</h2></header><div class="x-frame"><div class="x-row"><strong>くらしの道具店</strong><form role="search" class="row"><label for="x-q" class="visually-hidden">商品を検索</label><input id="x-q" type="search" placeholder="例: 木のへら" style="width:12rem"><button class="button">検索</button></form><a href="#x2">カート（2点）</a></div><nav class="x-row x-line" style="justify-content:start" aria-label="商品カテゴリー"><a href="#x2">キッチン</a><a href="#x2">掃除用品</a><a href="#x2">文房具</a><a href="#x2">ギフト</a></nav></div></section>
+  <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">サイドナビゲーション</h2></header><div class="x-frame x-app"><nav class="x-side" aria-label="予約管理"><strong>予約管理</strong><a href="#x3" aria-current="page">本日の予約</a><a href="#x3">顧客一覧</a><a href="#x3">設定</a></nav><div style="padding:1rem"><h3>本日の予約</h3><p>日常的に使う業務画面では、メニューを常に表示します。</p></div></div></section>
+  <section class="demo" aria-labelledby="x4"><header class="label"><h2 id="x4">タブバー・スクロールで隠れるヘッダー</h2><p class="muted">枠内を下にスクロールするとヘッダーが隠れ、上に戻すと表示されます。</p></header><div class="x-frame x-phone"><div class="x-row x-hide" id="x-top" style="flex:none;min-height:3.75rem"><strong>ウォーキング記録</strong></div><div id="x-scroll" tabindex="0" role="region" aria-label="歩数の記録"><p>月曜 6,200歩</p><p>火曜 8,900歩</p><p>水曜 4,100歩</p><p>木曜 7,300歩</p><p>金曜 9,800歩</p><p>土曜 12,400歩</p><p>日曜 3,600歩</p><p>先週の合計は、52,300歩です。</p></div><nav class="x-tabs" aria-label="アプリのメインメニュー"><a href="#x4" aria-current="page">記録</a><a href="#x4">地図</a><a href="#x4">目標</a><a href="#x4">マイページ</a></nav></div></section>
+  <section class="demo" aria-labelledby="x5"><header class="label"><h2 id="x5">写真に重ねる透過ヘッダー・フローティングヘッダー</h2></header><div class="grid" style="--min:19rem"><div class="x-frame x-photo"><img class="photo" src="img/lake.svg" alt=""><div class="x-row"><strong>海辺の宿</strong><a href="#x5">空室を探す</a></div></div><div class="x-frame x-photo"><img class="photo" src="img/forest.svg" alt=""><div class="x-row floating"><strong>森の宿</strong><a href="#x5">空室を探す</a></div></div></div></section>
+  <section class="demo" aria-labelledby="x6"><header class="label"><h2 id="x6">対象者別の入口・連絡先の強調</h2></header><div class="x-frame"><nav class="x-row small" style="justify-content:end" aria-label="対象者別メニュー"><a href="#x6">患者さま</a><a href="#x6">ご家族の方</a><a href="#x6">医療関係者の方</a></nav><div class="x-row x-line"><strong>みずうみ診療所<br><span class="small muted" lang="en">Mizuumi Clinic</span></strong><span class="row"><span><a href="tel:0000000000">00-0000-0000</a><br><span class="small muted">平日 9時〜17時</span></span><a class="button primary" href="#x6">診察を予約する</a></span></div></div></section>
+</main>
+<script>
+  const menu = document.getElementById('menu');
+  const menuButton = document.getElementById('menu-button');
+  const subToggle = document.querySelector('.sub-toggle');
+  const sub = document.getElementById('guide');
+  const setMenu = (open) => { menu.classList.toggle('open', open); menuButton.setAttribute('aria-expanded', String(open)); };
+  const setSub = (open) => { sub.hidden = !open; subToggle.setAttribute('aria-expanded', String(open)); };
+
+  menuButton.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+  subToggle.addEventListener('click', () => setSub(sub.hidden));
+  menu.addEventListener('click', (event) => { if (event.target.closest('a')) { setSub(false); setMenu(false); } });
+  document.addEventListener('click', (event) => { if (!event.target.closest('.site')) { setSub(false); setMenu(false); } });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    if (!sub.hidden) { setSub(false); subToggle.focus(); }
+    else if (menu.classList.contains('open')) { setMenu(false); menuButton.focus(); }
+  });
+  {
+    const button = document.getElementById('x-mega-button');
+    const mega = document.getElementById('x-mega');
+    const set = (open) => { mega.hidden = !open; button.setAttribute('aria-expanded', String(open)); };
+    button.addEventListener('click', () => set(mega.hidden));
+    mega.parentElement.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !mega.hidden) { set(false); button.focus(); } });
+
+    const area = document.getElementById('x-scroll');
+    let last = 0;
+    area.addEventListener('scroll', () => {
+      if (Math.abs(area.scrollTop - last) < 8) return;
+      document.getElementById('x-top').classList.toggle('gone', area.scrollTop > last && area.scrollTop > 20);
+      last = area.scrollTop;
+    });
+  }
+</script>
+</body>
+</html>

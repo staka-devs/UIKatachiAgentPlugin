@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>トグルスイッチのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  input[role="switch"] { appearance: none; flex: none; position: relative; width: 3.25rem; height: 2rem; min-height: 0; margin: 0; padding: 0; border: 2px solid var(--control); border-radius: 2rem; background: var(--surface); cursor: pointer; transition: background .15s; }
+  input[role="switch"]::before { content: ""; position: absolute; top: 50%; left: .25rem; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--control); translate: 0 -50%; transition: translate .15s; }
+  input[role="switch"]:checked { border-color: var(--accent); background: var(--accent); }
+  input[role="switch"]:checked::before { background: var(--on-accent); translate: 1.25rem -50%; }
+  input[role="switch"]:disabled { opacity: .5; cursor: default; }
+  input[role="switch"][aria-busy="true"]::before { border: 3px solid var(--control); border-top-color: transparent; background: none; animation: spin .8s linear infinite; }
+  @keyframes spin { to { rotate: 360deg; } }
+  .set { display: flex; align-items: center; gap: 1rem; min-height: 4rem; margin: 0; padding: .5rem 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .set > span { flex: 1; font-weight: 700; }
+  .set small { display: block; font-weight: 400; color: var(--muted); font-size: .875rem; }
+  .set svg.tone, .logo { flex: none; }
+  .child { margin-left: 2.5rem; }
+  .logo { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: var(--radius); color: #fff; font-weight: 800; }
+  .home { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.5rem; align-items: center; }
+  .home .photo { transition: filter .3s; }
+  .home .photo.dark { filter: brightness(.35) saturate(.7); }
+  .narrow { max-width: 36rem; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); }
+  th, td { padding: .625rem .75rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+  td .photo { width: 4.5rem; }
+  .word { display: inline-flex; align-items: center; gap: .625rem; }
+  input.day[role="switch"] { width: 5rem; height: 2.5rem; border-color: #26335c; background: #26335c; overflow: hidden; }
+  input.day[role="switch"]::before { width: 1.75rem; height: 1.75rem; background: #f3e5b5; box-shadow: inset -7px 3px 0 #c9b98a; }
+  input.day[role="switch"]:checked { border-color: #35718f; background: linear-gradient(#8ccff0 60%, #a6d98d 0); }
+  input.day[role="switch"]:checked::before { background: #f7b82e; box-shadow: 0 0 0 4px #fff6; translate: 2.75rem -50%; }
+  @media (max-width: 40rem) { .home { grid-template-columns: 1fr; } .child { margin-left: 1rem; } }
+  @media (prefers-reduced-motion: reduce) { input[role="switch"], input[role="switch"]::before { transition: none; } input[role="switch"][aria-busy="true"]::before { animation-duration: 3s; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>トグルスイッチ</h1>
+<p class="muted">架空のスマートホームアプリです。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<section class="demo" aria-labelledby="w1"><header class="label"><h2 id="w1">基本</h2></header><div class="home"><img class="photo" id="room" src="img/living.svg" alt=""><div class="panel"><label class="set"><span>リビングの照明<small id="room-state">点灯中</small></span><input type="checkbox" role="switch" id="light" checked></label></div></div></section>
+<section class="demo" aria-labelledby="w2"><header class="label"><h2 id="w2">設定一覧</h2></header><div class="panel narrow"><label class="set"><svg class="tone" style="--h:25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V10a6 6 0 0112 0v7l2 2H4zM10 21h4"/></svg><span>玄関の開閉を通知<small>開閉のたびに通知</small></span><input type="checkbox" role="switch" checked></label><label class="set"><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s7 7 7 11a7 7 0 01-14 0c0-4 7-11 7-11z"/></svg><span>雨の前に窓の閉め忘れを通知<small>降り始めの約30分前</small></span><input type="checkbox" role="switch"></label><label class="set"><svg class="tone" style="--h:265" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9M7 6a8 8 0 1010 0"/></svg><span>消し忘れを通知<small>外出の10分後</small></span><input type="checkbox" role="switch" checked></label></div></section>
+<section class="demo" aria-labelledby="w3"><header class="label"><h2 id="w3">連携サービス一覧</h2></header><ul class="plain grid"><li class="panel"><label class="set" style="border:0"><i class="logo" style="background:#3a6ea5">天</i><span>そらもよう<small>天気予報</small></span><input type="checkbox" role="switch" checked></label></li><li class="panel"><label class="set" style="border:0"><i class="logo" style="background:#a2492c">買</i><span>かごめも<small>買い物リスト</small></span><input type="checkbox" role="switch"></label></li><li class="panel"><label class="set" style="border:0"><i class="logo" style="background:#5f4b9b">音</i><span>おとばこ<small>音楽再生</small></span><input type="checkbox" role="switch"></label></li></ul></section>
+<section class="demo" aria-labelledby="w4"><header class="label"><h2 id="w4">親子の連動</h2></header><div class="panel narrow"><label class="set"><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10v20H7zM11 19h2"/></svg><span>スマートフォンへの通知<small id="parent-state">2種類の通知を受け取ります</small></span><input type="checkbox" role="switch" id="parent" checked></label><div class="child" id="children"><label class="set"><span>家族の帰宅</span><input type="checkbox" role="switch" checked></label><label class="set"><span>電池残量の低下</span><input type="checkbox" role="switch" checked></label><label class="set"><span>新しい機能</span><input type="checkbox" role="switch"></label></div></div></section>
+<section class="demo" aria-labelledby="w5"><header class="label"><h2 id="w5">処理結果を待つスイッチ</h2></header><div class="panel narrow"><label class="set"><svg class="tone" style="--h:45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 018 0v4"/></svg><span>玄関の施錠<small id="lock-state">解錠中</small></span><input type="checkbox" role="switch" id="lock"></label><label class="set"><svg class="tone" style="--h:10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><span>ガレージの扉を閉める<small id="garage-state">開いています（エラー表示のサンプル）</small></span><input type="checkbox" role="switch" id="garage"></label></div></section>
+<section class="demo" aria-labelledby="w6"><header class="label"><h2 id="w6">表の中のスイッチ</h2></header><div class="scroll" tabindex="0" role="region" aria-label="部屋別のカメラ"><table><thead><tr><th scope="col">映像</th><th scope="col">場所</th><th scope="col">最終検知</th><th scope="col">録画</th></tr></thead><tbody><tr><td><img class="photo" src="img/entrance.svg" alt=""></td><th scope="row">玄関</th><td>3分前</td><td><span class="word"><input type="checkbox" role="switch" data-word aria-label="玄関の録画" checked><span>オン</span></span></td></tr><tr><td><img class="photo" src="img/garden.svg" alt=""></td><th scope="row">庭</th><td>1時間前</td><td><span class="word"><input type="checkbox" role="switch" data-word aria-label="庭の録画" checked><span>オン</span></span></td></tr><tr><td><img class="photo" src="img/hallway.svg" alt=""></td><th scope="row">廊下</th><td>12分前</td><td><span class="word"><input type="checkbox" role="switch" data-word aria-label="廊下の録画"><span>オフ</span></span></td></tr></tbody></table></div></section>
+<section class="demo" aria-labelledby="w7"><header class="label"><h2 id="w7">アイコン・状態の文字つき</h2></header><div class="home"><img class="photo" id="sky" src="img/house.svg" alt=""><label class="set" style="border:0"><input type="checkbox" role="switch" class="day" id="day" checked><span>画面の明るさ<small id="day-state">オン・昼の配色</small></span></label></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  by('light').addEventListener('change', (event) => { by('room').classList.toggle('dark', !event.target.checked); by('room-state').textContent = event.target.checked ? '点灯中' : '消灯中'; });
+
+  const children = [...by('children').querySelectorAll('input')];
+  function family() {
+    const on = by('parent').checked;
+    children.forEach((child) => { child.disabled = !on; });
+    by('parent-state').textContent = on ? `${children.filter((child) => child.checked).length}種類の通知を受け取ります` : 'すべての通知を停止中です。下の設定は保持されます';
+  }
+  by('parent').addEventListener('change', family);
+  by('children').addEventListener('change', family);
+
+  function slow(input, state, working, done, fail) {
+    input.addEventListener('click', (event) => { if (input.getAttribute('aria-busy') === 'true') event.preventDefault(); });
+    input.addEventListener('change', () => {
+      if (input.getAttribute('aria-busy') === 'true') return;
+      const wanted = input.checked;
+      input.checked = !wanted;
+      input.setAttribute('aria-busy', 'true');
+      state.textContent = working;
+      setTimeout(() => {
+        input.removeAttribute('aria-busy');
+        if (!fail) input.checked = wanted;
+        state.textContent = fail ?? done[Number(wanted)];
+        by('status').textContent = state.textContent;
+      }, 1500);
+    });
+  }
+  slow(by('lock'), by('lock-state'), '施錠しています…', ['解錠中', '施錠しました']);
+  slow(by('garage'), by('garage-state'), '扉を閉めています…', [], '閉まりませんでした。障害物がないか確認してください');
+
+  document.querySelectorAll('[data-word]').forEach((input) => input.addEventListener('change', () => { input.nextElementSibling.textContent = input.checked ? 'オン' : 'オフ'; }));
+  by('day').addEventListener('change', (event) => { by('sky').src = `img/${event.target.checked ? 'house' : 'night'}.svg`; by('day-state').textContent = event.target.checked ? 'オン・昼の配色' : 'オフ・夜の配色'; });
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja" data-look="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ドロップダウンメニューのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .anchor { position: relative; width: fit-content; }
+  .popup { position: absolute; top: calc(100% + .25rem); left: 0; z-index: 1; width: 15rem; padding: .5rem; background: var(--surface); border: 1px solid var(--control); border-radius: var(--radius); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+  .popup.end { left: auto; right: 0; }
+  .popup a, .popup [role="menuitem"] { display: flex; align-items: center; width: 100%; min-height: 2.75rem; padding: 0 .75rem; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+  .popup a:hover, .popup [role="menuitem"]:hover { background: var(--accent-soft); }
+  .popup ul { margin: 0; padding: 0; list-style: none; }
+  .popup hr { border: 0; border-top: 1px solid var(--line); }
+  .popup .delete { color: var(--danger); }
+  .popup p { margin: 0; padding: .25rem .75rem .5rem; }
+  .file { display: flex; justify-content: space-between; align-items: center; }
+  .x-wide { width: min(36rem, calc(100vw - 2.5rem)); padding: 1rem; }
+  .x-cols { display: grid; grid-template-columns: 1fr 1fr 11rem; gap: 1rem; }
+  .x-pictures { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+  .x-pictures a { display: block; padding: .5rem; }
+  @media (max-width: 40rem) { .x-cols { grid-template-columns: 1fr 1fr; } .x-cols > :last-child { grid-column: 1 / -1; } .x-pictures a { padding: 0; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>ドロップダウンメニュー</h1>
+  <p class="muted">リンクの一覧と操作の一覧では、実装方法が異なります。</p>
+  <section class="demo" aria-labelledby="account-title"><header class="label"><h2 id="account-title">アカウント（リンクの一覧）</h2><p class="muted">中身は通常のリンクなので、Tabキーで移動できます。</p></header>
+    <div class="anchor">
+      <button type="button" class="button" id="account" aria-expanded="false" aria-controls="account-list">佐藤さんのアカウント ▾</button>
+      <div class="popup" id="account-list" hidden>
+        <p class="small muted">sato@example.com</p>
+        <ul><li><a href="#main">予約履歴</a></li><li><a href="#main">登録情報</a></li></ul>
+        <hr>
+        <a href="#main">ログアウト</a>
+      </div>
+    </div>
+  </section>
+  <section class="demo" aria-labelledby="action-title"><header class="label"><h2 id="action-title">項目への操作（操作の一覧）</h2><p class="muted">矢印、Home、End、Escキーで操作できます。</p></header>
+    <div class="panel file">
+      <span>4月の議事録.pdf</span>
+      <div class="anchor">
+        <button type="button" class="button icon" id="actions" aria-label="「4月の議事録.pdf」の操作" aria-haspopup="menu" aria-expanded="false" aria-controls="action-list">⋯</button>
+        <div class="popup end" id="action-list" role="menu" aria-labelledby="actions" hidden>
+          <button type="button" role="menuitem" tabindex="-1">ダウンロード</button>
+          <button type="button" role="menuitem" tabindex="-1">名前を変更</button>
+          <hr>
+          <button type="button" role="menuitem" tabindex="-1" class="delete">削除</button>
+        </div>
+      </div>
+    </div>
+    <p id="result" role="status"></p>
+  </section>
+  <section class="demo" aria-labelledby="x1"><header class="label"><h2 id="x1">写真つき</h2></header><div class="anchor"><button type="button" class="button" aria-expanded="false" aria-controls="x-m1">客室を選ぶ ▾</button><div class="popup x-wide" id="x-m1" hidden><ul class="x-pictures"><li><a href="#x1"><img class="photo" src="img/lake.svg" alt="">湖側の客室</a></li><li><a href="#x1"><img class="photo" src="img/garden.svg" alt="">庭側の客室</a></li><li><a href="#x1"><img class="photo" src="img/house.svg" alt="">離れ</a></li></ul></div></div></section>
+  <section class="demo" aria-labelledby="x2"><header class="label"><h2 id="x2">対象者別の区分け・特集つき</h2></header><div class="anchor"><button type="button" class="button" aria-expanded="false" aria-controls="x-m2">学ぶ・体験する ▾</button><div class="popup x-wide x-cols" id="x-m2" hidden><div><h3>お子さま向け</h3><ul><li><a href="#x2">工作教室</a></li><li><a href="#x2">自由研究</a></li></ul></div><div><h3>大人向け</h3><ul><li><a href="#x2">夜間講座</a></li><li><a href="#x2">資格講座</a></li></ul></div><div class="panel"><h3>5月の特集</h3><a href="#x2">顕微鏡で見る小さな世界</a></div></div></div></section>
+  <section class="demo" aria-labelledby="x3"><header class="label"><h2 id="x3">検索欄つき</h2></header><div class="anchor"><button type="button" class="button" aria-expanded="false" aria-controls="x-m3">担当店舗を選ぶ ▾</button><div class="popup" id="x-m3" hidden><label for="x-find">店舗名</label><input id="x-find" type="search" autocomplete="off"><p id="x-found" role="status" class="small"></p><ul id="x-shops"><li><a href="#x3">北町店</a></li><li><a href="#x3">北駅前店</a></li><li><a href="#x3">南町店</a></li><li><a href="#x3">みなと店</a></li></ul></div></div></section>
+</main>
+<script>
+  function popup(button, list) {
+    const set = (open) => { list.hidden = !open; button.setAttribute('aria-expanded', String(open)); };
+    button.addEventListener('click', () => set(list.hidden));
+    document.addEventListener('click', (event) => { if (!button.contains(event.target) && !list.contains(event.target)) set(false); });
+    button.parentElement.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !list.hidden) { set(false); button.focus(); } });
+    button.parentElement.addEventListener('focusout', (event) => { if (event.relatedTarget && !button.parentElement.contains(event.relatedTarget)) set(false); });
+    return set;
+  }
+  const setAccount = popup(document.getElementById('account'), document.getElementById('account-list'));
+  document.getElementById('account-list').addEventListener('click', (event) => { if (event.target.closest('a')) setAccount(false); });
+
+  const actions = document.getElementById('actions');
+  const actionList = document.getElementById('action-list');
+  const setActions = popup(actions, actionList);
+  const items = [...actionList.querySelectorAll('[role="menuitem"]')];
+  actions.addEventListener('click', () => { if (!actionList.hidden) items[0].focus(); });
+  actions.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    setActions(true);
+    items.at(event.key === 'ArrowDown' ? 0 : -1).focus();
+  });
+  actionList.addEventListener('keydown', (event) => {
+    const index = items.indexOf(document.activeElement);
+    const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: -1 }[event.key];
+    if (event.key === 'Tab') setActions(false);
+    if (next === undefined) return;
+    event.preventDefault();
+    items.at(next % items.length).focus();
+  });
+  actionList.addEventListener('click', (event) => {
+    const item = event.target.closest('[role="menuitem"]');
+    if (!item) return;
+    setActions(false);
+    actions.focus();
+    document.getElementById('result').textContent = `「${item.textContent}」を選びました（サンプル）`;
+  });
+  {
+    ['x-m1', 'x-m2', 'x-m3'].forEach((id) => {
+      const list = document.getElementById(id);
+      const set = popup(list.previousElementSibling, list);
+      list.addEventListener('click', (event) => { if (event.target.closest('a')) set(false); });
+    });
+    const find = document.getElementById('x-find');
+    const shops = [...document.querySelectorAll('#x-shops li')];
+    const filter = () => {
+      shops.forEach((shop) => { shop.hidden = !shop.textContent.includes(find.value.trim()); });
+      document.getElementById('x-found').textContent = `${shops.filter((shop) => !shop.hidden).length}店`;
+    };
+    find.addEventListener('input', filter);
+    filter();
+  }
+</script>
+</body>
+</html>

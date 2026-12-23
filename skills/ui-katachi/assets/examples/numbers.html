@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja" data-look="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数字で見るのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .num { margin: 0; font-size: 2.5rem; font-weight: 700; line-height: 1.2; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .num small { font-size: 1rem; color: var(--text); }
+  .stat { margin: 0; }
+  .stat dt { font-weight: 600; }
+  .stat dd { margin: 0; }
+  .cardlet svg { width: 2rem; height: 2rem; }
+  .qa { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 2rem; align-items: center; padding: 1.25rem 0; border-bottom: 1px solid var(--line); }
+  .qa p { margin: 0; }
+  .share { display: flex; height: 3rem; border-radius: var(--radius); overflow: hidden; }
+  .share span { display: grid; place-items: center; }
+  .share span:nth-child(1) { background: var(--accent); color: var(--on-accent); }
+  .share span:nth-child(2) { background: var(--accent-soft); border-block: 1px solid var(--control); }
+  .share span:nth-child(3) { background: var(--surface); border: 1px solid var(--control); border-radius: 0 var(--radius) var(--radius) 0; }
+  .bars { display: grid; gap: .5rem; }
+  .bars li { display: grid; grid-template-columns: 7rem 1fr; gap: .75rem; align-items: center; }
+  .bars i { display: flex; align-items: center; justify-content: flex-end; width: var(--w); min-height: 2rem; padding-inline: .5rem; border-radius: 0 4px 4px 0; background: var(--accent); color: var(--on-accent); font-style: normal; font-weight: 700; white-space: nowrap; }
+  .bars .other i { background: var(--surface); border: 1px solid var(--control); color: var(--text); }
+  .tabs { display: flex; gap: .25rem; margin-bottom: 1rem; border-bottom: 1px solid var(--control); }
+  .tabs button { min-height: 2.75rem; padding: 0 1rem; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .tabs [aria-selected="true"] { border-color: var(--accent); font-weight: 700; }
+  .map { display: grid; grid-template-columns: 16rem 1fr; gap: 2rem; align-items: center; }
+  .map svg { width: 100%; }
+  .day li { display: grid; grid-template-columns: 4rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .day p { margin: 0; }
+  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .reveal li { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; } } }
+  @keyframes rise { from { translate: 0 2rem; } }
+  @media (max-width: 40rem) { .qa, .map { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>数字で見る</h1>
+  <p class="muted">架空の運送会社の数値です。注記のないものは、2026年3月末時点のものです。</p>
+  <section class="demo" aria-labelledby="n1"><header class="label"><h2 id="n1">大きな数字・カウントアップ</h2></header><div class="grid"><dl class="stat"><dt>従業員数</dt><dd class="num"><span data-count="184">184</span><small> 人</small></dd></dl><dl class="stat"><dt>年間休日</dt><dd class="num"><span data-count="122">122</span><small> 日</small></dd></dl><dl class="stat"><dt>平均勤続年数</dt><dd class="num"><span data-count="9">9</span><small> 年</small></dd></dl></div><button type="button" class="button" id="replay" style="margin-top:1rem">もう一度再生</button></section>
+  <section class="demo" aria-labelledby="n2"><header class="label"><h2 id="n2">アイコン・イラストつき</h2></header><div class="grid cardlet"><div class="panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg><p class="num">46<small> 台</small></p><h3>配送車両</h3>うち電気自動車12台</div><div class="panel"><svg viewBox="0 0 90 40" style="width:100%;height:4rem" aria-hidden="true"><path fill="#c98a4b" d="M8 14h24v24H8zM34 20h20v18H34zM56 8h26v30H56z"/><path stroke="#7a4d22" stroke-width="2" d="M20 14v24M44 20v18M69 8v30"/></svg><p class="num">3,200<small> 個</small></p><h3>1日の配送個数</h3>2025年度平均</div><div class="panel"><img class="photo" src="img/warehouse.svg" alt="" style="aspect-ratio:16/7"><p class="num">5,400<small> ㎡</small></p><h3>北倉庫の床面積</h3>バスケットボールコート約13面分</div></div></section>
+  <section class="demo" aria-labelledby="n3"><header class="label"><h2 id="n3">Q&A形式</h2></header><div class="qa"><h3>残業はどれくらいありますか</h3><div><p class="num">月14<small> 時間</small></p><p>2025年度の全社平均（月あたり）です。12月は平均26時間でした。</p></div></div><div class="qa"><h3>未経験で入社した人はいますか</h3><div><p class="num">10人中6<small> 人</small></p><p>2025年に入社した10人のうち、6人が異業種の出身です。</p></div></div></section>
+  <section class="demo" aria-labelledby="n4"><header class="label"><h2 id="n4">構成比</h2></header><h3>職種の内訳</h3><div class="share" role="img" aria-label="配送55%、倉庫30%、事務15%"><span style="width:55%">配送 55%</span><span style="width:30%">倉庫 30%</span><span style="width:15%">15%</span></div><p class="small muted">右端は事務（15%）。従業員184人が対象です。</p></section>
+  <section class="demo" aria-labelledby="n5"><header class="label"><h2 id="n5">推移・比較</h2></header><div class="grid" style="--min:20rem"><div class="panel"><h3 style="margin-bottom:.75rem">配送個数（万個）</h3><ul class="plain bars"><li>2023年度<i style="--w:68%">68</i></li><li>2024年度<i style="--w:79%">79</i></li><li>2025年度<i style="--w:91%">91</i></li></ul></div><div class="panel"><h3 style="margin-bottom:.75rem">年間休日（日）</h3><ul class="plain bars"><li>当社<i style="--w:98%">122</i></li><li class="other">比較対象<i style="--w:86%">107</i></li></ul><p class="small muted" style="margin:.75rem 0 0">比較対象は架空の数値です。実際に使う際は、調査名と調査年を明記してください。</p></div></div></section>
+  <section class="demo" aria-labelledby="n6"><header class="label"><h2 id="n6">アンケート結果</h2></header><div class="panel"><h3>休日の過ごし方</h3><p class="small muted">従業員96人が回答（複数回答、2026年2月実施）</p><ol><li>自宅でゆっくり過ごす（61人）</li><li>運動をする（38人）</li><li>料理をする（29人）</li></ol></div></section>
+  <section class="demo" aria-labelledby="n7"><header class="label"><h2 id="n7">タブ切り替え</h2></header><div class="tabs" role="tablist" aria-labelledby="n7"><button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="true">会社概要</button><button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">働き方</button></div><div id="p1" role="tabpanel" aria-labelledby="t1" tabindex="0"><dl class="stat"><dt>創業</dt><dd class="num">41<small> 年</small></dd></dl></div><div id="p2" role="tabpanel" aria-labelledby="t2" tabindex="0" hidden><dl class="stat"><dt>有給休暇の取得日数</dt><dd class="num">13.5<small> 日（1人あたりの年間平均）</small></dd></dl></div></section>
+  <section class="demo" aria-labelledby="n8"><header class="label"><h2 id="n8">地図</h2></header><div class="map"><svg viewBox="0 0 200 200" role="img" aria-label="架空の島の地図。北部に3、中央部に5、南部に2の拠点"><path d="M95 8l40 30-8 38 34 30-16 50-46 36-40-24 8-44-30-26 22-52z" fill="var(--accent-soft)" stroke="var(--control)" stroke-width="2"/><g fill="var(--accent)"><circle cx="100" cy="45" r="16"/><circle cx="96" cy="98" r="20"/><circle cx="98" cy="155" r="13"/></g><g fill="var(--on-accent)" font-size="16" font-weight="700" text-anchor="middle"><text x="100" y="51">3</text><text x="96" y="104">5</text><text x="98" y="161">2</text></g></svg><table><caption class="visually-hidden">地域別の拠点数</caption><tbody><tr><th scope="row">北部</th><td>3か所</td></tr><tr><th scope="row">中央部</th><td>5か所</td></tr><tr><th scope="row">南部</th><td>2か所</td></tr></tbody></table></div></section>
+  <section class="demo" aria-labelledby="n9"><header class="label"><h2 id="n9">1日の流れ（スクロール連動）</h2><p class="muted">2025年度の平均的な平日です。</p></header><ul class="plain day reveal"><li><time>5:30</time><div><h3>始発便が出発</h3><p><strong>8台</strong>が、朝の食材を届けます。</p></div></li><li><time>11:00</time><div><h3>荷物の集中する時間帯</h3><p>1時間に<strong>620個</strong>を仕分けします。</p></div></li><li><time>18:30</time><div><h3>最終便が帰着</h3><p>翌朝に向けて、<strong>46台</strong>分の配車を決めます。</p></div></li></ul></section>
+  <section class="demo" aria-labelledby="n10"><header class="label"><h2 id="n10">要約と詳細ページへのリンク</h2></header><div class="panel row" style="justify-content:space-between"><p style="margin:0"><strong class="num" style="font-size:1.75rem">184</strong> 人の従業員が、<strong class="num" style="font-size:1.75rem">10</strong> か所の拠点から荷物を届けています。</p><a class="button" href="#n1">働き方のデータをすべて見る</a></div></section>
+</main>
+<script>
+  const counters = [...document.querySelectorAll('[data-count]')];
+  function play() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const start = performance.now();
+    requestAnimationFrame(function frame(now) {
+      const rate = Math.min((now - start) / 900, 1);
+      counters.forEach((node) => { node.textContent = Math.round(node.dataset.count * rate); });
+      if (rate < 1) requestAnimationFrame(frame);
+    });
+  }
+  document.getElementById('replay').addEventListener('click', play);
+  play();
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const select = (tab) => { tabs.forEach((item) => { const on = item === tab; item.setAttribute('aria-selected', String(on)); item.tabIndex = on ? 0 : -1; document.getElementById(item.getAttribute('aria-controls')).hidden = !on; }); tab.focus(); };
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (event) => { if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') select(tabs[(index + 1) % tabs.length]); });
+  });
+</script>
+</body>
+</html>

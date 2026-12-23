@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja" data-look="app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>権限リクエストのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.5rem), 1fr)); gap: 0 1.5rem; }
+  .phones .demo { min-width: 0; }
+  .device { --tall: 31rem; }
+  .fill { padding: 1.25rem; }
+  .fill h3 { font-size: 1.25rem; }
+  .map { position: absolute; inset: 0; width: 100%; height: 100%; background: #dfe8d8; }
+  .near { position: absolute; z-index: 1; top: 1rem; left: 50%; translate: -50% 0; width: max-content; }
+  .os { position: absolute; z-index: 3; top: 50%; left: 50%; width: min(17rem, calc(100% - 2rem)); translate: -50% -50%; overflow: hidden; border-radius: var(--radius-l); background: var(--surface); text-align: center; }
+  .os p { margin: 0; padding: 1.125rem 1rem; }
+  .os button { display: block; width: 100%; min-height: 2.875rem; border: 0; border-top: 1px solid var(--line); background: none; color: var(--accent); font: 600 1rem/1.4 system-ui, sans-serif; cursor: pointer; }
+  .os button:hover { background: var(--accent-soft); }
+  .os :focus-visible { outline-offset: -3px; }
+  .why { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .why .photo { width: 100%; }
+  .why ul { width: 100%; margin: 1rem 0; text-align: start; }
+  .why li { display: grid; grid-template-columns: 1.5rem 1fr; gap: .625rem; padding-block: .25rem; }
+  .why li svg { width: 1.375rem; color: var(--accent); }
+  .why .button { width: 100%; margin-top: auto; }
+  .step { display: grid; grid-template-columns: repeat(3, 1fr); gap: .375rem; margin-bottom: 1.25rem; }
+  .step i { height: .3125rem; border-radius: var(--radius-l); background: var(--line); }
+  .step .on { background: var(--accent); }
+  .times { display: grid; gap: .5rem; margin-block: 1rem; }
+  .times label { display: flex; align-items: center; gap: .75rem; min-height: 3.25rem; padding: .25rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+  .times label:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .times svg { width: 1.5rem; }
+  .pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; margin-top: .75rem; }
+  .pick .photo { aspect-ratio: 1; border-radius: 4px; }
+  .pick label { position: relative; cursor: pointer; }
+  .pick input { position: absolute; top: .375rem; right: .375rem; }
+  .pick label:has(:checked) .photo { outline: 4px solid var(--accent); outline-offset: -4px; }
+  .guide { display: grid; gap: 1rem; margin: 1rem 0; padding: 0; counter-reset: g; list-style: none; }
+  .guide li { display: grid; grid-template-columns: 1.75rem 1fr; gap: .625rem; counter-increment: g; }
+  .guide li::before { content: counter(g); display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .mock { display: flex; align-items: center; justify-content: space-between; margin-top: .375rem; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .mock i { width: 2.5rem; height: 1.5rem; border: .1875rem solid #0b7a6f; border-radius: var(--radius-l); background: radial-gradient(circle at 1.55rem .5625rem, #fff .5rem, #0b7a6f .55rem); }
+  .states li { display: grid; grid-template-columns: 2.75rem 1fr auto; gap: .75rem; align-items: center; padding-block: .75rem; border-bottom: 1px solid var(--line); }
+  .states svg.tone { width: 2.75rem; height: 2.75rem; padding: .625rem; }
+  .states .on { color: var(--accent); font-weight: 700; }
+  .towns { margin-top: .5rem; }
+  .towns button { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 3rem; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+  .towns svg { width: 1.25rem; }
+  .rate { display: grid; grid-template-columns: repeat(5, 2.75rem); justify-content: center; }
+  .rate button { height: 2.75rem; padding: 0; border: 0; background: linear-gradient(var(--gold-off) 0 0) center / 1.75rem 1.75rem no-repeat; mask: var(--star) center / 1.75rem no-repeat; cursor: pointer; }
+  .rate button.on { background-image: linear-gradient(var(--gold) 0 0); }
+  .rate button:focus-visible { mask: none; outline-offset: -3px; }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>権限リクエスト</h1>
+<p class="muted">端末の確認画面は、サンプル用に似せて作ったものです。実際の権限は要求しません。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<div class="phones">
+<section class="demo" aria-labelledby="r1"><header class="label"><h2 id="r1">必要な時点での要求・拒否後の代替手段</h2></header><div class="device" id="place"><svg class="map" viewBox="0 0 340 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 330Q120 280 220 340t120-20v170H0z" fill="#9ccbe0"/><path d="M-10 190L350 90M120-10L170 500M250-10L240 330" stroke="#fff" stroke-width="16"/></svg><button type="button" class="button near" id="near"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12zM12 11a2 2 0 100-4 2 2 0 000 4z"/></svg>現在地から探す</button><div class="scrim" id="place-scrim"></div><div class="os" id="place-os" role="dialog" aria-label="位置情報の確認画面（サンプル）"><p><strong>「町の地図」に位置情報の使用を許可しますか</strong><br><span class="small">近くのお店を、近い順に表示するために使用します</span></p><button type="button" data-answer="yes">アプリの使用中は許可</button><button type="button" data-answer="no">許可しない</button></div><div class="sheet" id="towns" hidden><strong id="town-title" tabindex="-1">エリアを選んで探せます</strong><div class="towns"><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12zM12 11a2 2 0 100-4 2 2 0 000 4z"/></svg>湖口駅周辺</button><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12zM12 11a2 2 0 100-4 2 2 0 000 4z"/></svg>中央通り</button><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM16 16l5 5"/></svg>住所・駅名で検索</button></div></div></div></section>
+<section class="demo" aria-labelledby="r2"><header class="label"><h2 id="r2">事前の説明画面</h2></header><div class="device"><div class="fill why"><img class="photo" src="img/night.svg" alt=""><h3 style="margin-top:1rem">霜の予報を、前日にお知らせします</h3><ul class="plain"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V10a6 6 0 0112 0v7l2 2H4zM10 21h4"/></svg>冬の間だけ、週に2回まで</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l4 2M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg>夕方6時にお届け</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>広告は送信しません</li></ul><button type="button" class="button primary" data-say="ここで、端末の確認画面を表示します（サンプル）">次へ</button></div></div></section>
+<section class="demo" aria-labelledby="r3"><header class="label"><h2 id="r3">初期設定への組み込み</h2></header><div class="device"><div class="fill"><div class="step" role="img" aria-label="ステップ 2 / 3"><i class="on"></i><i class="on"></i><i></i></div><h3>水やりの時間を選んでください</h3><div class="times" role="radiogroup" aria-label="水やりの時間"><label><input type="radio" name="time" checked><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s7 7 7 11a7 7 0 01-14 0c0-4 7-11 7-11z"/></svg>朝7時</label><label><input type="radio" name="time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l4 2M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg>夕方5時</label><label><input type="radio" name="time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>週末のみ</label></div><p class="small">選択した時間にお知らせするため、次の画面で通知の許可を確認します。</p><button type="button" class="button primary" style="width:100%" data-say="ここで、通知の許可を確認します（サンプル）">この時間に通知を受け取る</button><button type="button" class="button text" style="width:100%" data-say="通知なしで進みました（サンプル）">通知なしで進む</button></div></div></section>
+<section class="demo" aria-labelledby="r4"><header class="label"><h2 id="r4">範囲を絞った許可</h2></header><div class="device"><div class="fill"><h3>使用する写真だけを選択してください</h3><p class="small">選択しなかった写真に、アプリからアクセスすることはありません。</p><div class="pick" id="pick"><label><img class="photo" src="img/lake.svg" alt="湖"><input type="checkbox" aria-label="湖の写真"></label><label><img class="photo" src="img/dog.svg" alt="犬"><input type="checkbox" checked aria-label="犬の写真"></label><label><img class="photo" src="img/cake.svg" alt="ケーキ"><input type="checkbox" aria-label="ケーキの写真"></label><label><img class="photo" src="img/cat.svg" alt="猫"><input type="checkbox" checked aria-label="猫の写真"></label><label><img class="photo" src="img/forest.svg" alt="森"><input type="checkbox" aria-label="森の写真"></label><label><img class="photo" src="img/dinner.svg" alt="夕食"><input type="checkbox" aria-label="夕食の写真"></label></div><button type="button" class="button primary" id="use" style="width:100%;margin-top:1rem"></button></div></div></section>
+<section class="demo" aria-labelledby="r5"><header class="label"><h2 id="r5">端末の設定への案内</h2></header><div class="device"><div class="fill"><h3>カメラへのアクセスが許可されていません</h3><p class="small">端末の設定から許可できます。</p><ol class="guide"><li><div>下のボタンから設定を開く</div></li><li><div>「町の地図」を選択<div class="mock">町の地図<span aria-hidden="true">›</span></div></div></li><li><div>「カメラ」をオンにする<div class="mock">カメラ<i aria-hidden="true"></i></div></div></li></ol><button type="button" class="button primary" style="width:100%" data-say="ここで、端末の設定を開きます（サンプル）">設定を開く</button><button type="button" class="button text" style="width:100%" data-say="番号の入力画面へ進みます（サンプル）">カメラを使わずに番号を入力</button></div></div></section>
+<section class="demo" aria-labelledby="r6"><header class="label"><h2 id="r6">権限の一覧・後からの許可</h2></header><div class="device"><div class="fill"><h3>アプリの権限</h3><ul class="plain states" id="states"><li><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12zM12 11a2 2 0 100-4 2 2 0 000 4z"/></svg><span><strong>位置情報</strong><br><span class="small">近くのお店の検索</span></span><span class="on">使用中のみ</span></li><li><svg class="tone" style="--h:40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V10a6 6 0 0112 0v7l2 2H4zM10 21h4"/></svg><span><strong>通知</strong><br><span class="small">霜の予報と水やりのお知らせ</span></span><button type="button" class="button" id="start">許可</button></li><li><svg class="tone" style="--h:270" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h5l2-3h4l2 3h5v13H3zM12 17a4 4 0 100-8 4 4 0 000 8z"/></svg><span><strong>カメラ</strong><br><span class="small">葉の写真を撮影</span></span><span>オフ</span></li><li><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5M16 9h.5"/></svg><span><strong>写真</strong><br><span class="small">選択した2枚のみ</span></span><span class="on">一部</span></li></ul><p class="small" style="margin-top:1rem">端末の設定と連動して表示しています。</p></div></div></section>
+<section class="demo" aria-labelledby="r7"><header class="label"><h2 id="r7">レビューの依頼</h2></header><div class="device"><div class="fill why" inert><img class="photo" src="img/vegetables.svg" alt=""><h3 style="margin-top:1rem">収穫の記録が10回になりました</h3><p>最初のトマトの収穫から62日が経ちました。</p></div><div class="scrim"></div><div class="os" role="group" aria-label="レビュー画面（サンプル）"><p><strong>「庭の記録」を評価してください</strong><br><span class="small" id="rate-text">評価はストアに公開されます</span></p><div class="rate" id="rate"><button type="button" aria-label="星1つ"></button><button type="button" aria-label="星2つ"></button><button type="button" aria-label="星3つ"></button><button type="button" aria-label="星4つ"></button><button type="button" aria-label="星5つ"></button></div><button type="button" data-say="評価せずに閉じました（サンプル）">後で</button></div></div></section>
+</div>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  document.querySelectorAll('[data-say]').forEach((button) => button.addEventListener('click', () => { say(button.dataset.say); let note = button.parentElement.querySelector('.told'); if (!note) { note = Object.assign(document.createElement('p'), { className: 'told small' }); note.setAttribute('aria-hidden', 'true'); note.style.margin = '.5rem 0 0'; button.parentElement.append(note); } note.textContent = button.dataset.say; }));
+  const os = (show) => { by('place-os').hidden = by('place-scrim').hidden = !show; };
+  by('near').addEventListener('click', () => { by('towns').hidden = true; os(true); by('place-os').querySelector('button').focus(); });
+  by('place-os').addEventListener('click', (event) => {
+    const answer = event.target.closest('button')?.dataset.answer;
+    if (!answer) return;
+    os(false);
+    by('towns').hidden = false;
+    by('town-title').textContent = answer === 'yes' ? '近くのお店が3件見つかりました' : 'エリアを選んで探せます';
+    by('town-title').focus();
+  });
+  const use = () => { const count = by('pick').querySelectorAll(':checked').length; by('use').textContent = count ? `${count}枚を使用` : '写真なしで進む'; };
+  by('pick').addEventListener('change', use);
+  by('use').addEventListener('click', () => say(`${by('use').textContent}を選択しました（サンプル）`));
+  use();
+  by('start').addEventListener('click', () => { const on = document.createElement('span'); on.className = 'on'; on.textContent = 'オン'; on.tabIndex = -1; by('start').replaceWith(on); on.focus(); say('通知をオンにしました（サンプル）'); });
+  const stars = [...by('rate').children];
+  stars.forEach((star, index) => star.addEventListener('click', () => { stars.forEach((one, i) => { one.classList.toggle('on', i <= index); one.setAttribute('aria-pressed', String(i === index)); }); by('rate-text').textContent = `星${index + 1}つを選択しました（サンプル）`; }));
+</script>
+</body>
+</html>

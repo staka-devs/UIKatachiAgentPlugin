@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日報・作業報告のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 1.5rem; }
+  .pair .demo { min-width: 0; }
+  .write { display: grid; gap: 1rem; }
+  .write .ask label { display: flex; align-items: center; gap: .625rem; margin-bottom: .375rem; font-weight: 600; } .write .ask svg { width: 2rem; height: 2rem; padding: .375rem; }
+  .keep { padding: .625rem .875rem; border-radius: var(--radius); background: var(--accent-soft); font-size: .9375rem; }
+  .time li { display: grid; grid-template-columns: .5rem 1fr auto; gap: .75rem; align-items: center; padding-block: .625rem; border-bottom: 1px solid var(--line); }
+  .time li > i { height: 2.25rem; border-radius: 4px; background: var(--c); }
+  .time select { width: auto; min-width: 0; } .time select[data-kind] { width: 100%; }
+  .day { display: flex; gap: 2px; height: 1.75rem; margin-top: 1rem; border-radius: var(--radius-s); overflow: hidden; background: var(--line); } .day i { background: var(--c); width: var(--w); }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+  .shots figure { margin: 0; } .shots figcaption { margin-bottom: .375rem; font-weight: 600; }
+  .shots .hole { display: grid; place-items: center; align-content: center; gap: .375rem; width: 100%; aspect-ratio: 4 / 3; border: 2px dashed var(--control); border-radius: var(--radius); background: none; color: inherit; font: inherit; cursor: pointer; }
+  .wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .wrap table { width: 100%; border-collapse: collapse; } .wrap th, .wrap td { padding: .5rem .625rem; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; } .wrap tbody th { text-align: start; font-weight: 400; }
+  .mark { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; font-weight: 700; font-size: .8125rem; }
+  .mark.ok { background: light-dark(#d5efdf, #17402a); color: light-dark(#0f5a33, #a6ebbf); } .mark.late { border: 2px solid var(--danger); color: var(--danger); } .mark.rest { color: var(--muted); }
+  .feed { display: grid; gap: 1rem; }
+  .feed article { padding: 1.25rem; } .feed article.read { opacity: 1; background: transparent; box-shadow: none; border: 1px solid var(--line); }
+  .feed header { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; } .feed header > .tag { margin-left: auto; }
+  .trouble { margin: .75rem 0; padding: .75rem 1rem; border-radius: 0 8px 8px 0; background: light-dark(#fff3dc, #33290f); }
+  .feed form { display: flex; gap: .5rem; margin-top: .75rem; } .feed form input { flex: 1; min-width: 0; width: auto; }
+  .feed .answer { display: flex; gap: .625rem; align-items: start; margin-top: .75rem; padding: .625rem .875rem; border-radius: var(--radius); background: var(--bg); }
+  @media (max-width: 40rem) { .shots { grid-template-columns: 1fr; } .feed form { flex-wrap: wrap; } .feed form input { flex-basis: 100%; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>日報・作業報告</h1>
+<p class="muted">架空の修理店の日報です。</p>
+<p id="status" role="status" class="visually-hidden"></p>
+<div class="pair">
+<section class="demo" aria-labelledby="d1"><header class="label"><h2 id="d1">定型の入力欄・下書きと提出</h2></header><form class="panel write" id="write" novalidate><div class="row" style="justify-content:space-between"><strong>5月14日（木）</strong><span class="tag tone" style="--h:40" id="state" role="status">未提出・締め切り 18:00</span></div><div class="keep">昨日入力した「明日の予定」: <strong>椅子の脚を組み直す</strong> <button type="button" class="button text" id="pull">「今日の作業」に追加</button></div><div class="ask"><label for="did"><svg class="tone" style="--h:150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg>今日の作業</label><textarea id="did" rows="2"></textarea><p class="error" id="did-error" role="alert"></p></div><div class="ask"><label for="hard"><svg class="tone" style="--h:40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg>困りごと・相談（なければ空欄）</label><textarea id="hard" rows="2"></textarea></div><div class="ask"><label for="next"><svg class="tone" style="--h:205" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg>明日の予定</label><textarea id="next" rows="2"></textarea></div><div class="row"><button class="button primary" id="send">提出する</button><button type="button" class="button" id="draft">下書きを保存</button></div></form></section>
+<section class="demo" aria-labelledby="d2"><header class="label"><h2 id="d2">作業時間の内訳</h2></header><div class="panel"><div class="row" style="justify-content:space-between"><strong>9:00〜18:00（休憩1時間）</strong><span id="total" role="status"></span></div><ul class="plain time" id="time"></ul><div class="day" id="day" aria-hidden="true"></div><button type="button" class="button" id="more" style="margin-top:1rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>作業を追加</button></div></section>
+</div>
+<section class="demo" aria-labelledby="d3"><header class="label"><h2 id="d3">写真つきの作業報告</h2></header><div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:.875rem"><strong>山手2丁目・雨どいの修理</strong><span class="small" id="shot-text" role="status">あと1枚で提出できます</span></div><div class="shots"><figure><figcaption>作業前</figcaption><img class="photo" src="img/gutter-before.svg" alt="落ち葉が詰まり、一部が欠けた雨どい"><span class="small">9:12・欠損は約30cm</span></figure><figure><figcaption>作業中</figcaption><img class="photo" src="img/gutter-during.svg" alt="はしごに登って雨どいを直す様子"><span class="small">10:40・受け金具を2か所交換</span></figure><figure id="last"><figcaption>作業後</figcaption><button type="button" class="hole" id="shoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h5l2-3h4l2 3h5v13H3zM12 17a4 4 0 100-8 4 4 0 000 8z"/></svg>撮影する</button></figure></div><label class="row" style="margin-top:1rem"><input type="checkbox">写真に位置情報を含める</label></div></section>
+<section class="demo" aria-labelledby="d4"><header class="label"><h2 id="d4">提出状況</h2></header><div class="wrap" tabindex="0" role="region" aria-label="今週の提出状況"><table><thead><tr><th scope="col" style="text-align:start">氏名</th><th scope="col">11 月</th><th scope="col">12 火</th><th scope="col">13 水</th><th scope="col">14 木</th><th scope="col">リマインド</th></tr></thead><tbody id="week"></tbody></table></div><p class="small" style="margin-top:.5rem">✓ 提出済み　未＝期限超過　休＝休暇</p></section>
+<section class="demo" aria-labelledby="d5"><header class="label"><h2 id="d5">日報の一覧・確認と返信</h2></header><div class="row" style="justify-content:space-between;margin-bottom:1rem"><strong id="unread" role="status"></strong><label class="row"><input type="checkbox" id="hide">確認済みを隠す</label></div><div class="feed" id="feed"></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const say = (text) => { by('status').textContent = text; };
+  by('pull').addEventListener('click', () => { by('did').value = `${by('did').value}${by('did').value ? '\n' : ''}椅子の脚を組み直した`; by('pull').disabled = true; by('did').focus(); });
+  by('draft').addEventListener('click', () => { by('state').textContent = `${new Date().toTimeString().slice(0, 5)}に下書きを保存しました・未提出`; });
+  by('write').addEventListener('submit', (event) => { event.preventDefault(); const empty = !by('did').value.trim(); by('did-error').textContent = empty ? '今日の作業を入力してください' : ''; if (empty) { by('did').focus(); return; } by('state').textContent = '✓ 提出しました'; by('state').style.setProperty('--h', 150); by('send').textContent = '修正して再提出'; say('日報を提出しました（サンプル）'); });
+
+  const colors = ['#0b5c56', '#c9682f', '#35618a', '#8a5aa8', '#7d8a2a'];
+  const jobs = [['椅子の修理', 180], ['接客', 90], ['清掃', 60]];
+  const kinds = ['椅子の修理', '接客', '清掃', '仕入れ', '打ち合わせ'];
+  const hours = (minutes) => `${minutes / 60}時間`;
+  function time(focus) {
+    by('time').innerHTML = jobs.map(([name, minutes], i) => `<li><i style="--c:${colors[i]}"></i><select data-kind="${i}" aria-label="${i + 1}件目の作業">${kinds.map((kind) => `<option ${kind === name ? 'selected' : ''}>${kind}</option>`).join('')}</select><select data-time="${i}" aria-label="${i + 1}件目の時間">${Array.from({ length: 32 }, (_, j) => (j + 1) * 15).map((value) => `<option value="${value}" ${value === minutes ? 'selected' : ''}>${hours(value)}</option>`).join('')}</select></li>`).join('');
+    by('day').innerHTML = jobs.map(([, minutes], i) => `<i style="--c:${colors[i]};--w:${minutes / 4.8}%"></i>`).join('');
+    const sum = jobs.reduce((all, job) => all + job[1], 0);
+    by('total').innerHTML = `${hours(sum)} / 8時間・<strong>${sum === 480 ? '✓ 勤務時間と一致しています' : sum > 480 ? `${hours(sum - 480)}超過しています` : `残り${hours(480 - sum)}`}</strong>`;
+    by('more').disabled = jobs.length >= 5;
+    if (focus) by('time').querySelector(focus).focus();
+  }
+  by('time').addEventListener('change', ({ target }) => { const { kind, time: at } = target.dataset; if (kind) jobs[kind][0] = target.value; else jobs[at][1] = +target.value; time(kind ? `[data-kind="${kind}"]` : `[data-time="${at}"]`); });
+  by('more').addEventListener('click', () => { jobs.push([kinds[jobs.length], 30]); time(`[data-kind="${jobs.length - 1}"]`); });
+  time();
+
+  by('shoot').addEventListener('click', () => { by('last').innerHTML = '<figcaption>作業後</figcaption><img class="photo" src="img/gutter-after.svg" alt="交換後、縦どいが付いた雨どい"><span class="small">11:55・通水を確認</span>'; by('shot-text').textContent = '✓ 3枚そろいました'; });
+
+  const marks = { ok: ['ok', '✓', '提出済み'], late: ['late', '未', '未'], rest: ['rest', '休', '休暇'], wait: ['', '−', '受付中'] };
+  by('week').innerHTML = [['森', 1, ['ok', 'ok', 'ok', 'ok']], ['みなと', 2, ['ok', 'rest', 'ok', 'wait']], ['あおい', 3, ['ok', 'ok', 'late', 'wait']], ['里見', 5, ['late', 'ok', 'late', 'wait']]].map(([name, face, list]) => `<tr><th scope="row"><span class="row" style="flex-wrap:nowrap"><img class="avatar" src="img/person-${face}.svg" alt="" style="--size:2rem">${name}</span></th>${list.map((key) => `<td><span class="mark ${marks[key][0]}" role="img" aria-label="${marks[key][2]}">${marks[key][1]}</span></td>`).join('')}<td>${list.includes('late') ? `<button type="button" class="button" aria-label="${name}さんに提出を依頼する">依頼する</button>` : ''}</td></tr>`).join('');
+  by('week').addEventListener('click', (event) => { const button = event.target.closest('button'); if (button) { button.disabled = true; button.textContent = '✓ 送信しました'; say('未提出の日をお知らせしました（サンプル）'); } });
+
+  const reports = [{ who: 'あおい', face: 3, when: '17:40', did: 'ソファの生地を裁断し、半分まで縫製した。', trouble: '生地が不足しています。あと1mあれば、背もたれまで継ぎ目なしで仕上がります。' }, { who: '森', face: 1, when: '17:55', did: '受付 12件。引き取り 3件。', image: 'entrance' }, { who: '日野', face: 6, when: '18:02', did: '雨どいの修理1件。水漏れは解消した。', image: 'gutter-after' }];
+  const el = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text) node.textContent = text; return node; };
+  function feed() {
+    by('unread').textContent = `未確認の日報 ${reports.filter((report) => !report.read).length}件`;
+    by('feed').innerHTML = '';
+    reports.forEach((report, i) => {
+      if (report.read && by('hide').checked) return;
+      const card = el('article', `panel ${report.read ? 'read' : ''}`);
+      card.innerHTML = `<header><img class="avatar" src="img/person-${report.face}.svg" alt=""><span><strong>${report.who}</strong><br><span class="small">${report.when}</span></span>${report.trouble ? '<span class="tag tone" style="--h:40">相談あり</span>' : ''}</header><p style="margin:0">${report.did}</p>${report.image ? `<img class="photo" src="img/${report.image}.svg" alt="" style="width:12rem;margin-top:.75rem">` : ''}${report.trouble ? `<p class="trouble">${report.trouble}</p>` : ''}`;
+      if (report.answer) { const answer = el('div', 'answer'); answer.innerHTML = '<img class="avatar" src="img/person-2.svg" alt="" style="--size:2rem">'; const text = el('span'); text.append(el('strong', '', 'みなと'), document.createElement('br'), report.answer); answer.append(text); card.append(answer); }
+      const form = el('form');
+      form.innerHTML = `<input aria-label="${report.who}さんへの返信" placeholder="返信を入力"><button class="button">返信する</button><button type="button" class="button ${report.read ? '' : 'primary'}" aria-pressed="${!!report.read}">${report.read ? '✓ 確認済み' : '確認しました'}</button>`;
+      form.lastChild.addEventListener('click', () => { report.read = !report.read; feed(); (by('feed').children[i]?.querySelector('[aria-pressed]') ?? by('hide')).focus(); });
+      form.addEventListener('submit', (event) => { event.preventDefault(); const text = form.firstChild.value.trim(); if (!text) { form.firstChild.focus(); return; } report.answer = text; report.read = true; feed(); say(`${report.who}さんに返信しました（サンプル）`); (by('feed').children[i]?.querySelector('input') ?? by('hide')).focus(); });
+      card.append(form);
+      by('feed').append(card);
+    });
+    if (!by('feed').children.length) by('feed').innerHTML = '<div style="text-align:center"><img class="photo" src="img/empty-done.svg" alt="" style="width:11rem;margin:auto">すべて確認しました</div>';
+  }
+  by('hide').addEventListener('change', feed);
+  feed();
+</script>
+</body>
+</html>

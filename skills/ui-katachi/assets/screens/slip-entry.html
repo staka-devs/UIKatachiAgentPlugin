@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>売上伝票の入力 | 湖口商会 販売管理</title>
+<link rel="stylesheet" href="../examples/base.css">
+<link rel="stylesheet" href="screen.css">
+<style>
+  .slip { display: grid; grid-template-columns: 11rem minmax(14rem, 1fr) 9rem minmax(12rem, 1fr); gap: .75rem 1.25rem; }
+  .partner { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; min-height: 3.5rem; margin: 0; padding: .5rem .75rem; background: var(--bg); max-width: none; }
+  .partner .photo { width: 4rem; }
+  .lines { margin-top: 1.25rem; overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+  table { width: 100%; min-width: 56rem; border-collapse: collapse; }
+  th, td { padding: .375rem .5rem; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+  thead th { background: var(--bg); font-size: .875rem; } th.n { text-align: end; }
+  td.v { padding-top: .8125rem; } td .hint { min-height: 1.3em; }
+  .no { width: 2.5rem; color: var(--muted); } .goods { min-width: 18rem; } .rate { width: 5rem; } .money { width: 9rem; } .count { width: 7rem; } .price { width: 8rem; } .delete { width: 3.5rem; }
+  .n input { text-align: end; } tr.now > td { background: var(--accent-soft); } .short { color: var(--danger); font-weight: 600; }
+  .under { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 1.25rem; align-items: start; margin-top: 1.25rem; }
+  .sum { width: 100%; min-width: 0; } .sum th { font-weight: 400; } .sum thead th { background: none; } .sum tbody tr:last-child > * { border: 0; font-size: 1.25rem; font-weight: 700; }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: .375rem 1rem; margin: .5rem 0 0; } .keys dd { margin: 0; }
+  kbd { padding: 0 .375rem; border: 1px solid var(--control); border-bottom-width: 2px; border-radius: 3px; font: inherit; font-size: .8125rem; }
+  .options { position: fixed; z-index: 9; width: min(26rem, calc(100vw - 2rem)); max-height: 18rem; overflow: auto; margin: 0; padding: .25rem 0; border: 1px solid var(--control); background: var(--surface); list-style: none; }
+  .options li { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; align-items: center; gap: .75rem; padding: .375rem .75rem; cursor: pointer; }
+  .options [aria-selected="true"] { background: var(--accent); color: var(--on-accent); } .options [aria-selected="true"] .muted { color: inherit; } .options .photo { width: 3rem; }
+  .save { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-top: 1.25rem; padding: .75rem 1.25rem; border: 1px solid var(--control); background: var(--surface); }
+  .save strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  .done li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+  @media (max-width: 60rem) { .slip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .under { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 40rem) {
+    .slip { grid-template-columns: minmax(0, 1fr); } .under > :first-child { display: none; }
+    /* 狭い画面では、明細1行を1つの入力欄のまとまりにする */
+    .entry, .entry tbody, .entry tr, .entry td { display: block; min-width: 0; width: auto; } .entry thead { display: none; }
+    .entry tr { display: grid; grid-template-columns: 1fr 1fr; padding: .5rem; border-bottom: 2px solid var(--control); } .entry td { padding: .25rem; border: 0; }
+    .entry .goods, .entry .no { grid-column: 1 / -1; } .entry .count::before { content: "数量"; } .entry .price::before { content: "単価（税抜）"; } .entry .count, .entry .price { text-align: start; }
+  }
+</style>
+</head>
+<body>
+<header class="top"><strong>湖口商会 販売管理</strong>
+  <nav aria-label="メインメニュー"><a href="order-management.html">受注</a><a href="#" aria-current="page">売上伝票</a><a href="partner-master.html">取引先</a></nav>
+  <span class="row" style="gap:.5rem"><img class="avatar" src="../examples/img/person-1.svg" alt="">里見（営業部）</span></header>
+<main>
+  <div class="head"><h1>売上伝票の入力</h1><label class="row"><input type="checkbox" id="enter" checked>Enterキーで次の欄へ進む</label></div>
+  <form id="slip" novalidate>
+    <div class="panel slip">
+      <div><label for="date">売上日</label><input id="date" type="date" value="2026-05-14" aria-describedby="date-note"><p class="hint" id="date-note"></p></div>
+      <div><label for="partner">取引先</label><input id="partner" role="combobox" aria-expanded="false" aria-controls="options" aria-autocomplete="list" autocomplete="off" aria-describedby="partner-note"><p class="hint" id="partner-note">コード、名称、カナで検索できます</p></div>
+      <div><label for="staff">担当者</label><select id="staff"><option>里見</option><option>森</option><option>小島</option><option>日野</option></select></div>
+      <div><label for="memo">摘要（任意）</label><input id="memo" autocomplete="off"></div>
+      <p class="partner" id="partner-info"></p>
+    </div>
+    <div class="lines"><table class="entry"><caption class="visually-hidden">伝票の明細</caption><thead><tr><th scope="col">行</th><th scope="col">商品</th><th scope="col" class="n">数量</th><th scope="col" class="n">単価（税抜）</th><th scope="col" class="n">税率</th><th scope="col" class="n">金額（税抜）</th><th scope="col"><span class="visually-hidden">操作</span></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <button type="button" class="button" id="add" style="margin-top:.75rem">行を追加する</button>
+    <div class="under">
+      <div class="panel"><h2>キーボード操作</h2><dl class="keys"><dt><kbd>Enter</kbd></dt><dd>次の欄へ進む（最後の欄では行を追加）</dd><dt><kbd>Shift</kbd> + <kbd>Enter</kbd></dt><dd>前の欄へ戻る</dd><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>上下の行へ移る（候補の表示中は候補を選ぶ）</dd><dt><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dt><dd>伝票を登録する</dd></dl></div>
+      <div class="panel"><h2>税率ごとの合計</h2><table class="sum"><thead><tr><th scope="col">税率</th><th scope="col" class="n">税抜金額</th><th scope="col" class="n">消費税</th></tr></thead><tbody id="sum"></tbody></table></div>
+    </div>
+    <p class="error" id="error" role="alert"></p>
+    <div class="save"><span>合計（税込） <strong id="total">0円</strong></span><span class="row"><button type="button" class="button" id="reset">入力内容を消す</button><button class="button primary">伝票を登録する</button></span></div>
+  </form>
+  <section class="panel" style="margin-top:1.25rem" aria-labelledby="done-title"><h2 id="done-title">今日登録した伝票</h2><ul class="plain done" id="done"><li class="muted">まだありません</li></ul></section>
+  <p class="note">サンプル用の架空のデータです。今日の日付は2026年5月14日、4月分は締め済みとしています。伝票は実際には保存されません。</p>
+</main>
+<ul class="options" id="options" role="listbox" aria-label="候補" hidden></ul>
+<p class="visually-hidden" id="say" role="status"></p>
+<script>
+  const by = (id) => document.getElementById(id); const form = by('slip');
+  const yen = (value) => `${value.toLocaleString()}円`;
+  const norm = (text) => text.normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 96)).trim();
+  const digits = (text) => { const value = text.normalize('NFKC').replace(/[,\s円]/g, '').replace(/^[ー−‐]/, '-'); return /^-?\d+$/.test(value) ? +value : NaN; };
+  const partners = [{ code: '000120', name: '株式会社みなと食堂', kana: 'ミナトショクドウ', img: 'shop', close: '20日締め・翌月末払い' }, { code: '000121', name: '並木町カフェ', kana: 'ナミキチョウカフェ', img: 'lounge', close: '月末締め・翌月末払い' }, { code: '000122', name: '有限会社山手旅館', kana: 'ヤマテリョカン', img: 'washitsu', close: '20日締め・翌月末払い' }, { code: '000123', name: '川辺ガーデン株式会社', kana: 'カワベガーデン', img: 'garden', close: '月末締め・翌々月10日払い' }, { code: '000124', name: '北町文具店', kana: 'キタマチブングテン', img: 'paper-shelf', close: '月末締め・翌月末払い' }];
+  const goods = [{ code: 'A-0012', name: '赤土の湯のみ', kana: 'アカツチノユノミ', img: 'mug', price: 1800, rate: 10, stock: 42 }, { code: 'A-0031', name: '藍色の大皿', kana: 'アイイロノオオザラ', img: 'plate', price: 4200, rate: 10, stock: 6 }, { code: 'A-0045', name: '急須', kana: 'キュウス', img: 'teapot', price: 5400, rate: 10, stock: 12 }, { code: 'B-0008', name: '湯沸かし', kana: 'ユワカシ', img: 'kettle', price: 7800, rate: 10, stock: 3 }, { code: 'C-0102', name: '葉柄の布バッグ', kana: 'ハガラノヌノバッグ', img: 'tote', price: 2600, rate: 10, stock: 80 }, { code: 'F-0003', name: '野菜の詰め合わせ', kana: 'ヤサイノツメアワセ', img: 'vegetables', price: 2400, rate: 8, stock: 15 }];
+  let partner = null, lines = [], number = 481, active = null, hits = [], at = -1;
+  const blank = () => ({ key: crypto.randomUUID?.() ?? String(Math.random()), item: null, text: '', count: '', price: '' });
+
+  function draw(focus) {
+    by('rows').innerHTML = lines.map((line, i) => `<tr data-i="${i}"><td class="no v">${i + 1}</td>
+      <td class="goods"><input data-f="goods" role="combobox" aria-expanded="false" aria-controls="options" aria-autocomplete="list" autocomplete="off" aria-label="${i + 1}行目の商品" aria-describedby="g${i}"><p class="hint" id="g${i}"></p></td>
+      <td class="count n"><input data-f="count" inputmode="text" autocomplete="off" aria-label="${i + 1}行目の数量" aria-describedby="c${i}"><p class="hint" id="c${i}"></p></td>
+      <td class="price n"><input data-f="price" inputmode="numeric" autocomplete="off" aria-label="${i + 1}行目の単価"></td><td class="n v rate" data-o="rate"></td><td class="n v money" data-o="sum"></td>
+      <td class="delete"><button type="button" class="button icon" data-del="${i}" aria-label="${i + 1}行目を削除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></td></tr>`).join('');
+    lines.forEach((line, i) => { const row = by('rows').rows[i]; row.querySelector('[data-f=goods]').value = line.text; row.querySelector('[data-f=count]').value = line.count; row.querySelector('[data-f=price]').value = line.price; });
+    calc(); if (focus) focus();
+  }
+  function calc() {
+    const base = { 10: 0, 8: 0 };
+    lines.forEach((line, i) => {
+      const row = by('rows').rows[i]; const { item } = line; const count = digits(line.count), price = digits(line.price); const ok = item && !isNaN(count) && !isNaN(price);
+      by(`g${i}`).textContent = item ? `${item.name}（在庫 ${item.stock}点）` : ''; const lack = item && count > item.stock;
+      by(`c${i}`).textContent = lack ? `${count - item.stock}点不足` : count < 0 ? '返品' : ''; by(`c${i}`).className = `hint ${lack ? 'short' : ''}`;
+      row.querySelector('[data-o=rate]').textContent = item ? `${item.rate}%${item.rate === 8 ? ' ※' : ''}` : ''; row.querySelector('[data-o=sum]').textContent = ok ? yen(count * price) : '';
+      if (ok) base[item.rate] += count * price;
+    });
+    // 消費税の端数処理は、1枚の伝票につき税率ごとに1回だけ行う。行ごとに丸めて足さない
+    const tax = { 10: Math.trunc(base[10] / 10), 8: Math.trunc(base[8] * 8 / 100) }; const all = base[10] + base[8] + tax[10] + tax[8];
+    by('sum').innerHTML = [10, 8].map((rate) => `<tr><th scope="row">${rate}%${rate === 8 ? '（※軽減税率）' : ''}</th><td class="n">${yen(base[rate])}</td><td class="n">${yen(tax[rate])}</td></tr>`).join('') + `<tr><th scope="row">税込</th><td class="n" colspan="2">${yen(all)}</td></tr>`;
+    by('total').textContent = yen(all); return all;
+  }
+  function date() {
+    const value = by('date').value; const closed = value && value < '2026-05-01';
+    by('date-note').textContent = !value ? '売上日を入力してください' : closed ? '4月分は締め済みです。5月1日以降を指定してください' : new Date(`${value}T00:00`).toLocaleDateString('ja-JP-u-ca-japanese', { era: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    by('date-note').className = value && !closed ? 'hint' : 'error'; by('date').setAttribute('aria-invalid', String(!value || closed)); return value && !closed;
+  }
+  function showPartner() { by('partner-info').innerHTML = partner ? `<img class="photo" src="../examples/img/${partner.img}.svg" alt=""><strong>${partner.name}</strong><span>コード ${partner.code}</span><span>${partner.close}</span><span>消費税の端数は切り捨て</span>` : '<span class="muted">取引先を選ぶと、締め日と支払条件が表示されます</span>'; }
+
+  // 候補の表示。取引先と商品で共用する
+  const isGoods = (input) => input.dataset.f === 'goods';
+  function open(input) {
+    active = input; const word = norm(input.value); const all = isGoods(input) ? goods : partners;
+    hits = all.filter((one) => !word || [one.code, one.code.replace('-', ''), one.name, one.kana].some((text) => norm(text).includes(word)));
+    at = hits.length && word ? 0 : -1; const box = by('options');
+    box.innerHTML = hits.map((one, i) => `<li role="option" id="o${i}" aria-selected="${i === at}"><img class="photo" src="../examples/img/${one.img}.svg" alt=""><span>${one.name}<br><span class="small muted">${one.code}</span></span><span class="small">${isGoods(input) ? yen(one.price) : ''}</span></li>`).join('');
+    box.hidden = !hits.length; input.setAttribute('aria-expanded', String(!!hits.length)); if (!hits.length) { mark(); by('say').textContent = '一致する候補がありません'; return; }
+    const rect = input.getBoundingClientRect(); box.style.left = `${Math.max(8, Math.min(rect.left, innerWidth - box.offsetWidth - 8))}px`; const below = innerHeight - rect.bottom; box.style.top = below > box.offsetHeight + 8 || rect.top < box.offsetHeight ? `${rect.bottom + 2}px` : `${rect.top - box.offsetHeight - 2}px`; mark();
+  }
+  const mark = () => { [...by('options').children].forEach((li, i) => li.setAttribute('aria-selected', String(i === at))); if (at >= 0) { active.setAttribute('aria-activedescendant', `o${at}`); by(`o${at}`).scrollIntoView({ block: 'nearest' }); } else active?.removeAttribute('aria-activedescendant'); };
+  const shut = () => { by('options').hidden = true; active?.setAttribute('aria-expanded', 'false'); active?.removeAttribute('aria-activedescendant'); active = null; };
+  function take(input, one) {
+    if (isGoods(input)) { const line = lines[input.closest('tr').dataset.i]; line.item = one; line.text = input.value = one.code; line.price = String(one.price); input.closest('tr').querySelector('[data-f=price]').value = line.price; if (!line.count) { line.count = '1'; input.closest('tr').querySelector('[data-f=count]').value = '1'; } calc(); }
+    else { partner = one; input.value = `${one.code} ${one.name}`; showPartner(); }
+    input.removeAttribute('aria-invalid'); shut();
+  }
+
+  // 欄の移動
+  const fields = () => [...form.querySelectorAll('.slip input, .slip select, #rows input')];
+  const focusRow = (i, name = 'goods') => { const input = by('rows').rows[i]?.querySelector(`[data-f=${name}]`); input?.focus(); input?.select(); };
+  form.addEventListener('keydown', (event) => {
+    if (event.isComposing || event.keyCode === 229) return; // 日本語の変換を確定するEnterでは何もしない
+    const t = event.target; const combo = t.getAttribute('role') === 'combobox'; const shown = combo && !by('options').hidden;
+    if (event.key === 'Enter' && event.ctrlKey) { event.preventDefault(); if (shown && at >= 0) take(t, hits[at]); register(); return; }
+    if (shown && event.key === 'Escape') { event.preventDefault(); shut(); return; }
+    if (combo && ['ArrowDown', 'ArrowUp'].includes(event.key) && (shown || !t.value || t.id === 'partner')) { event.preventDefault(); if (!shown) { open(t); return; } at = (at + (event.key === 'ArrowDown' ? 1 : hits.length - (at < 0 ? 0 : 1))) % hits.length; mark(); return; }
+    if (t.dataset.f && ['ArrowDown', 'ArrowUp'].includes(event.key)) { event.preventDefault(); shut(); focusRow(+t.closest('tr').dataset.i + (event.key === 'ArrowDown' ? 1 : -1), t.dataset.f); return; }
+    if (event.key === 'Tab' && shown) { if (at >= 0 && t.value) take(t, hits[at]); else shut(); return; }
+    if (event.key !== 'Enter' || !t.matches('input:not([type=checkbox]), select')) return;
+    event.preventDefault(); // Enterで伝票を送信しない
+    if (shown && at >= 0) { take(t, hits[at]); if (!by('enter').checked) return; }
+    if (!by('enter').checked) return;
+    const all = fields(); const next = all.indexOf(t) + (event.shiftKey ? -1 : 1);
+    if (next >= all.length) { lines.push(blank()); draw(() => focusRow(lines.length - 1)); } else if (next >= 0) { all[next].focus(); all[next].select?.(); }
+  });
+  form.addEventListener('input', (event) => {
+    const t = event.target; by('error').textContent = '';
+    if (t.id === 'date') date();
+    if (t.id === 'partner') { partner = null; showPartner(); open(t); }
+    if (t.dataset.f) { const line = lines[t.closest('tr').dataset.i]; if (t.dataset.f === 'goods') { line.text = t.value; line.item = null; calc(); open(t); } else { line[t.dataset.f] = t.value; calc(); } t.removeAttribute('aria-invalid'); }
+  });
+  form.addEventListener('focusin', (event) => { document.querySelectorAll('tr.now').forEach((row) => row.classList.remove('now')); event.target.closest('#rows tr')?.classList.add('now'); });
+  form.addEventListener('focusout', (event) => {
+    const t = event.target; if (active === t) { const exact = hits.find((one) => norm(one.code).replace('-', '') === norm(t.value).replace('-', '')); if (exact) take(t, exact); else shut(); }
+    if (['count', 'price'].includes(t.dataset.f) && t.value) { const value = digits(t.value); if (isNaN(value)) t.setAttribute('aria-invalid', 'true'); else { t.value = value; lines[t.closest('tr').dataset.i][t.dataset.f] = String(value); } }
+  });
+  by('options').addEventListener('mousedown', (event) => { event.preventDefault(); const li = event.target.closest('li'); if (li) take(active, hits[+li.id.slice(1)]); });
+  addEventListener('scroll', (event) => { if (event.target !== by('options')) shut(); }, true); addEventListener('resize', shut);
+  by('add').addEventListener('click', () => { lines.push(blank()); draw(() => focusRow(lines.length - 1)); });
+  by('rows').addEventListener('click', (event) => { const i = event.target.closest('[data-del]')?.dataset.del; if (i === undefined) return; lines.splice(i, 1); if (!lines.length) lines.push(blank()); draw(() => focusRow(Math.min(i, lines.length - 1))); by('say').textContent = `${+i + 1}行目を削除しました`; });
+
+  const empty = (line) => !line.item && !line.text.trim() && !line.count && !line.price;
+  function clear() { partner = null; by('partner').value = ''; by('memo').value = ''; lines = [blank(), blank(), blank()]; showPartner(); draw(); }
+  function register() {
+    const bad = (input, text) => { by('error').textContent = text; input.setAttribute('aria-invalid', 'true'); input.focus(); };
+    if (!date()) return bad(by('date'), by('date-note').textContent);
+    if (!partner) return bad(by('partner'), '取引先を候補から選んでください');
+    if (lines.every(empty)) return bad(by('rows').querySelector('input'), '商品を1行以上入力してください');
+    for (const [i, line] of lines.entries()) {
+      if (empty(line)) continue; const cell = (name) => by('rows').rows[i].querySelector(`[data-f=${name}]`);
+      if (!line.item) return bad(cell('goods'), `${i + 1}行目の商品を候補から選んでください`);
+      if (!digits(line.count)) return bad(cell('count'), `${i + 1}行目の数量を、0以外の整数で入力してください`);
+      if (isNaN(digits(line.price))) return bad(cell('price'), `${i + 1}行目の単価を整数で入力してください`);
+    }
+    number++; const id = `S-${String(number).padStart(6, '0')}`; const all = by('total').textContent; if (number === 482) by('done').innerHTML = '';
+    by('done').insertAdjacentHTML('afterbegin', `<li><span><strong>${id}</strong>　${partner.name}</span><span class="n">${all}</span></li>`);
+    // 続けて入力できるように、売上日と担当者は残して最初の欄へ戻る
+    clear(); by('partner').focus(); shut(); by('say').textContent = `伝票${id}を${all}で登録しました。続けて次の伝票を入力できます`;
+  }
+  form.addEventListener('submit', (event) => { event.preventDefault(); register(); });
+  by('reset').addEventListener('click', () => { if ((!partner && lines.every(empty)) || confirm('入力中の内容を消しますか?')) { clear(); by('partner').focus(); } });
+  addEventListener('beforeunload', (event) => { if (partner || !lines.every(empty)) event.preventDefault(); });
+  by('enter').addEventListener('change', (event) => { by('say').textContent = `Enterキーでの移動を${event.target.checked ? 'オン' : 'オフ'}にしました`; });
+  lines = [blank(), blank(), blank()]; draw(); showPartner(); date();
+</script>
+</body>
+</html>

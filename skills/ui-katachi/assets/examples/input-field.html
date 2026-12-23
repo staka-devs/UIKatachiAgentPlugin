@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja" data-look="public">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>入力欄のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  form, .narrow { max-width: 34rem; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .zip { display: flex; gap: .5rem; align-items: center; }
+  .zip input { width: 9rem; min-width: 0; }
+  .zip .button, .secret .button { flex: none; }
+  .birth { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+  .birth input { width: 4.5rem; }
+  .birth div:first-child input { width: 6.5rem; }
+  .fruit { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); gap: 1rem; }
+  .fruit label { position: relative; padding: .625rem; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+  .fruit label:has(:checked) { outline: 3px solid var(--accent); background: var(--accent-soft); }
+  .fruit label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 4px; }
+  .fruit span { display: block; margin: .5rem 0 0; }
+  .fruit input { position: absolute; top: 1rem; left: 1rem; }
+  .line { display: grid; grid-template-columns: 5rem 1fr auto; gap: 1rem; align-items: center; }
+  .step { display: flex; }
+  .step input { width: 3.5rem; text-align: center; border-radius: 0; margin-inline: -1px; }
+  .step .button { min-width: 2.75rem; }
+  .secret { display: flex; gap: .5rem; }
+  .meter { height: .5rem; margin-top: .5rem; border-radius: var(--radius-l); background: var(--line); overflow: hidden; }
+  .meter i { display: block; width: 0; height: 100%; background: var(--accent); }
+  .meter.over i { background: var(--danger); }
+  .light { display: grid; grid-template-columns: 16rem 1fr; gap: 1.5rem; align-items: center; }
+  input[type="range"] { width: 100%; min-height: 2.75rem; accent-color: var(--accent); }
+  .unit { display: flex; align-items: stretch; width: fit-content; border: 1px solid var(--control); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+  .unit input { width: 9rem; border: 0; border-radius: 0; text-align: right; font-size: 1.25rem; font-weight: 700; }
+  .unit span { display: grid; place-items: center; padding: 0 1rem; background: var(--accent-soft); font-weight: 700; }
+  .coins { display: flex; gap: .25rem; flex-wrap: wrap; margin-top: 1rem; }
+  .coins i { width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 3px solid #b27a14; background: #f1c04c; box-shadow: inset 0 0 0 3px #f8dc8c; }
+  @media (max-width: 40rem) { .pair, .light { grid-template-columns: 1fr; } .line { grid-template-columns: 4rem 1fr; } .line .step { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>入力欄</h1>
+<p class="muted">架空の果樹園の申し込みフォームです。入力内容は送信されません。</p>
+<section class="demo" aria-labelledby="i1"><header class="label"><h2 id="i1">郵便番号からの住所入力</h2></header><div class="panel narrow"><label for="zip">郵便番号</label><p class="small muted" id="zip-hint">サンプルは000-0001です。ハイフンは省略できます。</p><div class="zip"><input id="zip" inputmode="numeric" autocomplete="postal-code" aria-describedby="zip-hint"><button type="button" class="button" id="lookup">住所を自動入力</button></div><p id="zip-status" role="status"></p><label for="town">住所</label><input id="town" autocomplete="street-address"></div></section>
+<section class="demo" aria-labelledby="i2"><header class="label"><h2 id="i2">氏名とフリガナ</h2></header><div class="pair narrow"><div><label for="name">氏名</label><input id="name" autocomplete="name"></div><div><label for="kana">フリガナ</label><input id="kana" aria-describedby="kana-hint"><p class="small muted" id="kana-hint">ひらがなで入力すると、カタカナに変換します。</p></div></div></section>
+<section class="demo" aria-labelledby="i3"><header class="label"><h2 id="i3">入力ミスの検出</h2></header><div class="narrow"><label for="mail">メールアドレス</label><input id="mail" type="email" autocomplete="email" placeholder="例: name@example.com"><p id="mail-tip" role="status"></p></div></section>
+<section class="demo" aria-labelledby="i4"><header class="label"><h2 id="i4">生年月日（3つの入力欄）</h2></header><fieldset aria-describedby="birth-hint birth-error" id="birth"><legend>生年月日</legend><p class="small muted" id="birth-hint">例: 1988年3月27日</p><div class="birth"><div><label for="year">年</label><input id="year" inputmode="numeric" autocomplete="bday-year" maxlength="4"></div><div><label for="month">月</label><input id="month" inputmode="numeric" autocomplete="bday-month" maxlength="2"></div><div><label for="day">日</label><input id="day" inputmode="numeric" autocomplete="bday-day" maxlength="2"></div><button type="button" class="button" id="birth-check">確認する</button></div><p id="birth-error" role="status"></p></fieldset></section>
+<section class="demo" aria-labelledby="i5"><header class="label"><h2 id="i5">選択カード</h2></header><fieldset><legend>参加したい作業</legend><div class="fruit"><label><img class="photo" src="img/olive.svg" alt=""><input type="radio" name="job" checked><span>オリーブの収穫</span></label><label><img class="photo" src="img/shears.svg" alt=""><input type="radio" name="job"><span>枝の剪定</span></label><label><img class="photo" src="img/planter.svg" alt=""><input type="radio" name="job"><span>苗木の植え付け</span></label><label><img class="photo" src="img/market.svg" alt=""><input type="radio" name="job"><span>朝市の手伝い</span></label></div></fieldset></section>
+<section class="demo" aria-labelledby="i6"><header class="label"><h2 id="i6">入力候補の表示</h2></header><div class="narrow"><label for="station">最寄り駅</label><input id="station" list="stations" autocomplete="off" aria-describedby="station-hint"><datalist id="stations"><option value="湖口駅"><option value="湖北駅"><option value="並木町駅"><option value="港駅"><option value="山手駅"></datalist><p class="small muted" id="station-hint">「湖」と入力すると、候補が2件表示されます。一覧にない駅も、そのまま入力できます。</p></div></section>
+<section class="demo" aria-labelledby="i7"><header class="label"><h2 id="i7">数量の増減</h2></header><div class="panel narrow line"><img class="photo" src="img/vegetables.svg" alt=""><div><strong id="box-name">野菜セット</strong><br>1箱2,400円・5箱まで<br><strong id="total" role="status">合計 2,400円</strong></div><div class="step"><button type="button" class="button" data-step="-1" aria-label="野菜セットを1つ減らす">−</button><input id="count" inputmode="numeric" value="1" aria-label="野菜セットの数量"><button type="button" class="button" data-step="1" aria-label="野菜セットを1つ増やす">＋</button></div></div></section>
+<section class="demo" aria-labelledby="i8"><header class="label"><h2 id="i8">パスワードの表示切り替え</h2></header><div class="narrow"><label for="password">新しいパスワード</label><p class="small muted" id="password-hint">15文字以上。覚えやすい単語を4つつなげる方法もあります。</p><div class="secret"><input id="password" type="password" autocomplete="new-password" aria-describedby="password-hint"><button type="button" class="button" id="reveal" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z"/></svg><span>表示</span></button></div></div></section>
+<section class="demo" aria-labelledby="i9"><header class="label"><h2 id="i9">文字数の表示</h2></header><div class="narrow"><label for="note">当日のご要望</label><textarea id="note" rows="3" aria-describedby="left"></textarea><div class="meter" id="meter" aria-hidden="true"><i></i></div><p id="left" class="small"></p><span id="left-status" role="status" class="visually-hidden"></span></div></section>
+<section class="demo" aria-labelledby="i10"><header class="label"><h2 id="i10">スライダー</h2></header><div class="panel light"><img class="photo" id="room" src="img/living.svg" alt=""><div><label for="lamp">作業小屋の明るさ <output id="lamp-value" for="lamp"></output></label><input id="lamp" type="range" min="10" max="100" step="5" value="70"><div class="row small" style="justify-content:space-between" aria-hidden="true"><span>暗い</span><span>明るい</span></div></div></div></section>
+<section class="demo" aria-labelledby="i11"><header class="label"><h2 id="i11">金額と単位</h2></header><div class="narrow"><label for="money">果樹の保全への寄付額</label><div class="unit"><input id="money" inputmode="numeric" value="3,000"><span id="yen">円</span></div><div class="coins" id="coins" aria-hidden="true"></div><p id="money-text" role="status"></p></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const digits = (text) => text.normalize('NFKC').replace(/[^\d]/g, '');
+  by('lookup').addEventListener('click', () => {
+    const zip = digits(by('zip').value);
+    const found = zip === '0000001';
+    by('zip-status').textContent = zip.length !== 7 ? '7桁の数字で入力してください。' : found ? '住所を入力しました。続けて番地を入力してください。' : '該当する住所がありません。住所を直接入力してください。';
+    if (found) by('town').value = '架空県湖口市並木町';
+    if (zip.length === 7) by('town').focus();
+  });
+  by('kana').addEventListener('change', (event) => { event.target.value = event.target.value.normalize('NFKC').replace(/[ぁ-ゖ]/g, (char) => String.fromCharCode(char.charCodeAt(0) + 96)); });
+
+  const wrong = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'exmaple.com': 'example.com', 'yaho.co.jp': 'yahoo.co.jp' };
+  by('mail').addEventListener('change', () => {
+    const [name, host = ''] = by('mail').value.split('@');
+    const fixed = wrong[host.toLowerCase()];
+    by('mail-tip').textContent = '';
+    if (!fixed) return;
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'button', textContent: `${name}@${fixed} に修正` });
+    button.addEventListener('click', () => { by('mail').value = `${name}@${fixed}`; by('mail-tip').textContent = '修正しました'; by('mail').focus(); });
+    by('mail-tip').append('入力ミスの可能性があります。 ', button);
+  });
+
+  by('birth-check').addEventListener('click', () => {
+    const [year, month, day] = ['year', 'month', 'day'].map((id) => Number(digits(by(id).value)));
+    const date = new Date(year, month - 1, day);
+    const valid = year > 1899 && date.getMonth() === month - 1 && date.getDate() === day && date <= new Date();
+    by('birth-error').className = valid ? '' : 'error';
+    by('birth-error').textContent = valid ? `${year}年${month}月${day}日で登録します` : '正しい日付を、今日以前の範囲で入力してください。';
+    ['year', 'month', 'day'].forEach((id) => by(id).setAttribute('aria-invalid', String(!valid)));
+    if (!valid) by('year').focus();
+  });
+
+  const count = by('count');
+  const total = (value) => { count.value = Math.min(5, Math.max(1, value || 1)); by('total').textContent = `合計 ${(count.value * 2400).toLocaleString('ja-JP')}円`; };
+  document.querySelectorAll('[data-step]').forEach((button) => button.addEventListener('click', () => total(Number(count.value) + Number(button.dataset.step))));
+  count.addEventListener('change', () => total(Number(digits(count.value))));
+
+  by('reveal').addEventListener('click', () => {
+    const show = by('password').type === 'password';
+    by('password').type = show ? 'text' : 'password';
+    by('reveal').setAttribute('aria-pressed', String(show));
+  });
+
+  let timer;
+  function left() {
+    const rest = 60 - [...by('note').value].length;
+    by('left').textContent = rest < 0 ? `${-rest}文字超えています` : `残り${rest}文字`;
+    by('left').className = rest < 0 ? 'small error' : 'small';
+    by('meter').classList.toggle('over', rest < 0);
+    by('meter').firstElementChild.style.width = `${Math.min(100, (60 - rest) / .6)}%`;
+    clearTimeout(timer);
+    timer = setTimeout(() => { by('left-status').textContent = by('note').value ? by('left').textContent : ''; }, 1000);
+  }
+  by('note').addEventListener('input', left);
+  left();
+
+  const lamp = () => { by('lamp-value').textContent = `${by('lamp').value}%`; by('lamp').setAttribute('aria-valuetext', `${by('lamp').value}%`); by('room').style.filter = `brightness(${.25 + by('lamp').value / 120})`; };
+  by('lamp').addEventListener('input', lamp);
+  lamp();
+
+  function money() {
+    const value = Number(digits(by('money').value));
+    by('money').value = value.toLocaleString('ja-JP');
+    by('coins').innerHTML = '<i></i>'.repeat(Math.min(20, Math.round(value / 500)));
+    by('money-text').textContent = value < 500 ? '500円から承ります。' : `苗木を約${Math.floor(value / 500)}本育てられます。`;
+  }
+  by('money').addEventListener('change', money);
+  money();
+</script>
+</body>
+</html>

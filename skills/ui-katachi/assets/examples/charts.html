@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>グラフのサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  :root { --s1: light-dark(#257de0, #338ced); --s2: light-dark(#f47230, #e76624); --s3: light-dark(#00b894, #00a888); --s4: light-dark(#f2a600, #d28e05); --s5: light-dark(#ee7fac, #e24d8b); --grid: light-dark(#e7e7e7, #35413f); --wash: light-dark(#cce3fd, #0f3563); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 1.5rem; }
+  .two .demo { min-width: 0; }
+  .plot { position: relative; margin-block: .75rem; }
+  .plot svg { display: block; overflow: visible; }
+  .plot text { fill: var(--muted); font: .75rem system-ui, sans-serif; }
+  .plot .ink { fill: var(--text); font-weight: 700; font-size: .8125rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .875rem; }
+  .legend i { display: inline-block; width: .75rem; height: .75rem; margin-right: .375rem; border-radius: 3px; background: var(--c); vertical-align: -.05em; }
+  .tip { position: fixed; z-index: 9; padding: .375rem .625rem; border-radius: var(--radius-s); background: #17211f; color: #fff; font-size: .8125rem; line-height: 1.5; pointer-events: none; white-space: pre; }
+  [data-tip]:hover, [data-tip].on { filter: brightness(.88); }
+  .say { margin: 0 0 .25rem; font-weight: 600; }
+  details { font-size: .875rem; }
+  details table { width: 100%; border-collapse: collapse; }
+  details th, details td { padding: .25rem .5rem; border-bottom: 1px solid var(--line); text-align: start; }
+  .meters { display: grid; grid-template-columns: 11rem 1fr; gap: 1.5rem; align-items: center; }
+  .bullets { display: grid; gap: .875rem; }
+  .bullets .bar { position: relative; height: 1.125rem; margin-top: .25rem; border-radius: 4px; background: var(--wash); }
+  .bullets .bar i { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; background: var(--s1); }
+  .bullets .bar b { position: absolute; top: -.25rem; bottom: -.25rem; width: 3px; background: var(--text); }
+  .heat { display: grid; grid-template-columns: 2rem repeat(10, minmax(0, 1fr)); gap: 2px; font-size: .75rem; text-align: center; }
+  .heat [data-tip] { height: 1.875rem; border-radius: 3px; background: color-mix(in oklab, light-dark(#0e3d7e, #9dc8f7) var(--v), light-dark(#e8f1fc, #1b2b3c)); }
+  .scale { display: flex; align-items: center; gap: .5rem; font-size: .8125rem; margin-top: .75rem; }
+  .scale i { width: 8rem; height: .75rem; border-radius: 3px; background: linear-gradient(90deg in oklab, light-dark(#e8f1fc, #1b2b3c), light-dark(#0e3d7e, #9dc8f7)); }
+  .toggles label i { width: .875rem; height: .875rem; border-radius: 50%; background: var(--c); }
+  @media (max-width: 40rem) { .meters { grid-template-columns: 1fr; } .heat { font-size: .625rem; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>グラフ</h1>
+<p class="muted">数値はすべて架空です。グラフに触れるか、グラフを選択して左右の矢印キーを押すと、値を表示します。</p>
+<div class="tip" id="tip" role="status" hidden></div>
+<div class="two">
+<section class="demo" aria-labelledby="g1"><header class="label"><h2 id="g1">ファネル</h2></header><div class="panel"><p class="say">住所の入力画面で、4割の利用者が離脱しています</p><div class="plot" id="funnel"></div></div></section>
+<section class="demo" aria-labelledby="g2"><header class="label"><h2 id="g2">散布図</h2></header><div class="panel"><p class="say">駅に近い店舗ほど、来店客数が多い傾向です</p><div class="legend" id="dots-key"></div><div class="plot" id="dots"></div></div></section>
+<section class="demo" aria-labelledby="g3"><header class="label"><h2 id="g3">積み上げ棒グラフ</h2></header><div class="panel"><p class="say">4月以降、配送に関する問い合わせが増えています</p><div class="legend" id="stack-key"></div><div class="plot" id="stack"></div></div></section>
+<section class="demo" aria-labelledby="g4"><header class="label"><h2 id="g4">棒グラフと折れ線（2段に分けて表示）</h2></header><div class="panel"><p class="say">3月の売上は過去最高でしたが、目標には届いていません</p><div class="plot" id="pair"></div></div></section>
+<section class="demo" aria-labelledby="g5"><header class="label"><h2 id="g5">ゲージ・ブレットチャート</h2></header><div class="panel meters"><div style="text-align:center"><svg viewBox="0 0 200 118" width="176" role="img" aria-label="ストレージの78%を使用中。80%を超えると警告を表示します"><path d="M20 100A80 80 0 01180 100" fill="none" stroke="var(--wash)" stroke-width="18"/><path d="M20 100A80 80 0 01180 100" fill="none" stroke="var(--s1)" stroke-width="18" pathLength="100" stroke-dasharray="78 100"/><path d="M155 58l17-13" stroke="var(--text)" stroke-width="3"/><text x="100" y="96" text-anchor="middle" fill="var(--text)" font-family="system-ui" font-size="36" font-weight="700">78%</text></svg><span class="small" style="display:block">ストレージ使用率。目盛りは警告ラインの80%</span></div><div class="bullets"><div><span class="small">湖口店 <strong>108%</strong></span><div class="bar"><i style="width:90%"></i><b style="left:83.3%"></b></div></div><div><span class="small">山手店 <strong>92%</strong></span><div class="bar"><i style="width:76.7%"></i><b style="left:83.3%"></b></div></div><div><span class="small">北町店 <strong>61%</strong></span><div class="bar"><i style="width:50.8%"></i><b style="left:83.3%"></b></div></div><span class="small muted">縦線は目標の100%を示します</span></div></div></section>
+<section class="demo" aria-labelledby="g6"><header class="label"><h2 id="g6">ヒートマップ</h2></header><div class="panel"><p class="say">土日の11時から14時が最も混雑します</p><div class="heat plot" id="heat"></div><div class="scale"><span>0人</span><i></i><span>60人</span></div></div></section>
+</div>
+<section class="demo" aria-labelledby="g7"><header class="label"><h2 id="g7">系列の表示切り替え</h2></header><div class="panel"><p class="say">山手店だけが継続して伸びています</p><div class="pills toggles" id="lines-key"></div><div class="plot" id="lines"></div></div></section>
+</main>
+<script>
+  const by = (id) => document.getElementById(id);
+  const tip = by('tip');
+  function show(mark) {
+    document.querySelectorAll('.on').forEach((one) => one.classList.remove('on'));
+    tip.hidden = !mark;
+    if (!mark) return;
+    mark.classList.add('on');
+    tip.textContent = mark.dataset.tip;
+    const box = mark.getBoundingClientRect();
+    tip.style.left = `${Math.max(8, Math.min(box.left + box.width / 2 + 10, innerWidth - tip.offsetWidth - 8))}px`;
+    tip.style.top = `${Math.max(8, box.top - tip.offsetHeight - 6)}px`;
+  }
+  document.addEventListener('pointerover', (event) => show(event.target.closest?.('[data-tip]')));
+  // 図を作り、矢印キーで値をたどれるようにして、同じ数の表を添える
+  function chart(id, label, height, draw, table) {
+    const box = by(id);
+    box.tabIndex = 0;
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', `${label}。左右の矢印キーで値を確認できます`);
+    let at = -1;
+    box.addEventListener('keydown', (event) => { const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key]; if (!move) return; event.preventDefault(); const marks = box.querySelectorAll('[data-tip]'); at = (at + move + marks.length) % marks.length; show(marks[at]); });
+    box.addEventListener('blur', () => { at = -1; show(); });
+    const paint = () => { box.innerHTML = height ? `<svg width="${box.clientWidth}" height="${height}" aria-hidden="true">${draw(box.clientWidth)}</svg>` : draw(); };
+    if (height) new ResizeObserver(paint).observe(box);
+    paint();
+    const [head, ...rows] = table;
+    const details = document.createElement('details');
+    details.innerHTML = `<summary>表で見る</summary><div style="overflow-x:auto" tabindex="0" role="region" aria-label="${label}の表"><table><thead><tr>${head.map((cell) => `<th scope="col">${cell}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    box.closest('.panel').append(details);
+    return paint;
+  }
+  const key = (id, names) => { by(id).innerHTML = names.map((name, i) => `<span><i style="--c:var(--s${i + 1})"></i>${name}</span>`).join(''); };
+  const axis = (w, left, y, ticks) => ticks.map(([value, text]) => `<path d="M${left} ${y(value)}H${w}" stroke="var(--grid)"/><text x="${left - 6}" y="${y(value) + 4}" text-anchor="end">${text}</text>`).join('');
+  const cap = (x, y, width, height) => { const r = Math.min(4, height); return `M${x} ${y + height}V${y + r}q0-${r} ${r}-${r}h${width - 2 * r}q${r} 0 ${r} ${r}V${y + height}Z`; };
+
+  const steps = [['商品を閲覧', 5200], ['カートに追加', 1560], ['住所を入力', 936], ['注文完了', 780]];
+  chart('funnel', '購入までの4段階', 216, (w) => steps.map(([name, value], i) => { const width = Math.max(4, value / 5200 * (w - 64)); const rate = i ? Math.round(value / steps[i - 1][1] * 100) : 100; return `<text x="0" y="${i * 54 + 12}">${name}${i ? `・前段階の${rate}%` : ''}</text><rect data-tip="${name}\n${value.toLocaleString()}人" x="0" y="${i * 54 + 18}" width="${width}" height="22" rx="4" fill="var(--s1)"/><text class="ink" x="${width + 8}" y="${i * 54 + 34}">${value.toLocaleString()}</text>`; }).join(''), [['段階', '人数', '前段階比'], ...steps.map(([name, value], i) => [name, value.toLocaleString(), i ? `${Math.round(value / steps[i - 1][1] * 100)}%` : '—'])]);
+
+  const kinds = ['食品', '衣料品', '雑貨'];
+  const shops = [['A', 1, 920, 8, 0], ['B', 3, 780, 5, 0], ['C', 6, 610, 9, 0], ['D', 11, 300, 4, 0], ['E', 2, 640, 6, 1], ['F', 5, 520, 4, 1], ['G', 9, 380, 7, 1], ['H', 4, 460, 5, 2], ['I', 8, 330, 10, 2], ['J', 14, 210, 6, 2]];
+  key('dots-key', kinds);
+  chart('dots', '駅からの所要時間と1日の来店客数', 260, (w) => { const x = (v) => 44 + v / 15 * (w - 60); const y = (v) => 218 - v / 1000 * 205; return `${axis(w, 44, y, [[0, '0'], [500, '500'], [1000, '1,000人']].map(([v, t]) => [v, t.replace('人', '')]))}${[0, 5, 10, 15].map((v) => `<text x="${x(v)}" y="236" text-anchor="middle">${v}分</text>`).join('')}<text x="${w}" y="254" text-anchor="end">駅からの徒歩時間 →</text>${shops.map(([name, far, people, size, kind]) => `<circle data-tip="${name}店（${kinds[kind]}）\n駅から${far}分・${people}人\n売場面積 ${size * 10}m²" cx="${x(far)}" cy="${y(people)}" r="${Math.sqrt(size) * 4}" fill="var(--s${kind + 1})" fill-opacity=".85" stroke="var(--surface)" stroke-width="2"/>`).join('')}<text x="44" y="10">1日の来店客数（円の大きさは売場面積）</text>`; }, [['店舗', '種類', '駅からの時間', '来店客数', '売場面積'], ...shops.map(([name, far, people, size, kind]) => [name, kinds[kind], `${far}分`, `${people}人`, `${size * 10}m²`])]);
+
+  const months = ['12月', '1月', '2月', '3月', '4月', '5月'];
+  const asks = ['配送', '操作方法', '返品'];
+  const counts = [[42, 40, 38, 45, 78, 92], [60, 58, 55, 62, 57, 60], [20, 26, 18, 22, 21, 24]];
+  key('stack-key', asks);
+  chart('stack', '月別・種類別の問い合わせ件数', 230, (w) => { const y = (v) => 200 - v / 200 * 185; const gap = (w - 40) / 6; const bar = Math.min(24, gap * .6); return `${axis(w, 34, y, [[0, '0'], [100, '100'], [200, '200']])}${months.map((month, m) => { let sum = 0; const x = 40 + gap * m + (gap - bar) / 2; const part = asks.map((name, s) => { const value = counts[s][m]; const top = y(sum + value); const height = y(sum) - top - (s ? 2 : 0); sum += value; return `<path data-tip="${month}・${name}\n${value}件" fill="var(--s${s + 1})" d="${s === 2 ? cap(x, top, bar, height) : `M${x} ${top}h${bar}v${height}h-${bar}Z`}"/>`; }).join(''); return `${part}${m === 5 ? `<text class="ink" x="${x + bar / 2}" y="${y(sum) - 6}" text-anchor="middle">${sum}</text>` : ''}<text x="${x + bar / 2}" y="220" text-anchor="middle">${month}</text>`; }).join('')}`; }, [['月', ...asks, '合計'], ...months.map((month, m) => [month, ...counts.map((list) => list[m]), counts.reduce((sum, list) => sum + list[m], 0)])]);
+
+  const sales = [82, 74, 88, 121, 96, 104];
+  const rates = [103, 95, 101, 97, 104, 110];
+  chart('pair', '月別の売上と目標達成率', 290, (w) => { const gap = (w - 46) / 6; const x = (m) => 46 + gap * (m + .5); const y = (v) => 140 - v / 150 * 118; const z = (v) => 255 - (v - 80) / 40 * 70; const bar = Math.min(24, gap * .6); return `<text x="0" y="10">売上（万円）</text>${axis(w, 40, y, [[0, '0'], [75, '75'], [150, '150']])}${sales.map((v, m) => `<path data-tip="${months[m]}\n売上 ${v}万円\n目標達成率 ${rates[m]}%" fill="var(--s1)" d="${cap(x(m) - bar / 2, y(v), bar, 140 - y(v))}"/>`).join('')}<text x="0" y="172">目標達成率（%）</text>${axis(w, 40, z, [[80, '80'], [120, '120']])}<path d="M40 ${z(100)}H${w}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="34" y="${z(100) + 4}" text-anchor="end">100</text><path d="${rates.map((v, m) => `${m ? 'L' : 'M'}${x(m)} ${z(v)}`).join('')}" fill="none" stroke="var(--s2)" stroke-width="2"/>${rates.map((v, m) => `<circle data-tip="${months[m]}\n目標達成率 ${v}%" cx="${x(m)}" cy="${z(v)}" r="5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><text x="${x(m)}" y="282" text-anchor="middle">${months[m]}</text>`).join('')}`; }, [['月', '売上', '目標達成率'], ...months.map((month, m) => [month, `${sales[m]}万円`, `${rates[m]}%`])]);
+
+  const week = [...'月火水木金土日'];
+  const hours = Array.from({ length: 10 }, (_, i) => i + 9);
+  const crowd = (d, h) => Math.round((d > 4 ? 48 : 20) * Math.exp(-((h - 12.5) ** 2) / 9) + (d > 4 ? 8 : 4) + ((d * 7 + h * 3) % 5));
+  chart('heat', '曜日・時間帯別の来店客数', 0, () => `<span></span>${hours.map((h) => `<span>${h}時</span>`).join('')}${week.map((day, d) => `<span style="align-self:center">${day}</span>${hours.map((h) => `<span data-tip="${day}曜 ${h}時\n${crowd(d, h)}人" style="--v:${Math.round(crowd(d, h) / .6)}%"></span>`).join('')}`).join('')}`, [['曜日', ...hours.map((h) => `${h}時`)], ...week.map((day, d) => [day, ...hours.map((h) => crowd(d, h))])]);
+
+  const places = [['湖口店', [60, 62, 58, 61, 63, 60]], ['山手店', [40, 46, 53, 61, 70, 78]], ['北町店', [52, 50, 49, 51, 47, 46]], ['駅前店', [71, 69, 73, 70, 72, 71]], ['浜店', [30, 34, 29, 33, 31, 35]]];
+  by('lines-key').innerHTML = places.map(([name], i) => `<label><input type="checkbox" value="${i}" ${i < 3 ? 'checked' : ''}><i style="--c:var(--s${i + 1})" aria-hidden="true"></i>${name}</label>`).join('');
+  const paint = chart('lines', '店舗別の売上', 260, (w) => { const y = (v) => 225 - v / 80 * 205; const x = (m) => 40 + m * (w - 110) / 5; const on = [...by('lines-key').querySelectorAll(':checked')].map((box) => +box.value); return `<text x="0" y="8">万円</text>${axis(w - 64, 34, y, [[0, '0'], [40, '40'], [80, '80']])}${months.map((month, m) => `<text x="${x(m)}" y="248" text-anchor="middle">${month}</text>`).join('')}${on.map((i) => { const [name, list] = places[i]; return `<path d="${list.map((v, m) => `${m ? 'L' : 'M'}${x(m)} ${y(v)}`).join('')}" fill="none" stroke="var(--s${i + 1})" stroke-width="2"/>${list.map((v, m) => `<circle data-tip="${name}・${months[m]}\n${v}万円" cx="${x(m)}" cy="${y(v)}" r="5" fill="var(--s${i + 1})" stroke="var(--surface)" stroke-width="2"/>`).join('')}<text class="ink" x="${x(5) + 12}" y="${y(list[5]) + 4}">${name}</text>`; }).join('')}`; }, [['店舗', ...months], ...places.map(([name, list]) => [name, ...list])]);
+  by('lines-key').addEventListener('change', (event) => { if (!by('lines-key').querySelector(':checked')) event.target.checked = true; paint(); }); // 1本は必ず残す
+</script>
+</body>
+</html>

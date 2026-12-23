@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja" data-look="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>空の状態のサンプル</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .empty { display: grid; justify-items: center; gap: .5rem; padding: 2.5rem 1.25rem; text-align: center; }
+  .empty p { margin: 0 0 .5rem; }
+  .empty svg { width: 3rem; height: 3rem; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); }
+  th, td { padding: .75rem; border-bottom: 1px solid var(--line); text-align: left; }
+  .none { padding-block: 2rem; text-align: center; color: var(--muted); }
+  .task { display: flex; justify-content: space-between; align-items: center; }
+  .hint { display: flex; align-items: center; gap: .75rem; padding: .5rem 1rem; border: 1px dashed var(--control); border-radius: var(--radius); }
+  .art { display: block; width: 11rem; aspect-ratio: 1.1; object-fit: cover; }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>空の状態</h1>
+  <p class="muted">同じ「0件」でも、理由に応じて案内を変えています。</p>
+  <section class="demo" aria-labelledby="e1"><header class="label"><h2 id="e1">初回の空状態</h2></header><div class="panel empty"><img class="art" src="img/empty-calendar.svg" alt=""><h3>予約はまだ入っていません</h3><p>お客様が予約すると、日時の近い順に表示されます。</p><a class="button" href="#main">予約ページをプレビュー</a></div></section>
+  <section class="demo" aria-labelledby="e2"><header class="label"><h2 id="e2">すべて完了</h2></header><div class="panel" id="tasks"><div class="task"><span>見積もりを確認する</span><button type="button" class="button">完了にする</button></div></div></section>
+  <section class="demo" aria-labelledby="e3"><header class="label"><h2 id="e3">カートが空</h2></header><div class="panel empty"><img class="art" src="img/empty-cart.svg" alt=""><h3>カートに商品がありません</h3><p>前回追加した「青い湯のみ」は、在庫切れのためカートから削除しました。</p><a class="button primary" href="#main">商品を探す</a></div></section>
+  <section class="demo" aria-labelledby="e4"><header class="label"><h2 id="e4">絞り込み結果が0件・代替候補の提示</h2></header><p id="result" role="status">0件</p><div class="row" id="conditions"><button type="button" class="button" data-condition="area" aria-label="条件「北町」を解除">北町 ×</button><button type="button" class="button" data-condition="time" aria-label="条件「夜間」を解除">夜間 ×</button></div><div class="panel empty" id="zero" style="margin-top:1rem"><img class="art" src="img/empty-search.svg" alt=""><h3>北町で夜間に開講している教室はありません</h3><p>「夜間」を解除すると3件、「北町」を解除すると5件見つかります。</p></div><ul id="found" hidden></ul><div id="near"><h3 style="margin-top:1.5rem">条件に近い教室</h3><ul class="plain grid"><li class="panel"><a href="#main">東町の夜間陶芸教室</a><br><span class="small muted">北町から電車で6分</span></li><li class="panel"><a href="#main">北町の夕方の書道教室</a><br><span class="small muted">17時終了</span></li></ul></div></section>
+  <section class="demo" aria-labelledby="e5"><header class="label"><h2 id="e5">お気に入りが空</h2></header><div class="panel empty"><p class="hint"><span>教室の名前</span><strong>♡ 保存</strong></p><img class="art" src="img/empty-heart.svg" alt=""><h3>気になる教室を保存しましょう</h3><p>各教室の「♡ 保存」を押すと、ここに一覧で表示されます。同じアカウントなら、ほかの端末からも確認できます。</p><a href="#main">教室を探す</a></div></section>
+  <section class="demo" aria-labelledby="e6"><header class="label"><h2 id="e6">表に該当データがない場合</h2></header><table><caption class="visually-hidden">4月の請求一覧</caption><thead><tr><th scope="col">請求日</th><th scope="col">請求先</th><th scope="col">金額</th></tr></thead><tbody><tr><td colspan="3" class="none">4月の請求はありません</td></tr></tbody></table></section>
+  <section class="demo" aria-labelledby="e7"><header class="label"><h2 id="e7">空の状態と区別すべき表示</h2></header><div class="grid"><div class="panel"><img class="art" src="img/empty-error.svg" alt=""><h3>読み込みエラー</h3><p>請求データを読み込めませんでした。登録済みの内容は失われていません。</p><button type="button" class="button" id="retry">再読み込み</button><p id="retry-status" role="status"></p></div><div class="panel"><img class="art" src="img/empty-lock.svg" alt=""><h3>閲覧権限なし</h3><p>請求データの閲覧権限がありません。管理者の田中さんにご依頼ください。</p></div></div></section>
+</main>
+<script>
+  document.querySelector('#tasks button').addEventListener('click', () => {
+    const tasks = document.getElementById('tasks');
+    tasks.innerHTML = '<div class="empty"><img class="art" src="img/empty-done.svg" alt=""><h3 tabindex="-1">本日の作業はすべて完了しました</h3><p>次の作業は、明日9時に表示されます。</p></div>';
+    tasks.querySelector('h3').focus();
+  });
+  const conditions = document.getElementById('conditions');
+  conditions.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const next = button.nextElementSibling ?? button.previousElementSibling;
+    button.remove();
+    const left = conditions.firstElementChild?.dataset.condition;
+    const found = left === 'area' ? ['朝の体操教室', '昼の俳句教室', '夕方の書道教室'] : left === 'time' ? ['陶芸', '英会話', '写真', '編み物', '合唱'] : ['朝の体操教室', '昼の俳句教室', '夕方の書道教室', '陶芸', '英会話', '写真', '編み物', '合唱'];
+    document.getElementById('zero').hidden = document.getElementById('near').hidden = true;
+    const list = document.getElementById('found');
+    list.hidden = false;
+    list.replaceChildren(...found.map((name) => Object.assign(document.createElement('li'), { textContent: name })));
+    document.getElementById('result').textContent = `${found.length}件`;
+    if (next) next.focus(); else { list.tabIndex = -1; list.focus(); }
+  });
+  document.getElementById('retry').addEventListener('click', () => { document.getElementById('retry-status').textContent = '接続できませんでした。通信環境をご確認ください（サンプル）'; });
+</script>
+</body>
+</html>
